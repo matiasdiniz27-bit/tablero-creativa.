@@ -586,7 +586,7 @@ function diagnosticoAgenda() {
   if (!props().GEMINI_KEY) Logger.log('Gemini · FALTA la clave GEMINI_KEY');
   else { try { gemini('Respondé solo con la palabra listo.', false); Logger.log('Gemini · responde bien'); } catch (e) { Logger.log('Gemini · NO responde · ' + e.message); } }
   try { Logger.log('Firestore · la agenda tiene ' + mdpConsulta(null, ['fecha']).length + ' novedades guardadas'); } catch (e) { Logger.log('Firestore · ERROR ' + e.message); }
-  MDP_FUENTES.forEach(f => {
+  mdpTodasLasFuentes().forEach(f => {
     try { const r = mdpLeerFuente(f, 2); Logger.log(f.nombre + ' · ' + r.via + ' · ' + r.items.length + ' notas políticas'); }
     catch (e) { Logger.log(f.nombre + ' · ERROR ' + e.message); }
   });
@@ -605,7 +605,7 @@ function agendaMdp() {
     const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0 };
     const vistas = mdpVistas();
     let candidatos = [];
-    MDP_FUENTES.forEach(f => {
+    mdpTodasLasFuentes().forEach(f => {
       try {
         const r = mdpLeerFuente(f, lunes ? 3 : 2);
         const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
@@ -647,6 +647,20 @@ function agendaMdp() {
 }
 
 /* ---------- Lectura de fuentes ---------- */
+/** Las fuentes fijas más las que el equipo suma desde el tablero (Agenda Mar del Plata › Fuentes). */
+function mdpTodasLasFuentes() {
+  let extra = [];
+  try { extra = (fsGet('config/agendaFuentes') || {}).lista || []; } catch (e) { Logger.log('Fuentes sumadas · no se pudieron leer · ' + e.message); }
+  const fijas = MDP_FUENTES.map(f => f.nombre);
+  return MDP_FUENTES.concat(extra.filter(x => x && x.nombre && x.sitio && fijas.indexOf(x.nombre) < 0).map(x => ({
+    nombre: String(x.nombre).slice(0, 80),
+    feeds: x.feed ? [String(x.feed)] : [],
+    sitio: String(x.sitio).replace(/^www\./, ''),
+    todo: x.tipo === 'todo',
+    extra: x.tipo === 'nacional' ? '"Mar del Plata"' : ''
+  })));
+}
+
 function mdpLeerFuente(f, dias) {
   const desde = dia(new Date(Date.now() - dias * 864e5));
   if (f.sibom) return { via: 'SIBOM', items: mdpSibom(dias + 2).map(m => Object.assign(m, { medio: 'Boletín Oficial municipal' })) };

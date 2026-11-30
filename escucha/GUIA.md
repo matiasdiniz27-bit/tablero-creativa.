@@ -113,6 +113,8 @@ Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante, el Bolet�
 
 Para ver qué fuentes responden, ejecutá **diagnosticoAgenda**. El registro muestra cada medio, si se leyó por su feed propio o por Google Noticias y cuántas notas políticas encontró. También prueba si Gemini responde, cuántas novedades hay guardadas en Firestore y qué clientes siguen la agenda.
 
+Para sumar más fuentes, en el tablero entrá a **Agenda Mar del Plata › Fuentes** y completá **Sumar una fuente**. El robot la lee desde la corrida siguiente, sin tocar Apps Script.
+
 Las novedades y los informes se guardan en Firestore, en las colecciones **mdpAgenda** y **mdpInformes**. Si tus reglas de seguridad nombran colección por colección, sumá esas dos con la misma condición que usan las demás. Si tienen una regla general para todos los documentos, no hace falta tocar nada.
 
 Nada llega al cliente sin pasar por el equipo. Cada informe se revisa en el tablero, se edita si hace falta, se aprueba y se marca como enviado.

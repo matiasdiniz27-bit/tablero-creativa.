@@ -1661,7 +1661,7 @@ const resolved=x=>x&&(x.estado==="hecha"||x.estado==="no-aplica");
    de esta pantalla (cliente elegido, quién trabaja, tema y efectos). */
 let db=null,user=null,myId=null,canWrite=true,connErr="",writeErr="";
 let sesion={estado:"cargando",correo:"",nombre:""},unsubBase=[],connTimer=0;
-const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
+const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,mdpFtes:[],bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
 let como=ls.get("cpo:como","");
 const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0,mdpTab:"hoy",mdpDia:"",mdpAmb:"",mdpCli:"",mdpInf:"",mdpInfTipo:"",mdpInfEdit:"",mdpInfDraft:null,mdpForm:false,mdpDraft:null,mdpOpen:new Set()};
 let unsubCli=[],pendientes=0,dirty=false;
@@ -3477,10 +3477,25 @@ function mdpInfView(x){
 function mdpFuentes(){
   return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>
    <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes, carga las novedades del día anterior con su enlace y las cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. Deja un informe diario por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
-   <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td></tr>`).join("")}</tbody></table></div>
+   <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th><th></th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td><td></td></tr>`).join("")}${st.mdpFtes.map(f=>`<tr><td><a href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">${esc(f.nombre)} ↗</a> <span class="pill">Sumada por el equipo</span></td><td>${esc(f.que||MDP_FTIPO[f.tipo]||"")}</td><td>${ui.confirm==="f"+f.id?`<span class="confirm"><button class="btn danger sm" type="button" data-delf="${esc(f.id)}">Quitar</button><button class="btn grey sm" type="button" data-act="cancel-confirm">Cancelar</button></span>`:`<button class="btn grey sm" type="button" data-askf="${esc(f.id)}"${dis()}>Quitar</button>`}</td></tr>`).join("")}</tbody></table></div>
+   ${mdpFteForm()}
    <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Estado del robot</h3>${mdpRobotBox()}</div>
    <p class="small">Para que un cliente reciba lectura propia, en sus datos elegí Mar del Plata en Agenda local y completá los ejes sobre los que opina y los temas a evitar.</p>`;
 }
+const MDP_FTIPO={local:"Notas políticas de un medio de Mar del Plata",nacional:"Solo las notas que nombran a Mar del Plata",todo:"Todo lo que publica"};
+function mdpFteForm(){const v=ui.mdpFteDraft||{tipo:"local"};
+  return `<form class="panelbox" id="fmdpfte" data-hold style="display:flex;flex-direction:column;gap:12px"><h3 style="font-weight:600;font-size:1.1rem">Sumar una fuente</h3>
+   <p class="small" style="max-width:72ch">Sirve para sitios de noticias, portales y páginas oficiales con novedades. Facebook, Instagram, X y TikTok no se pueden leer por este camino. El robot la empieza a leer en la próxima corrida.</p>
+   ${ui.mdpFteWarn?`<p class="small" style="color:var(--crit)">${esc(ui.mdpFteWarn)}</p>`:""}
+   <div class="form">
+    <label class="f"><span>Nombre</span><input class="in" name="nombre" required maxlength="80" value="${esc(v.nombre)}" placeholder="Ej. Mar del Plata Hoy"${dis()}></label>
+    <label class="f"><span>Dirección del sitio</span><input class="in" name="web" required maxlength="300" value="${esc(v.web)}" placeholder="Ej. https://www.mardelplatahoy.com"${dis()}></label>
+    <label class="f"><span>Qué tomar</span><select class="sel" name="tipo"${dis()}>${Object.entries(MDP_FTIPO).map(([k,t])=>`<option value="${k}"${k===v.tipo?" selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="f"><span>Feed RSS, si lo conocés</span><input class="in" name="feed" maxlength="300" value="${esc(v.feed)}" placeholder="Opcional. Ej. https://www.sitio.com/feed/"${dis()}></label>
+   </div>
+   <p class="small">Si es un medio nacional o provincial, elegí <b>Solo las notas que nombran a Mar del Plata</b>. Si es una fuente oficial o un bloque político, elegí <b>Todo lo que publica</b>. Si no sabés el feed, dejalo vacío y el robot la busca por Google Noticias.</p>
+   <div class="confirm"><button class="btn" type="submit"${dis()}>Sumar fuente</button></div></form>`}
+function mdpHost(u){try{return new URL(/^https?:\/\//i.test(u)?u:"https://"+u).hostname.replace(/^www\./,"").toLowerCase()}catch(e){return ""}}
 function mdpForm(){
   const v=ui.mdpDraft||{fecha:hoy(),ambito:"concejo",impacto:"medio"},opt=(L,val)=>L.map(x=>`<option value="${x[0]}"${x[0]===val?" selected":""}>${x[1]}</option>`).join("");
   return `<form class="card edge" id="fmdp" data-hold style="display:flex;flex-direction:column;gap:14px"><div class="head"><h2 class="sectitle">Cargar novedad</h2></div>
@@ -3580,6 +3595,8 @@ view.addEventListener("click",e=>{
     try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(err){fb()}return}
   if(el=g("[data-askb]")){ui.confirm="b"+el.dataset.askb;render();return}
   if(el=g("[data-delb]")){del(`${base()}/bitacora/${el.dataset.delb}`);ui.confirm="";return}
+  if(el=g("[data-askf]")){ui.confirm="f"+el.dataset.askf;render();return}
+  if(el=g("[data-delf]")){const k=el.dataset.delf;st.mdpFtes=st.mdpFtes.filter(f=>f.id!==k);put("config/agendaFuentes",{lista:st.mdpFtes});ui.confirm="";render();return}
   if(el=g("[data-askm]")){ui.confirm="m"+el.dataset.askm;render();return}
   if(el=g("[data-delm]")){const k=el.dataset.delm;st.equipo=st.equipo.filter(m=>m.k!==k);put("config/equipo",{miembros:st.equipo});ui.confirm="";render();return}
   if(el=g("[data-act]")){const a=el.dataset.act,c=cli();
@@ -3685,6 +3702,11 @@ view.addEventListener("submit",e=>{
     const id="m-"+fd.fecha.replace(/-/g,"")+"-"+db.collection("mdpAgenda").doc().id.slice(0,8);
     const nx=stamp({titulo:ti.slice(0,220),fecha:fd.fecha,ambito:fd.ambito||"concejo",impacto:fd.impacto||"medio",medio:(fd.medio||"").trim().slice(0,120),url:(fd.url||"").trim().slice(0,600),resumen:(fd.resumen||"").trim().slice(0,1500),actores:(fd.actores||"").trim().slice(0,240),temas:(fd.temas||"").trim().slice(0,200),expediente:(fd.expediente||"").trim().slice(0,40),proximo:(fd.proximo||"").trim().slice(0,240),proxFecha:fd.proxFecha||"",lecturas:{},origen:"manual"});
     st.mdpAg={...st.mdpAg,[id]:nx};put(`mdpAgenda/${id}`,nx);ui.mdpForm=false;ui.mdpDraft=null;ui.mdpDia=fd.fecha;ui.mdpTab="hoy";blur();render();toast("Novedad cargada");return}
+  if(fm.id==="fmdpfte"){if(!db||!canWrite)return;const nombre=(fd.nombre||"").trim().slice(0,80),web=(fd.web||"").trim(),host=mdpHost(web),feed=(fd.feed||"").trim();
+    const warn=!nombre?"Poné un nombre para la fuente.":!host||!host.includes(".")?"La dirección del sitio no parece válida. Copiala desde la barra del navegador.":feed&&!/^https?:\/\/\S+\.\S+/i.test(feed)?"El feed tiene que empezar con https://":[...st.mdpFtes.map(f=>f.sitio),...FUENTES_MDP.map(f=>mdpHost(f[1]))].includes(host)?"Esa fuente ya está en la lista.":"";
+    if(warn){ui.mdpFteWarn=warn;ui.mdpFteDraft={...fd};blur();render();return}
+    const f={id:db.collection("mdpAgenda").doc().id.slice(0,10),nombre,web:/^https?:\/\//i.test(web)?web.slice(0,300):"https://"+web.slice(0,290),sitio:host,feed:feed.slice(0,300),tipo:MDP_FTIPO[fd.tipo]?fd.tipo:"local",at:Date.now(),autor:myId};
+    st.mdpFtes=[...st.mdpFtes,f];put("config/agendaFuentes",{lista:st.mdpFtes});ui.mdpFteDraft=null;ui.mdpFteWarn="";blur();render();toast("Fuente sumada. El robot la lee desde la próxima corrida");return}
   if(fm.id==="fmdpinf"){if(!db||!canWrite)return;const id=ui.mdpInf,cur=st.mdpInf[id];if(!cur)return;const nx={...cur,texto:String(fd.texto||"").slice(0,20000),editado:Date.now(),editadoPor:myId};st.mdpInf={...st.mdpInf,[id]:nx};put(`mdpInformes/${id}`,nx);ui.mdpInfEdit="";ui.mdpInfDraft=null;blur();render();toast("Informe guardado");return}
   if(fm.id==="ftl"){if(!db||!canWrite)return;const s=ui.tlSel;if(!s||s.k!=="fase")return;
     if(!fd.inicio||!fd.fin||fd.fin<fd.inicio){ui.tlWarn=!fd.inicio||!fd.fin?"Completá el inicio y el cierre previsto.":"El cierre previsto no puede ser anterior al inicio.";ui.tlDraft={...fd};blur();render();return}
@@ -3740,8 +3762,8 @@ view.addEventListener("submit",e=>{
 });
 
 function verDia(){if(innerWidth<960)setTimeout(()=>{const p=document.getElementById("dayp");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})},40)}
-const DRAFTS={fev:"evDraft",fmen:"menDraft",fradar:"radDraft",fesc:"escDraft",fcont:"cDraft",fagenda:"agDraft",fmdp:"mdpDraft",fmdpinf:"mdpInfDraft",ftl:"tlDraft",ftlev:"tlDraft"};
-["input","change"].forEach(ev=>view.addEventListener(ev,e=>{const el=e.target;if(el.id==="menq"){ui.menQ=el.value;clearTimeout(ui.mqT);ui.mqT=setTimeout(filtrarMen,160);return}const f=el.name&&el.closest&&el.closest("#fev,#fmen,#fradar,#fesc,#fcont,#fagenda,#fmdp,#fmdpinf,#ftl,#ftlev");if(f){const k=DRAFTS[f.id];if(k==="radDraft"&&!ui.radDraft)ui.radDraft={...radarCfg()};if(k==="agDraft"&&!ui.agDraft)ui.agDraft={...(ui.agEdit==="new"?{}:st.agenda[ui.agEdit]||{})};if(k==="cDraft"&&!ui.cDraft)ui.cDraft={...(ui.cEdit==="new"?{}:st.cont[ui.cEdit]||{})};if(k==="escDraft"&&!ui.escDraft){const c=escCfg();ui.escDraft={activo:c.activo!==false,fbPageId:c.fbPageId||"",igUserId:c.igUserId||""}}if(k==="tlDraft"&&!ui.tlDraft){const s=ui.tlSel||{};ui.tlDraft=s.k==="fase"?{...planDe(s.n)}:s.k==="ev"?{...(st.eventos[s.id]||{})}:{fecha:s.fecha,tipo:s.tipo}}ui[k]={...(ui[k]||{}),[el.name]:el.type==="checkbox"?el.checked:el.value}}}));
+const DRAFTS={fev:"evDraft",fmen:"menDraft",fradar:"radDraft",fesc:"escDraft",fcont:"cDraft",fagenda:"agDraft",fmdp:"mdpDraft",fmdpinf:"mdpInfDraft",fmdpfte:"mdpFteDraft",ftl:"tlDraft",ftlev:"tlDraft"};
+["input","change"].forEach(ev=>view.addEventListener(ev,e=>{const el=e.target;if(el.id==="menq"){ui.menQ=el.value;clearTimeout(ui.mqT);ui.mqT=setTimeout(filtrarMen,160);return}const f=el.name&&el.closest&&el.closest("#fev,#fmen,#fradar,#fesc,#fcont,#fagenda,#fmdp,#fmdpinf,#fmdpfte,#ftl,#ftlev");if(f){const k=DRAFTS[f.id];if(k==="radDraft"&&!ui.radDraft)ui.radDraft={...radarCfg()};if(k==="agDraft"&&!ui.agDraft)ui.agDraft={...(ui.agEdit==="new"?{}:st.agenda[ui.agEdit]||{})};if(k==="cDraft"&&!ui.cDraft)ui.cDraft={...(ui.cEdit==="new"?{}:st.cont[ui.cEdit]||{})};if(k==="escDraft"&&!ui.escDraft){const c=escCfg();ui.escDraft={activo:c.activo!==false,fbPageId:c.fbPageId||"",igUserId:c.igUserId||""}}if(k==="tlDraft"&&!ui.tlDraft){const s=ui.tlSel||{};ui.tlDraft=s.k==="fase"?{...planDe(s.n)}:s.k==="ev"?{...(st.eventos[s.id]||{})}:{fecha:s.fecha,tipo:s.tipo}}ui[k]={...(ui[k]||{}),[el.name]:el.type==="checkbox"?el.checked:el.value}}}));
 
 /* ---------- Conexión con Firebase ----------
    El módulo del final de la página inicializa Firebase y, según la sesión,
@@ -3775,6 +3797,7 @@ window.cpoConectar=async function(api){
   unsubBase.push(db.collection("mdpAgenda").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpAg=o;st.mdpErr="";render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
   unsubBase.push(db.collection("mdpInformes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpInf=o;render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
   unsubBase.push(db.doc("config/agendaMdp").onSnapshot(d=>{st.mdpRobot=d.exists?d.data():null;render()},()=>{}));
+  unsubBase.push(db.doc("config/agendaFuentes").onSnapshot(d=>{st.mdpFtes=d.exists?(d.data().lista||[]):[];render()},()=>{}));
 };
 window.cpoSinSesion=function(){clearTimeout(connTimer);desconectar();sesion={estado:"fuera",correo:"",nombre:""};st.ok.clientes=true;setSave("err","Sin sesión");render()};
 window.cpoSinAcceso=function(correo){clearTimeout(connTimer);desconectar();sesion={estado:"sin-acceso",correo:correo||"",nombre:""};st.ok.clientes=true;setSave("err","Sin acceso");render()};

@@ -5,6 +5,7 @@ El robot de escucha vive en Google Apps Script, un servicio gratuito de Google. 
 - Cada 3 horas busca menciones de cada cliente activo, las valora con Gemini y las carga en la solapa **Menciones**.
 - Todos los días a las 7 escribe el **resumen del día anterior**.
 - Todos los lunes a las 8 escribe el **informe de la semana**.
+- Todos los días a las 6.40 arma la **Agenda Mar del Plata** con las novedades políticas de la ciudad y un informe por cliente.
 
 La instalación lleva unos 15 minutos y se hace una sola vez. Hay que hacerla con **la misma cuenta de Google que creó el proyecto de Firebase** del tablero.
 
@@ -97,6 +98,23 @@ Facebook, Instagram y TikTok no permiten buscar publicaciones de terceros con su
 3. En Apps Script agregá la propiedad `APIFY_TOKEN`.
 
 Por defecto busca videos de TikTok. Para sumar búsquedas de Facebook o Instagram de terceros hay que elegir los "actores" de Apify que se van a usar. Pedímelo cuando quieras activarlo y lo configuramos juntos.
+
+---
+
+## Parte 5 · Agenda Mar del Plata (gratis)
+
+Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante y los medios de la ciudad (La Tecla Mar del Plata, La Capital, 0223, Qué Digital, El Marplatense, Punto Noticias, Mi8, Letra P y La Política Online). Se queda con lo político, lo valora con Gemini para cada cliente que sigue la agenda de Mar del Plata y lo carga en la sección **Agenda Mar del Plata** del tablero. Deja un informe diario por cliente en borrador, más uno de lectura general. Los lunes suma el informe semanal.
+
+1. Pegá la versión nueva de [robot.gs](robot.gs) en **Código.gs**, como se explica más abajo en "Cómo actualizar el robot".
+2. Elegí la función **instalarAgenda** y tocá **Ejecutar**. Agrega solo la tarea de la mañana, sin tocar las otras. Si Google pide permisos de nuevo, aceptalos igual que la primera vez.
+3. En el tablero, entrá a cada cliente que tenga que recibir la agenda, **Resumen › Editar**, y en **Agenda local que sigue** elegí **Mar del Plata**. Completá **Ejes sobre los que opina**, **Temas a evitar** y **Aliados y adversarios**. Con eso Gemini arma la lectura de cada novedad para ese cliente.
+4. Elegí la función **probarAgenda** y tocá **Ejecutar** para cargar la primera tanda sin esperar a mañana.
+
+Para ver qué fuentes responden, ejecutá **diagnosticoAgenda**. El registro muestra cada medio, si se leyó por su feed propio o por Google Noticias y cuántas notas políticas encontró.
+
+Las novedades y los informes se guardan en Firestore, en las colecciones **mdpAgenda** y **mdpInformes**. Si tus reglas de seguridad nombran colección por colección, sumá esas dos con la misma condición que usan las demás. Si tienen una regla general para todos los documentos, no hace falta tocar nada.
+
+Nada llega al cliente sin pasar por el equipo. Cada informe se revisa en el tablero, se edita si hace falta, se aprueba y se marca como enviado.
 
 ---
 

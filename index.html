@@ -1661,7 +1661,7 @@ const resolved=x=>x&&(x.estado==="hecha"||x.estado==="no-aplica");
    de esta pantalla (cliente elegido, quién trabaja, tema y efectos). */
 let db=null,user=null,myId=null,canWrite=true,connErr="",writeErr="";
 let sesion={estado:"cargando",correo:"",nombre:""},unsubBase=[],connTimer=0;
-const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
+const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
 let como=ls.get("cpo:como","");
 const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0,mdpTab:"hoy",mdpDia:"",mdpAmb:"",mdpCli:"",mdpInf:"",mdpInfTipo:"",mdpInfEdit:"",mdpInfDraft:null,mdpForm:false,mdpDraft:null,mdpOpen:new Set()};
 let unsubCli=[],pendientes=0,dirty=false;
@@ -3372,14 +3372,34 @@ function mdpMd(t){
     if(/^#{1,3}\s+/.test(l))h+=`<h4>${inl(l.replace(/^#{1,3}\s+/,""))}</h4>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
   if(ul)h+="</ul>";return h;
 }
+const MDP_REGLAS=`    match /mdpAgenda/{id} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in get(/databases/$(database)/documents/acceso/equipo).data.correos;
+    }
+    match /mdpInformes/{id} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in get(/databases/$(database)/documents/acceso/equipo).data.correos;
+    }`;
+function mdpRobotBox(){const r=st.mdpRobot;if(!r)return `<p class="small">El robot todavía no dejó registro de ninguna corrida. En Apps Script ejecutá probarAgenda, o instalarAgenda para que corra solo cada mañana.</p>`;
+  const f=Object.entries(r.fuentes||{});
+  return `<p class="small">Última corrida del robot ${esc(hace(r.ultima))} · ${r.nuevas||0} novedades nuevas${r.gemini&&r.gemini.ok===false?` · Gemini no respondió (${esc(r.gemini.error||"")})`:""}${r.informe?` · informe sin escribir (${esc(r.informe)})`:""}</p>
+   ${f.length?`<div class="tw"><table><thead><tr><th>Fuente</th><th>Cómo entró</th><th>Notas políticas</th><th>Nuevas</th></tr></thead><tbody>${f.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok?esc(v.via||""):`<span style="color:var(--crit)">No respondió</span>`}</td><td class="num">${v.ok?v.encontradas||0:"·"}</td><td class="num">${v.ok?v.nuevas||0:"·"}</td></tr>`).join("")}</tbody></table></div>`:""}`}
+function mdpVacio(){
+  if(st.mdpErr==="permission-denied")return `<section class="card edge" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-weight:600;font-size:1.15rem">Firebase todavía no deja leer la agenda</h3>
+   <p class="small" style="max-width:74ch">El robot guarda las novedades en Firestore, pero las reglas de seguridad no incluyen las dos colecciones nuevas. Entrá a la consola de Firebase, Firestore, pestaña Reglas. Pegá este bloque justo debajo de la línea que empieza con <code>match /databases/{database}/documents</code>, tocá Publicar y recargá el tablero.</p>
+   <pre class="in" id="mdp-reglas" style="white-space:pre;overflow:auto;font-family:var(--f-mono);font-size:.78rem;line-height:1.55;margin:0">${esc(MDP_REGLAS)}</pre>
+   <div class="confirm"><button class="btn" type="button" data-act="mdp-reglas">Copiar reglas</button><a class="btn grey" href="https://console.firebase.google.com/project/flujo-trabajo-cretiva-politica/firestore/databases/-default-/rules" target="_blank" rel="noopener noreferrer">Abrir reglas en Firebase ↗</a></div></section>`;
+  if(st.mdpErr)return `<div class="empty"><h3>No se pudo leer la agenda</h3><p>Firestore respondió ${esc(st.mdpErr)}. Recargá la página y, si sigue, revisá la conexión.</p></div>`;
+  return `<div class="empty"><h3>La agenda todavía está vacía</h3><p>Cada mañana se cargan las novedades del día anterior desde el Concejo y los medios de la ciudad. También podés cargar una a mano con el botón de arriba.</p>${mdpRobotBox()}</div>`}
 function mdpAgenda(){
   const t=hoy(),all=mdpList(),tab=ui.mdpTab||"hoy",ult=all[0]?all[0].fecha:t,dia=ui.mdpDia||ult;
   const borr=mdpInfList().filter(x=>x.estado==="borrador").length;
   const TABS=[["hoy","Día"],["semana","Semana"],["concejo","Concejo"],["informes","Informes",borr],["fuentes","Fuentes"]];
   let h=`<div class="head"><div><span class="eyebrow">Monitoreo local · General Pueyrredon</span><h1 class="sectitle" style="margin-top:6px">Agenda Mar del Plata</h1><p>Lo que pasa en el Concejo, el Municipio y los medios de la ciudad, leído cada mañana y cruzado con el perfil de cada cliente para decidir sobre qué opinar.</p></div><div class="confirm"><button class="btn grey" type="button" data-act="mdp-new"${dis()}>Cargar novedad</button></div></div>`;
+  if(st.mdpErr&&(Object.keys(st.mdpAg).length||Object.keys(st.mdpInf).length))h+=mdpVacio();
   if(ui.mdpForm)h+=mdpForm();
   h+=`<div class="subtabs" role="tablist" aria-label="Vistas de la agenda">${TABS.map(x=>`<button type="button" role="tab" aria-selected="${tab===x[0]}" data-mdptab="${x[0]}">${x[1]}${x[2]?` <span class="ct">${x[2]}</span>`:""}</button>`).join("")}</div>`;
-  if(!all.length&&(tab==="hoy"||tab==="semana"||tab==="concejo"))return h+`<div class="empty"><h3>La agenda todavía está vacía</h3><p>Cada mañana se cargan las novedades del día anterior desde el Concejo y los medios de la ciudad. También podés cargar una a mano con el botón de arriba.</p></div>`;
+  if(!all.length&&(tab==="hoy"||tab==="semana"||tab==="concejo"))return h+``+mdpVacio();
   return h+({hoy:mdpDia,semana:mdpSemana,concejo:mdpConcejo,informes:mdpInformes,fuentes:mdpFuentes})[tab](all,dia,t);
 }
 function mdpCliSel(){const cs=cliMdp();return `<label class="mf"><span>Lectura para</span><select class="sel" data-mdpflt="mdpCli"><option value="">Todos los clientes</option><option value="general"${ui.mdpCli==="general"?" selected":""}>Lectura general</option>${cs.map(c=>`<option value="${esc(c.id)}"${ui.mdpCli===c.id?" selected":""}>${esc(c.nombre)}</option>`).join("")}</select></label>`}
@@ -3458,6 +3478,7 @@ function mdpFuentes(){
   return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>
    <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes, carga las novedades del día anterior con su enlace y las cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. Deja un informe diario por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
    <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td></tr>`).join("")}</tbody></table></div>
+   <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Estado del robot</h3>${mdpRobotBox()}</div>
    <p class="small">Para que un cliente reciba lectura propia, en sus datos elegí Mar del Plata en Agenda local y completá los ejes sobre los que opina y los temas a evitar.</p>`;
 }
 function mdpForm(){
@@ -3604,6 +3625,7 @@ view.addEventListener("click",e=>{
     else if(a==="radar-edit"){ui.radEdit=true;ui.radDraft=null;render()}
     else if(a==="radar-cancel"){ui.radEdit=false;ui.radDraft=null;render()}
     else if(a==="mdp-new"){ui.mdpForm=true;ui.mdpDraft=null;render();scrollTo({top:0,behavior:"smooth"})}
+    else if(a==="mdp-reglas"){copiarTexto(MDP_REGLAS,$("#mdp-reglas"))}
     else if(a==="mdp-cancel"){ui.mdpForm=false;ui.mdpDraft=null;render()}
     else if(a==="mdpinf-close"){ui.mdpInf="";ui.mdpInfEdit="";ui.mdpInfDraft=null;render()}
     else if(a==="mdpinf-edit"){ui.mdpInfEdit=ui.mdpInf;ui.mdpInfDraft=null;render()}
@@ -3729,7 +3751,7 @@ function desconectar(){
   unsubCli.forEach(u=>{try{u()}catch(e){}});unsubCli=[];
   syncContAll(false);
   db=null;user=null;myId=null;canWrite=true;writeErr="";connErr="";pendientes=0;
-  st.clientes=[];st.equipo=[];st.names={};st.mdpAg={};st.mdpInf={};st.ok.clientes=false;
+  st.clientes=[];st.equipo=[];st.names={};st.mdpAg={};st.mdpInf={};st.mdpErr="";st.mdpRobot=null;st.ok.clientes=false;
   subscribeCliente();
 }
 window.cpoConectar=async function(api){
@@ -3750,8 +3772,9 @@ window.cpoConectar=async function(api){
     if(e&&e.code==="permission-denied"){desconectar();sesion.estado="sin-acceso";st.ok.clientes=true;setSave("err","Sin acceso");render();return}
     connErr="Se cortó la conexión con Firestore. Recargá la página para volver a conectarte.";render()}));
   unsubBase.push(db.doc("config/equipo").onSnapshot(d=>{st.equipo=d.exists?(d.data().miembros||[]):[];render()},e=>console.error(e)));
-  unsubBase.push(db.collection("mdpAgenda").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpAg=o;render()},e=>console.error(e)));
-  unsubBase.push(db.collection("mdpInformes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpInf=o;render()},e=>console.error(e)));
+  unsubBase.push(db.collection("mdpAgenda").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpAg=o;st.mdpErr="";render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
+  unsubBase.push(db.collection("mdpInformes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpInf=o;render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
+  unsubBase.push(db.doc("config/agendaMdp").onSnapshot(d=>{st.mdpRobot=d.exists?d.data():null;render()},()=>{}));
 };
 window.cpoSinSesion=function(){clearTimeout(connTimer);desconectar();sesion={estado:"fuera",correo:"",nombre:""};st.ok.clientes=true;setSave("err","Sin sesión");render()};
 window.cpoSinAcceso=function(correo){clearTimeout(connTimer);desconectar();sesion={estado:"sin-acceso",correo:correo||"",nombre:""};st.ok.clientes=true;setSave("err","Sin acceso");render()};

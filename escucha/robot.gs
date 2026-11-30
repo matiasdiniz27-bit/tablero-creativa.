@@ -605,18 +605,22 @@ function agendaMdp() {
     const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0 };
     const vistas = mdpVistas();
     let candidatos = [];
+    const porFuente = [];
     MDP_FUENTES.forEach(f => {
       try {
         const r = mdpLeerFuente(f, lunes ? 3 : 2);
         const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
         nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); });
-        candidatos.push(...nuevos.slice(0, 15));
+        porFuente.push(nuevos);
         estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length };
       } catch (e) {
         estado.fuentes[f.nombre] = { ok: false, error: String(e && e.message || e).slice(0, 300) };
       }
     });
-    candidatos = candidatos.slice(0, MDP_MAX_ITEMS);
+    // Se toma una nota de cada fuente por turno, para que las primeras de la lista no ocupen todo el cupo
+    for (let k = 0; candidatos.length < MDP_MAX_ITEMS && porFuente.some(l => l.length > k); k++) {
+      porFuente.forEach(l => { if (l[k] && candidatos.length < MDP_MAX_ITEMS) candidatos.push(l[k]); });
+    }
     candidatos.forEach(m => { if (Date.now() - inicio < 100 * 1000) mdpAmpliar(m); });
 
     let escritas = 0;

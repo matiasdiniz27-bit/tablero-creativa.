@@ -6,6 +6,10 @@
  * Menciones del tablero. Cada mañana escribe el resumen del día anterior y
  * cada lunes el informe de la semana.
  *
+ * También arma la Agenda Mar del Plata. Cada mañana lee los medios de la
+ * ciudad y el Concejo, valora cada novedad para los clientes que siguen esa
+ * plaza y deja el informe diario en borrador (y el semanal los lunes).
+ *
  * Instalación paso a paso en escucha/GUIA.md. Las claves van en
  * Configuración del proyecto > Propiedades de la secuencia de comandos,
  * nunca en este archivo.
@@ -37,7 +41,8 @@ function instalar() {
   ScriptApp.newTrigger('recolectar').timeBased().everyHours(3).create();
   ScriptApp.newTrigger('resumenDiario').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('informeSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).inTimezone(ZONA).create();
-  Logger.log('Listo. Recolección cada 3 horas, resumen diario a las 7 y semanal los lunes a las 8.');
+  ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
+  Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40, resumen diario a las 7 y semanal los lunes a las 8.');
   diagnostico();
 }
 
@@ -531,3 +536,274 @@ function consulta(r) {
 }
 function consultaSimple(r) { const ctx = partes(r.contexto); return r.nombre + (ctx[0] ? ' ' + ctx[0] : ''); }
 function limpiarHtml(s) { return s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
+
+/* =========================================================================
+   AGENDA MAR DEL PLATA
+   Cada mañana lee los medios de la ciudad y el Concejo Deliberante, se queda
+   con lo político, lo valora con Gemini según el perfil de cada cliente que
+   sigue la agenda de Mar del Plata y deja un informe diario en borrador.
+   Los lunes suma el informe semanal. Escribe en las colecciones mdpAgenda y
+   mdpInformes, que el tablero muestra en la sección Agenda Mar del Plata.
+   ========================================================================= */
+
+// Por cada fuente se prueba primero su feed propio y, si no responde, Google Noticias
+const MDP_FUENTES = [
+  { nombre: 'Concejo Deliberante', feeds: ['https://www.concejomdp.gov.ar/feed/'], sitio: 'concejomdp.gov.ar', todo: true },
+  { nombre: 'La Tecla Mar del Plata', feeds: ['https://www.lateclamardelplata.com.ar/rss', 'https://www.lateclamardelplata.com.ar/feed'], sitio: 'lateclamardelplata.com.ar', todo: true },
+  { nombre: 'La Capital', feeds: ['https://www.lacapitalmdp.com/feed/'], sitio: 'lacapitalmdp.com' },
+  { nombre: '0223', feeds: ['https://www.0223.com.ar/rss/', 'https://www.0223.com.ar/feed'], sitio: '0223.com.ar' },
+  { nombre: 'Qué Digital', feeds: ['https://quedigital.com.ar/feed/'], sitio: 'quedigital.com.ar' },
+  { nombre: 'El Marplatense', feeds: ['https://www.elmarplatense.com/feed/', 'https://www.elmarplatense.com/rss'], sitio: 'elmarplatense.com' },
+  { nombre: 'Punto Noticias', feeds: ['https://puntonoticias.com/feed/'], sitio: 'puntonoticias.com' },
+  { nombre: 'Mi8', feeds: ['https://mi8.com.ar/feed/'], sitio: 'mi8.com.ar' },
+  { nombre: 'Letra P', feeds: [], sitio: 'letrap.com.ar', extra: '"Mar del Plata"' },
+  { nombre: 'La Política Online', feeds: [], sitio: 'lapoliticaonline.com', extra: '"Mar del Plata"' }
+];
+// Palabras que dejan pasar una nota de un medio general. Las fuentes con todo:true pasan completas.
+const MDP_POLITICA = /concej|deliberante|intendent|municipi|ordenanza|licitaci|concesi|presupuesto|tasa|osse|emsur|enosur|emvial|consorcio portuario|kicillof|provincia|legislatur|diputad|senad|elecci|candidat|2027|bloque|oficialismo|oposici|peronis|libertad avanza|\bpro\b|radical|ucr|acci[oó]n marplatense|uni[oó]n por la patria|fuerza patria|montenegro|neme|pulti|seguridad|polic[ií]a|fiscal|justicia|gremi|sindicat|paro|despid|protesta|reclamo/i;
+const MDP_POLITICA_GN = '(Concejo OR concejal OR intendente OR Municipio OR ordenanza OR licitación OR Kicillof OR diputado OR senador OR elecciones OR oficialismo OR oposición OR seguridad)';
+const MDP_MAX_ITEMS = 45;      // notas por corrida que pasan a Gemini
+const MDP_LOTE = 12;           // notas por consulta a Gemini
+const MDP_AMBITOS = ['concejo', 'ejecutivo', 'provincia', 'nacion', 'partidos', 'justicia', 'sociedad'];
+const MDP_REGLAS = 'Reglas de escritura obligatorias. Español rioplatense, tono humano y directo, frases cortas. ' +
+  'Prohibido usar dos puntos en cualquier texto. Nada de muletillas ni relleno (es importante destacar, en conclusión, en resumen). ' +
+  'Evitá estructuras del tipo no es X sino Y o más que un X es un Y. El nombre de la consultora es siempre Creativa Política. ' +
+  'Usá solo los datos que vienen en cada nota. No inventes cifras, fechas, expedientes, cargos ni citas.';
+
+/** Agrega solo la tarea diaria de la agenda, sin tocar las demás. Se ejecuta una vez. */
+function instalarAgenda() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'agendaMdp').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
+  Logger.log('Listo. La Agenda Mar del Plata corre todos los días cerca de las 6.40.');
+  diagnosticoAgenda();
+}
+
+/** Prueba cada fuente y muestra cuántas notas políticas encuentra, sin escribir nada. */
+function diagnosticoAgenda() {
+  Logger.log('Clientes que siguen la agenda de Mar del Plata: ' + (clientesMdp().map(c => c.nombre).join(', ') || 'ninguno. En el tablero, Resumen › Editar, elegí Mar del Plata en Agenda local.'));
+  MDP_FUENTES.forEach(f => {
+    try { const r = mdpLeerFuente(f, 2); Logger.log(f.nombre + ' · ' + r.via + ' · ' + r.items.length + ' notas políticas'); }
+    catch (e) { Logger.log(f.nombre + ' · ERROR ' + e.message); }
+  });
+}
+
+/** Corre la agenda una vez, para probar sin esperar a la mañana. */
+function probarAgenda() { agendaMdp(); }
+
+function agendaMdp() {
+  geminiCaido = '';
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const inicio = Date.now(), hoy = dia(new Date()), lunes = Utilities.formatDate(new Date(), ZONA, 'u') === '1';
+    const clientes = clientesMdp();
+    const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0 };
+    const vistas = mdpVistas();
+    let candidatos = [];
+    MDP_FUENTES.forEach(f => {
+      try {
+        const r = mdpLeerFuente(f, lunes ? 3 : 2);
+        const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
+        nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); });
+        candidatos.push(...nuevos.slice(0, 15));
+        estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length };
+      } catch (e) {
+        estado.fuentes[f.nombre] = { ok: false, error: String(e && e.message || e).slice(0, 300) };
+      }
+    });
+    candidatos = candidatos.slice(0, MDP_MAX_ITEMS);
+    candidatos.forEach(m => { if (Date.now() - inicio < 100 * 1000) mdpAmpliar(m); });
+
+    let escritas = 0;
+    try {
+      for (let i = 0; i < candidatos.length; i += MDP_LOTE) {
+        if (Date.now() - inicio > 3.8 * 60 * 1000) break; // margen ante el límite de 6 minutos
+        if (i) Utilities.sleep(PAUSA_GEMINI_MS);
+        const lote = candidatos.slice(i, i + MDP_LOTE);
+        escritas += mdpEscribir(mdpValorar(lote, clientes));
+      }
+    } catch (e) { estado.gemini = { ok: false, error: e.message.slice(0, 300) }; }
+    estado.nuevas = escritas;
+
+    if (Date.now() - inicio < 4.6 * 60 * 1000) {
+      try { mdpInformes('diario', dia(new Date(Date.now() - 864e5)), hoy, hoy, clientes); } catch (e) { estado.informe = e.message.slice(0, 300); }
+    }
+    if (lunes && Date.now() - inicio < 5.2 * 60 * 1000) {
+      try { mdpInformes('semanal', dia(new Date(Date.now() - 7 * 864e5)), dia(new Date(Date.now() - 864e5)), hoy, clientes); } catch (e) { estado.semanal = e.message.slice(0, 300); }
+    }
+    fsSet('config/agendaMdp', estado);
+    Logger.log('Agenda Mar del Plata · ' + escritas + ' novedades nuevas. ' + JSON.stringify(estado.fuentes));
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- Lectura de fuentes ---------- */
+function mdpLeerFuente(f, dias) {
+  const desde = dia(new Date(Date.now() - dias * 864e5));
+  const filtrar = lista => lista.filter(m => m.url && m.titulo && m.fecha >= desde && (f.todo || MDP_POLITICA.test(m.titulo + ' ' + m.texto)))
+    .map(m => Object.assign(m, { medio: f.nombre }));
+  for (const url of f.feeds) {
+    try {
+      const items = mdpFeed(url);
+      if (items.length) return { via: 'feed propio', items: filtrar(items) };
+    } catch (e) { /* se prueba la siguiente opción */ }
+  }
+  const q = 'site:' + f.sitio + ' ' + (f.extra || '') + ' ' + (f.todo ? '' : MDP_POLITICA_GN) + ' when:' + dias + 'd';
+  const url = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q.replace(/\s+/g, ' ').trim()) + '&hl=es-419&gl=AR&ceid=AR:es-419';
+  const items = mdpFeed(url).map(m => {
+    const corte = m.titulo.lastIndexOf(' - ');
+    return Object.assign(m, { titulo: corte > 20 ? m.titulo.slice(0, corte) : m.titulo });
+  });
+  return { via: 'Google Noticias', items: filtrar(items) };
+}
+
+function mdpFeed(url) {
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (Creativa Politica monitoreo)' } });
+  if (res.getResponseCode() !== 200) throw new Error('respondió ' + res.getResponseCode());
+  const raiz = XmlService.parse(res.getContentText()).getRootElement();
+  const atom = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+  const canal = raiz.getChild('channel');
+  if (canal) {
+    return canal.getChildren('item').map(it => ({
+      titulo: limpiarHtml(it.getChildText('title') || ''),
+      url: (it.getChildText('link') || '').trim(),
+      fecha: dia(new Date(it.getChildText('pubDate') || Date.now())),
+      texto: limpiarHtml(it.getChildText('description') || '').slice(0, 1200)
+    }));
+  }
+  return raiz.getChildren('entry', atom).map(it => {
+    const l = it.getChild('link', atom);
+    return {
+      titulo: limpiarHtml(it.getChildText('title', atom) || ''),
+      url: l ? l.getAttribute('href').getValue() : '',
+      fecha: dia(new Date(it.getChildText('updated', atom) || it.getChildText('published', atom) || Date.now())),
+      texto: limpiarHtml(it.getChildText('summary', atom) || it.getChildText('content', atom) || '').slice(0, 1200)
+    };
+  });
+}
+
+/** Trae la bajada y el primer párrafo de la nota para que Gemini tenga más que el título. */
+function mdpAmpliar(m) {
+  if (/news\.google\.com/.test(m.url) || (m.texto || '').length > 400) return;
+  try {
+    const res = UrlFetchApp.fetch(m.url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (Creativa Politica monitoreo)' } });
+    if (res.getResponseCode() !== 200) return;
+    const html = res.getContentText().slice(0, 400000);
+    const meta = (html.match(/<meta[^>]+(?:property|name)=["'](?:og:description|description)["'][^>]+content=["']([^"']+)/i) || [])[1] || '';
+    const parrafos = (html.match(/<p[^>]*>[\s\S]*?<\/p>/gi) || []).map(limpiarHtml).filter(t => t.length > 80).slice(0, 3).join(' ');
+    m.texto = (limpiarHtml(meta) + ' ' + parrafos).trim().slice(0, 1500) || m.texto;
+  } catch (e) { /* queda con lo que trajo el feed */ }
+}
+
+/* ---------- Valoración con Gemini ---------- */
+function mdpValorar(lote, clientes) {
+  const perfiles = clientes.map(c => ({ id: c.id, nombre: c.nombre, cargo: c.cargo, espacio: c.espacio, funcionario: c.funcionario, ejesOpinar: c.ejesOpinar, temasEvitar: c.temasEvitar, aliados: c.aliados, pregunta: c.pregunta }));
+  const notas = lote.map((m, i) => ({ i: i, medio: m.medio, fecha: m.fecha, titulo: m.titulo, texto: (m.texto || '').slice(0, 1200) }));
+  const prompt =
+    'Sos analista de monitoreo político de Creativa Política, consultora de Mar del Plata (partido de General Pueyrredon). ' +
+    'Leé estas notas y quedate solo con las que tienen peso político local (Concejo Deliberante, Ejecutivo municipal, Provincia o Nación con efecto en la ciudad, partidos y dirigentes, justicia y seguridad, reclamos sociales o sectoriales). ' +
+    'Policiales sueltos, deportes, espectáculos y servicios sin dimensión política van con relevante false.\n' +
+    MDP_REGLAS + '\n' +
+    'Para cada nota devolvé un objeto con i (el mismo número), relevante (true o false) y, si es relevante, ' +
+    'titulo (máximo 200 caracteres, redactado por vos), resumen (dos a cuatro frases con los hechos de la nota), ' +
+    'ambito (uno de ' + MDP_AMBITOS.join(', ') + '), impacto (alto, medio o bajo), temas (texto con uno a cuatro temas separados por coma), ' +
+    'actores (texto con personas, bloques u organismos separados por coma), expediente (vacío si la nota no lo dice), ' +
+    'proximo (qué sigue, vacío si no se sabe), proxFecha (AAAA-MM-DD solo si la nota la dice, si no vacío) y lecturas. ' +
+    'lecturas es un objeto con una clave por cada cliente (su id) y la clave general. Cada valor es un objeto con s (opinar, esperar o evitar), ' +
+    'angulo (la línea concreta que le conviene tomar o por qué conviene callar, pensada desde su cargo, ejes, temas a evitar y aliados) y riesgo (qué puede salir mal). ' +
+    'Si un cliente es funcionario judicial nunca le sugieras opinar sobre causas en trámite ni nombrar empresas o personas que puedan ser investigadas.\n' +
+    'Devolvé solo un arreglo JSON.\n\nClientes\n' + JSON.stringify(perfiles) + '\n\nNotas\n' + JSON.stringify(notas);
+  const r = gemini(prompt, true);
+  const lista = Array.isArray(r) ? r : (r && Array.isArray(r.notas) ? r.notas : []);
+  const ids = clientes.map(c => c.id).concat('general');
+  const txt = (v, n) => String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n);
+  return lista.filter(x => x && x.relevante && lote[x.i]).map(x => {
+    const m = lote[x.i], lect = {};
+    ids.forEach(id => {
+      const l = (x.lecturas || {})[id];
+      if (!l) return;
+      lect[id] = { s: ['opinar', 'esperar', 'evitar'].includes(l.s) ? l.s : 'esperar', angulo: txt(l.angulo, 500), riesgo: txt(l.riesgo, 300) };
+    });
+    return {
+      fecha: m.fecha, url: String(m.url).slice(0, 600), medio: m.medio,
+      titulo: txt(x.titulo || m.titulo, 220), resumen: txt(x.resumen, 1500),
+      ambito: MDP_AMBITOS.includes(x.ambito) ? x.ambito : 'sociedad', impacto: ['alto', 'medio', 'bajo'].includes(x.impacto) ? x.impacto : 'medio',
+      temas: txt(x.temas, 200), actores: txt(x.actores, 240), expediente: txt(x.expediente, 40),
+      proximo: txt(x.proximo, 240), proxFecha: /^\d{4}-\d{2}-\d{2}$/.test(x.proxFecha || '') ? x.proxFecha : '',
+      lecturas: lect
+    };
+  });
+}
+
+function mdpEscribir(items) {
+  if (!items.length) return 0;
+  const ahora = Date.now();
+  const writes = items.map(m => {
+    const id = 'ag-' + m.fecha.replace(/-/g, '') + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, m.url).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12);
+    const doc = Object.assign({}, m, { origen: 'robot', autor: 'robot', at: ahora });
+    // exists:false no pisa una novedad que el equipo ya editó
+    return { update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + id, fields: toFs(doc).mapValue.fields }, currentDocument: { exists: false } };
+  });
+  fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes });
+  return writes.length;
+}
+
+/* ---------- Informes diario y semanal ---------- */
+function mdpInformes(tipo, desde, hasta, fecha, clientes) {
+  const items = mdpAgendaEntre(desde, hasta);
+  if (!items.length) return;
+  const destinos = clientes.map(c => ({ id: c.id, nombre: c.nombre, perfil: c })).concat([{ id: 'general', nombre: 'Lectura general', perfil: null }]);
+  destinos.forEach((d, n) => {
+    const id = 'inf-' + tipo + '-' + d.id + '-' + fecha;
+    const previo = fsGet('mdpInformes/' + id);
+    if (previo && previo.estado && previo.estado !== 'borrador') return; // ya aprobado o enviado, no se toca
+    if (n) Utilities.sleep(PAUSA_GEMINI_MS);
+    const muestra = items.slice(0, 60).map(a => ({ fecha: a.fecha, titulo: a.titulo, resumen: a.resumen, ambito: a.ambito, impacto: a.impacto, proximo: a.proximo, proxFecha: a.proxFecha, lectura: (a.lecturas || {})[d.id] || null }));
+    const secciones = tipo === 'diario'
+      ? '## Lo central, ## Mejor no tocar y ## Qué sigue'
+      : '## La semana en el Concejo, ## Municipio y Provincia, ## Temas que crecen, ## Qué viene' + (d.perfil ? ' y ## Sobre qué opinar esta semana' : '');
+    const prompt =
+      'Sos jefe de monitoreo de Creativa Política. Escribí el informe ' + (tipo === 'diario' ? 'diario' : 'semanal') + ' de la agenda política de Mar del Plata ' +
+      (d.perfil ? 'para ' + d.nombre + ' (' + [d.perfil.cargo, d.perfil.espacio].filter(Boolean).join(', ') + '). Ejes sobre los que opina ' + (d.perfil.ejesOpinar || 'sin cargar') + '. Temas a evitar ' + (d.perfil.temasEvitar || 'sin cargar') + '. ' : 'como lectura general para el equipo. ') +
+      'Período del ' + desde + ' al ' + hasta + '.\n' + MDP_REGLAS + '\n' +
+      'Formato del texto. Subtítulos con ## y viñetas con un guion al inicio. Usá doble asterisco para resaltar la recomendación (Conviene opinar, Esperar, Mejor no tocar). ' +
+      'Secciones ' + secciones + '. Máximo ' + (tipo === 'diario' ? '250' : '450') + ' palabras.\n' +
+      'Devolvé solo el texto del informe.\n\nNovedades\n' + JSON.stringify(muestra);
+    const texto = String(gemini(prompt, false) || '').replace(/^```[a-z]*\n?|```$/g, '').replace(/:(?!\/\/)/g, ',').trim();
+    if (!texto) return;
+    fsSet('mdpInformes/' + id, {
+      tipo: tipo, fecha: fecha, cid: d.id, estado: 'borrador', origen: 'robot', at: Date.now(),
+      titulo: tipo === 'diario' ? 'Informe diario · ' + mdpDiaLargo(fecha) : 'Semana del ' + mdpDiaCorto(desde) + ' al ' + mdpDiaCorto(hasta),
+      texto: texto.slice(0, 20000)
+    });
+  });
+}
+
+/* ---------- Firestore y utilidades de la agenda ---------- */
+function clientesMdp() {
+  return fsList('clientes').filter(c => c.data.estado !== 'archivado' && c.data.plaza === 'mdp')
+    .map(c => ({ id: c.id, nombre: c.data.nombre || '', cargo: c.data.cargo || '', espacio: c.data.espacio || '', funcionario: c.data.funcionario || '', ejesOpinar: c.data.ejesOpinar || '', temasEvitar: c.data.temasEvitar || '', aliados: c.data.aliados || '', pregunta: c.data.pregunta || '' }));
+}
+function mdpConsulta(where, campos) {
+  const q = { structuredQuery: { from: [{ collectionId: 'mdpAgenda' }], where: where, limit: 2000 } };
+  if (campos) q.structuredQuery.select = { fields: campos.map(f => ({ fieldPath: f })) };
+  const r = fetchFs('POST', FS + ':runQuery', q) || [];
+  return r.filter(x => x.document).map(x => fromFs({ mapValue: { fields: x.document.fields || {} } }));
+}
+function mdpVistas() {
+  const desde = dia(new Date(Date.now() - 20 * 864e5)), out = new Set();
+  mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } }, ['url', 'titulo'])
+    .forEach(a => { if (a.url) out.add(a.url); if (a.titulo) out.add(mdpClave(a.titulo)); });
+  return out;
+}
+function mdpAgendaEntre(desde, hasta) {
+  const orden = { alto: 0, medio: 1, bajo: 2 };
+  return mdpConsulta({ compositeFilter: { op: 'AND', filters: [
+    { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } },
+    { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: hasta } } }
+  ] } }).sort((a, b) => (orden[a.impacto] ?? 1) - (orden[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha)));
+}
+function mdpClave(t) { return 't:' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90); }
+const MDP_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MDP_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function mdpDiaLargo(f) { const d = new Date(f + 'T12:00:00'); return MDP_DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }
+function mdpDiaCorto(f) { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }

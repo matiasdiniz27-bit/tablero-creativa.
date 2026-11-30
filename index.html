@@ -1116,6 +1116,63 @@ html.fx-paused .bust *,html.fx-off .bust .b-hatch,html.fx-off .bust .b-scan,html
 .imp h3{font-size:1.1rem;font-weight:600;margin-top:2px}
 .more-row{display:flex;justify-content:center;padding-top:8px}
 @media (max-width:620px){.mfilt{padding:12px}.mf{flex:1 1 45%}.mf .sel,.mf .in{width:100%}}
+
+/* Agenda Mar del Plata */
+.mdplist,.mdpinflist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mdpi{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 18px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line-2);border-radius:var(--r-md);box-shadow:var(--shadow);transition:border-color .22s var(--ease),box-shadow .28s var(--ease)}
+.mdpi:hover{box-shadow:var(--shadow-up)}
+.mdpi.imp-alto{border-left-color:var(--crit)}
+.mdpi.imp-medio{border-left-color:var(--warn)}
+.mdpm{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ambc{font-size:.74rem;font-weight:600;color:var(--fg-2)}
+.impc{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--fg-2)}
+.impc.alto{background:var(--crit-soft);color:var(--crit)}
+.impc.medio{background:var(--warn-soft);color:var(--warn)}
+.mdpb{display:flex;flex-direction:column;gap:7px;min-width:0}
+.mdpb h3{font-size:1.02rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.mdpb h3 a{color:var(--fg);text-decoration:none}
+.mdpb h3 a:hover{color:var(--accent);text-decoration:underline}
+.mdpnext{font-size:.86rem;color:var(--fg-2)}
+.mdpnext b{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+.kp.tema{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.lects{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.lect{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);min-width:0;transition:border-color .2s}
+.lect.open{flex-basis:100%}
+.lecth{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 11px;font-size:.82rem;width:100%}
+.lecth:focus-visible{outline:2px solid var(--accent);border-radius:10px}
+.lecth b{font-weight:600}
+.semd{width:9px;height:9px;border-radius:50%;flex:none}
+.semt{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+.lect.open .chev{transform:rotate(90deg)}
+.lect.s-opinar .semd{background:var(--ok)}.lect.s-opinar .semt{color:var(--ok)}.lect.s-opinar{border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.lect.s-esperar .semd{background:var(--warn)}.lect.s-esperar .semt{color:var(--warn)}
+.lect.s-evitar .semd{background:var(--crit)}.lect.s-evitar .semt{color:var(--crit)}
+.lectb{padding:2px 12px 12px 28px;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--fg-2);max-width:80ch}
+.lectb b{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fg);margin-right:6px}
+.mdpfoot{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.infbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:var(--r-md);border:1px solid var(--accent-line);background:var(--accent-soft);transition:box-shadow .22s var(--ease)}
+.infbar:hover{box-shadow:var(--shadow-up)}
+.infbar:focus-visible{outline:2px solid var(--accent)}
+.infbar b{flex:1 1 220px;font-weight:600}
+.infrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:110px auto 180px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);transition:border-color .2s,box-shadow .22s}
+.infrow:hover,.infrow.on{border-color:var(--accent-line);box-shadow:var(--shadow-up)}
+.infrow:focus-visible{outline:2px solid var(--accent)}
+.infrow .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.infv{display:flex;flex-direction:column;gap:14px}
+.infv h3{font-family:var(--f-display);font-size:1.6rem;font-weight:600;margin-top:2px}
+.infbody{display:flex;flex-direction:column;gap:8px;max-width:78ch;font-size:.95rem;line-height:1.6}
+.infbody h4{font-family:var(--f-body);font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:12px 0 0}
+.infbody ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.infbody p{margin:0}
+.tbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tbars li{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:.86rem}
+.tbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbars i{height:8px;border-radius:4px;background:var(--accent);display:block;min-width:4px;transition:width .6s var(--ease)}
+.tbars b{font-family:var(--f-mono);font-weight:500;font-size:.78rem;text-align:right;color:var(--fg-2)}
+@media (max-width:960px){.infrow{grid-template-columns:100px auto minmax(0,1fr) auto}.infrow .small{display:none}}
+@media (max-width:620px){.mdpi{grid-template-columns:minmax(0,1fr);padding:14px}.mdpm{flex-direction:row;flex-wrap:wrap;align-items:center}.infrow{grid-template-columns:minmax(0,1fr) auto}.infrow .kp,.infrow .fz{display:none}}
+@media (max-width:620px){.mfilt .mf.mdpamb{flex:1 1 100%;order:3}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ================= Identidad visual Creativa Política =================
@@ -1604,9 +1661,9 @@ const resolved=x=>x&&(x.estado==="hecha"||x.estado==="no-aplica");
    de esta pantalla (cliente elegido, quién trabaja, tema y efectos). */
 let db=null,user=null,myId=null,canWrite=true,connErr="",writeErr="";
 let sesion={estado:"cargando",correo:"",nombre:""},unsubBase=[],connTimer=0;
-const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
+const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
 let como=ls.get("cpo:como","");
-const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0};
+const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0,mdpTab:"hoy",mdpDia:"",mdpAmb:"",mdpCli:"",mdpInf:"",mdpInfTipo:"",mdpInfEdit:"",mdpInfDraft:null,mdpForm:false,mdpDraft:null,mdpOpen:new Set()};
 let unsubCli=[],pendientes=0,dirty=false;
 
 /* ---------- Escritura en Firestore ---------- */
@@ -1685,7 +1742,7 @@ async function resolveNames(){
 /* ---------- Render ---------- */
 const view=$("#view");
 const dis=()=>canWrite&&db?"":" disabled";
-function routeOf(){const h=(location.hash||"#panel").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["panel","cliente","calendario","linea","menciones","contenidos","equipo","tres-meses","reglas","opciones"].includes(h))return{v:h};return{v:"panel"}}
+function routeOf(){const h=(location.hash||"#panel").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["panel","cliente","calendario","linea","menciones","contenidos","equipo","tres-meses","reglas","opciones","mdp"].includes(h))return{v:h};return{v:"panel"}}
 /* Clientes ocultos solo en este navegador (los gestiona el módulo del mapa) */
 function ocultosLocales(){try{const l=JSON.parse(localStorage.getItem("cpo_clientes_ocultos_tablero")||"[]");return new Set((Array.isArray(l)?l:[]).map(o=>o&&o.id))}catch(e){return new Set()}}
 function drawTop(){
@@ -1723,6 +1780,7 @@ function render(){
   else if(r.v==="tres-meses")h+=tresMeses();
   else if(r.v==="reglas")h+=reglas();
   else if(r.v==="opciones")h+=opciones();
+  else if(r.v==="mdp")h+=mdpAgenda();
   else if(!cli())h+=sinCliente();
   else if(r.v==="calendario")h+=calendario();
   else if(r.v==="linea")h+=linea();
@@ -1758,6 +1816,10 @@ function clienteForm(c){
    <label class="f"><span>Escenario de calendario</span><select class="sel" name="escenario"><option value="a-definir"${!c.escenario||c.escenario==="a-definir"?" selected":""}>A definir, con y sin PASO</option><option value="con-paso"${c.escenario==="con-paso"?" selected":""}>Con PASO</option><option value="sin-paso"${c.escenario==="sin-paso"?" selected":""}>Sin PASO</option></select></label>
    <label class="f"><span>Versión del servicio</span><select class="sel" name="servicio"><option value="completa"${c.servicio!=="minima"?" selected":""}>Completa</option><option value="minima"${c.servicio==="minima"?" selected":""}>Mínima</option></select></label>
    <label class="f"><span>Responsable general</span><select class="sel" name="resp"><option value="">Sin asignar</option>${eq.map(m=>`<option value="${esc(m.k)}"${m.k===c.resp?" selected":""}>${esc(m.nombre)}</option>`).join("")}</select></label>
+   <label class="f"><span>Agenda local que sigue</span><select class="sel" name="plaza"><option value="">Ninguna</option><option value="mdp"${c.plaza==="mdp"?" selected":""}>Mar del Plata</option><option value="la-costa"${c.plaza==="la-costa"?" selected":""}>Partido de la Costa</option><option value="otra"${c.plaza==="otra"?" selected":""}>Otra plaza</option></select></label>
+   <label class="f wide"><span>Ejes sobre los que opina</span><input class="in" name="ejesOpinar" maxlength="400" value="${esc(c.ejesOpinar)}" placeholder="Ej. Seguridad, orden urbano, transparencia"></label>
+   <label class="f wide"><span>Temas a evitar</span><input class="in" name="temasEvitar" maxlength="400" value="${esc(c.temasEvitar)}" placeholder="Ej. Internas partidarias, causas en trámite"></label>
+   <label class="f wide"><span>Aliados y adversarios</span><input class="in" name="aliados" maxlength="400" value="${esc(c.aliados)}" placeholder="Ej. Cercano a un sector, enfrentado con un bloque"></label>
    <label class="f wide"><span>Pregunta central</span><textarea class="in" name="pregunta" rows="2" placeholder="Una oración verificable que resume lo que el cliente necesita decidir">${esc(c.pregunta)}</textarea></label>
   </div>
   <div class="confirm"><button class="btn" type="submit"${dis()}>${c.id?"Guardar datos":"Crear cliente"}</button><button class="btn grey" type="button" data-act="cancel-cli">Cancelar</button></div>
@@ -1829,7 +1891,7 @@ function cliente(){
    ${menMini()}
    <div class="panelbox"><div class="head" style="margin-bottom:8px"><h3 style="font-weight:500;font-size:1.15rem">Próximos 7 días</h3><a class="link" href="#calendario">Ver calendario</a></div>${prox7()}</div>
    <div class="panelbox"><div class="head" style="margin-bottom:12px"><h3 style="font-weight:500;font-size:1.15rem">Datos del proyecto</h3><button class="btn grey sm" type="button" data-act="edit-cli"${dis()}>Editar</button></div>
-    <dl class="datos" style="margin:0">${[["Espacio",c.espacio],["Cargo",c.cargo],["Territorio",c.territorio],["Elección",fecha(c.eleccion)],["Inicio",fecha(c.inicio)],["Responsable general",c.resp&&persona(c.resp)?persona(c.resp).nombre:""],["Candidatura",c.candidatura==="lista"?"Lugar en una lista legislativa":c.candidatura?"Cargo ejecutivo":""],["Funcionario en ejercicio",c.funcionario==="si"?"Sí":c.funcionario==="no"?"No":""],["Cierre de listas",fecha(c.cierreListas)],["Escenario",{"con-paso":"Con PASO","sin-paso":"Sin PASO","a-definir":"A definir, con y sin PASO"}[c.escenario]||""],["Versión del servicio",c.servicio==="minima"?"Mínima":c.servicio?"Completa":""]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1]||"Sin cargar")}</dd></div>`).join("")}</dl></div>
+    <dl class="datos" style="margin:0">${[["Espacio",c.espacio],["Cargo",c.cargo],["Territorio",c.territorio],["Elección",fecha(c.eleccion)],["Inicio",fecha(c.inicio)],["Responsable general",c.resp&&persona(c.resp)?persona(c.resp).nombre:""],["Candidatura",c.candidatura==="lista"?"Lugar en una lista legislativa":c.candidatura?"Cargo ejecutivo":""],["Funcionario en ejercicio",c.funcionario==="si"?"Sí":c.funcionario==="no"?"No":""],["Cierre de listas",fecha(c.cierreListas)],["Escenario",{"con-paso":"Con PASO","sin-paso":"Sin PASO","a-definir":"A definir, con y sin PASO"}[c.escenario]||""],["Versión del servicio",c.servicio==="minima"?"Mínima":c.servicio?"Completa":""],["Agenda local",{mdp:"Mar del Plata","la-costa":"Partido de la Costa",otra:"Otra plaza"}[c.plaza]||""],["Ejes para opinar",c.ejesOpinar||""],["Temas a evitar",c.temasEvitar||""]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1]||"Sin cargar")}</dd></div>`).join("")}</dl></div>
    <div class="panelbox"><h3 style="font-weight:500;font-size:1.15rem;margin-bottom:8px">Tareas abiertas por persona</h3>
     ${abiertas.length?`<ul class="alist">${Object.entries(carga).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><span class="fz">${n}</span><span>${esc(k&&persona(k)?persona(k).nombre:"Sin responsable")}</span><span class="small">${k&&persona(k)?esc(persona(k).rol):""}</span></li>`).join("")}</ul>`:`<p class="small">Todavía no hay tareas en curso.</p>`}</div>
    <div class="panelbox"><h3 style="font-weight:500;font-size:1.15rem;margin-bottom:10px">Archivo</h3><div class="confirm" id="arch">${c.estado==="archivado"?`<button class="btn grey sm" type="button" data-act="unarch"${dis()}>Reactivar cliente</button>`:ui.confirm==="arch"?`<span>¿Archivar este cliente? Sus datos se conservan.</span><button class="btn danger sm" type="button" data-act="arch-yes">Sí, archivar</button><button class="btn grey sm" type="button" data-act="arch-no">Cancelar</button>`:`<button class="btn grey sm" type="button" data-act="arch"${dis()}>Archivar cliente</button>`}</div></div>
@@ -2312,6 +2374,7 @@ function ejDe(n,i,j,hint){const a=(EJ[n]||[])[i];const v=a&&a[j];return v?"Ej. "
 /* ---------- Menú lateral, opciones y recorrido ---------- */
 const SV=p=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={
+  news:SV('<rect x="3" y="4" width="14" height="12.5" rx="1.8"/><path d="M6 8h8M6 11h8M6 14h5"/>'),
   home:SV('<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/>'),
   user:SV('<circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/>'),
   cal:SV('<rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4"/>'),
@@ -2323,12 +2386,12 @@ const IC={
   book:SV('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H16v12.5H5.5A1.5 1.5 0 0 0 4 17z"/><path d="M4 17a1.5 1.5 0 0 1 1.5-1.5H16V17"/>'),
   gear:SV('<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>')
 };
-const CRUMB={panel:["Creativa Política","Inicio"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"]};
+const CRUMB={panel:["Creativa Política","Inicio"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],mdp:["Creativa Política","Agenda Mar del Plata"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"]};
 function drawSide(id){
   const c=cli(),nav=$("#sidenav");if(!nav)return;
   const it=(r,label,icon,extra)=>`<a class="navi${r===id?" on":""}" href="#${r}"${r===id?' aria-current="page"':""} title="${esc(label)}">${icon}<span class="nl">${esc(label)}</span>${extra||""}</a>`;
-  const acc=st.cid?menList().filter(pideAccion).length:0;
-  nav.innerHTML=`<div class="ng">${it("panel","Inicio",IC.home)}</div>
+  const acc=st.cid?menList().filter(pideAccion).length:0,mdpB=mdpInfList().filter(x=>x.estado==="borrador").length;
+  nav.innerHTML=`<div class="ng">${it("panel","Inicio",IC.home)}${it("mdp","Agenda Mar del Plata",IC.news,mdpB?`<span class="nbadge" title="Informes para revisar">${mdpB}</span>`:"")}</div>
   <div class="ng"><span class="nh">${c?esc(c.nombre):"Sin cliente elegido"}</span>${it("cliente","Resumen",IC.user)}${it("calendario","Calendario",IC.cal)}${it("linea","Línea de tiempo",IC.line)}${it("menciones","Menciones",IC.men,acc?`<span class="nbadge" title="Menciones que piden acción">${acc}</span>`:"")}${it("contenidos","Contenidos",IC.cont,st.cid&&contAlertas()?`<span class="nbadge" title="Piezas atrasadas, sin aprobar o con cambios pedidos">${contAlertas()}</span>`:"")}</div>
   <div class="ng"><span class="nh">Fases</span>${F.map(f=>{const p=faseProg(f),cl=st.cid&&p.c===p.ct;return it("fase-"+f.n,SHORT[f.n],`<span class="nnum${cl?" done":""}" aria-hidden="true">${cl?"✓":f.n}</span>`,`<span class="nmini" aria-hidden="true"><span style="width:${st.cid?Math.round(p.h/p.ht*100):0}%"></span></span>`)}).join("")}</div>
   <div class="ng"><span class="nh">Método</span>${it("equipo","Equipo",IC.team)}${it("tres-meses","Campaña de tres meses",IC.clock)}${it("reglas","Reglas del equipo",IC.book)}</div>`;
@@ -2665,7 +2728,7 @@ function descargar(nombre,data){
     setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Archivo listo");
   }catch(e){toast("No se pudo generar la descarga.")}
 }
-function copiarTexto(txt,el){try{navigator.clipboard.writeText(txt).then(()=>toast("Resumen copiado"),()=>selec(el))}catch(e){selec(el)}}
+function copiarTexto(txt,el){try{navigator.clipboard.writeText(txt).then(()=>toast("Texto copiado"),()=>selec(el))}catch(e){selec(el)}}
 function selec(el){if(!el)return;const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texto seleccionado, copialo con el teclado")}
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 function parseCSV(txt){
@@ -3278,7 +3341,144 @@ function menciones(){
 view.addEventListener("pointermove",e=>{const h=e.target.closest&&e.target.closest(".hero");if(!h)return;const w=h.querySelector(".bustwrap");if(!w)return;const r=h.getBoundingClientRect();w.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5).toFixed(3));w.style.setProperty("--my",((e.clientY-r.top)/r.height-.5).toFixed(3))});
 view.addEventListener("change",e=>{const el=e.target;
   if(el.id==="menfile"){const file=el.files&&el.files[0];el.value="";if(!file)return;if(file.size>8e6){toast("El archivo supera los 8 MB.");return}const rd=new FileReader();rd.onload=()=>prepImport(String(rd.result||""),file.name);rd.onerror=()=>toast("No se pudo leer el archivo.");rd.readAsText(file);return}
-  if(el.dataset&&el.dataset.menflt){ui[el.dataset.menflt]=el.value;ui.menLim=60;render()}});
+  if(el.dataset&&el.dataset.menflt){ui[el.dataset.menflt]=el.value;ui.menLim=60;render();return}
+  if(el.dataset&&el.dataset.mdpflt){ui[el.dataset.mdpflt]=el.value;render()}});
+
+/* ---------- Agenda Mar del Plata ---------- */
+const MDP_AMB=[["concejo","Concejo Deliberante"],["ejecutivo","Municipio"],["provincia","Provincia"],["nacion","Nación"],["partidos","Partidos y dirigencia"],["justicia","Justicia y seguridad"],["sociedad","Sociedad y sectores"]];
+const MDP_SEM=[["opinar","Opinar ya"],["esperar","Esperar"],["evitar","No conviene"]];
+const MDP_IMPO={alto:0,medio:1,bajo:2};
+const FUENTES_MDP=[
+ ["Concejo Deliberante de General Pueyrredon","https://www.concejomdp.gov.ar/","Órdenes del día de comisión, expedientes nuevos y resultados de cada sesión"],
+ ["Boletín Oficial municipal (SIBOM)","https://sibom.slyt.gba.gob.ar/","Decretos del Ejecutivo y ordenanzas promulgadas"],
+ ["La Capital","https://www.lacapitalmdp.com/","Diario de referencia y columna política de los domingos"],
+ ["La Tecla Mar del Plata","https://www.lateclamardelplata.com.ar/","Concejo, internas y negocios municipales, con resumen semanal"],
+ ["0223","https://www.0223.com.ar/","Sesiones y proyectos del Concejo al día"],
+ ["Qué Digital","https://quedigital.com.ar/","Política y gestión municipal"],
+ ["El Marplatense","https://www.elmarplatense.com/","Política local y relación con Provincia"],
+ ["Punto Noticias","https://puntonoticias.com/","Resumen informativo diario"],
+ ["Mi8","https://mi8.com.ar/","Noticiero local"],
+ ["Letra P","https://www.letrap.com.ar/","Internas y candidaturas rumbo a 2027"],
+ ["La Política Online","https://www.lapoliticaonline.com/etiqueta/mar-del-plata-ar/","Rosca política con foco en Mar del Plata"]];
+const mdpList=()=>Object.entries(st.mdpAg).map(([id,a])=>({...a,id})).filter(a=>a.fecha&&a.titulo).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(MDP_IMPO[a.impacto]??1)-(MDP_IMPO[b.impacto]??1));
+const mdpInfList=()=>Object.entries(st.mdpInf).map(([id,x])=>({...x,id})).filter(x=>x.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(a.tipo==="semanal"?-1:1));
+const cliMdp=()=>st.clientes.filter(c=>c.estado!=="archivado"&&c.plaza==="mdp");
+function mdpNom(cid){if(cid==="general")return "Lectura general";const c=st.clientes.find(x=>x.id===cid);return c?c.nombre:"Cliente"}
+function mdpMd(t){
+  const L=String(t||"").split("\n");let h="",ul=false;const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  for(const raw of L){const l=raw.trimEnd();
+    if(/^\s*[-•]\s+/.test(l)){if(!ul){h+="<ul>";ul=true}h+=`<li>${inl(l.replace(/^\s*[-•]\s+/,""))}</li>`;continue}
+    if(ul){h+="</ul>";ul=false}
+    if(/^#{1,3}\s+/.test(l))h+=`<h4>${inl(l.replace(/^#{1,3}\s+/,""))}</h4>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
+  if(ul)h+="</ul>";return h;
+}
+function mdpAgenda(){
+  const t=hoy(),all=mdpList(),tab=ui.mdpTab||"hoy",ult=all[0]?all[0].fecha:t,dia=ui.mdpDia||ult;
+  const borr=mdpInfList().filter(x=>x.estado==="borrador").length;
+  const TABS=[["hoy","Día"],["semana","Semana"],["concejo","Concejo"],["informes","Informes",borr],["fuentes","Fuentes"]];
+  let h=`<div class="head"><div><span class="eyebrow">Monitoreo local · General Pueyrredon</span><h1 class="sectitle" style="margin-top:6px">Agenda Mar del Plata</h1><p>Lo que pasa en el Concejo, el Municipio y los medios de la ciudad, leído cada mañana y cruzado con el perfil de cada cliente para decidir sobre qué opinar.</p></div><div class="confirm"><button class="btn grey" type="button" data-act="mdp-new"${dis()}>Cargar novedad</button></div></div>`;
+  if(ui.mdpForm)h+=mdpForm();
+  h+=`<div class="subtabs" role="tablist" aria-label="Vistas de la agenda">${TABS.map(x=>`<button type="button" role="tab" aria-selected="${tab===x[0]}" data-mdptab="${x[0]}">${x[1]}${x[2]?` <span class="ct">${x[2]}</span>`:""}</button>`).join("")}</div>`;
+  if(!all.length&&(tab==="hoy"||tab==="semana"||tab==="concejo"))return h+`<div class="empty"><h3>La agenda todavía está vacía</h3><p>Cada mañana se cargan las novedades del día anterior desde el Concejo y los medios de la ciudad. También podés cargar una a mano con el botón de arriba.</p></div>`;
+  return h+({hoy:mdpDia,semana:mdpSemana,concejo:mdpConcejo,informes:mdpInformes,fuentes:mdpFuentes})[tab](all,dia,t);
+}
+function mdpCliSel(){const cs=cliMdp();return `<label class="mf"><span>Lectura para</span><select class="sel" data-mdpflt="mdpCli"><option value="">Todos los clientes</option><option value="general"${ui.mdpCli==="general"?" selected":""}>Lectura general</option>${cs.map(c=>`<option value="${esc(c.id)}"${ui.mdpCli===c.id?" selected":""}>${esc(c.nombre)}</option>`).join("")}</select></label>`}
+function mdpDia(all,dia,t){
+  const fechas=[...new Set(all.map(a=>a.fecha))].slice(0,45);if(!fechas.includes(dia))fechas.unshift(dia);
+  const items=all.filter(a=>a.fecha===dia&&(!ui.mdpAmb||a.ambito===ui.mdpAmb));
+  const lect=items.flatMap(a=>Object.entries(a.lecturas||{}).filter(([cid])=>!ui.mdpCli||cid===ui.mdpCli).map(x=>x[1]));
+  const inf=mdpInfList().find(x=>x.tipo==="diario"&&x.fecha===dia&&(!ui.mdpCli||x.cid===ui.mdpCli));
+  let h=`<div class="mfilt"><label class="mf"><span>Día</span><select class="sel" data-mdpflt="mdpDia">${fechas.map(f=>`<option value="${f}"${f===dia?" selected":""}>${esc(diaLargo(f))}${f===t?" · hoy":""}</option>`).join("")}</select></label>
+   <div class="mf mdpamb"><span>Ámbito</span><div class="chips">${[["","Todos"],...MDP_AMB].map(x=>`<button class="chip" type="button" data-mdpamb="${x[0]}" aria-pressed="${(ui.mdpAmb||"")===x[0]}">${x[1]}</button>`).join("")}</div></div>${mdpCliSel()}</div>`;
+  h+=`<div class="stats">${tile("Novedades",items.length,items.length===1?"del día":"del día")}${tile("Impacto alto",items.filter(a=>a.impacto==="alto").length,"para mirar primero",items.some(a=>a.impacto==="alto")?"crit":"")}${tile("Para opinar",lect.filter(l=>l.s==="opinar").length,"lecturas en verde")}${tile("Mejor no tocar",lect.filter(l=>l.s==="evitar").length,"lecturas en rojo",lect.some(l=>l.s==="evitar")?"warn":"")}</div>`;
+  if(inf)h+=`<button type="button" class="infbar" data-mdpinf="${esc(inf.id)}"><span class="caps">Informe del día</span><b>${esc(inf.titulo||"Informe diario")}</b><span class="pill ${inf.estado==="enviado"?"ok":inf.estado==="aprobado"?"go":""}">${esc(mdpEst(inf.estado))}</span></button>`;
+  h+=items.length?`<ul class="mdplist">${items.map(mdpCard).join("")}</ul>`:`<div class="empty"><h3>Sin novedades para este filtro</h3><p>Probá con otro día o con todos los ámbitos.</p></div>`;
+  return h;
+}
+const mdpEst=e=>({borrador:"Borrador",aprobado:"Aprobado",enviado:"Enviado"})[e]||"Borrador";
+function mdpCard(a){
+  const imp=a.impacto||"medio",ok=/^https?:\/\//.test(a.url||""),lects=Object.entries(a.lecturas||{}).filter(([cid])=>!ui.mdpCli||cid===ui.mdpCli);
+  return `<li class="mdpi imp-${esc(imp)}"><div class="mdpm"><span class="ambc">${esc(lab(MDP_AMB,a.ambito||"sociedad"))}</span><span class="impc ${esc(imp)}">Impacto ${esc(imp)}</span>${a.expediente?`<span class="fz">Expte. ${esc(a.expediente)}</span>`:""}</div>
+   <div class="mdpb"><h3>${ok?`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.titulo)} ↗</a>`:esc(a.titulo)}</h3>
+    <p class="small">${esc([a.medio,fecha(a.fecha)].filter(Boolean).join(" · "))}</p>
+    ${a.resumen?`<p class="mres">${esc(a.resumen)}</p>`:""}
+    ${a.proximo?`<p class="mdpnext"><b>Qué sigue</b> ${esc(a.proximo)}${a.proxFecha?` · ${esc(fecha(a.proxFecha))}`:""}</p>`:""}
+    ${a.actores||a.temas?`<div class="kpis">${splitC(a.actores).map(x=>`<span class="kp">${esc(x)}</span>`).join("")}${splitC(a.temas).map(x=>`<span class="kp tema">${esc(x)}</span>`).join("")}</div>`:""}
+    ${lects.length?`<div class="lects">${lects.map(([cid,l])=>mdpLect(a.id,cid,l)).join("")}</div>`:""}
+    ${canWrite&&db?`<div class="mdpfoot">${ui.confirm==="mdp:"+a.id?`<span class="small">¿Quitar esta novedad de la agenda?</span><button class="btn danger sm" type="button" data-mdpdel="${esc(a.id)}">Sí, quitar</button><button class="btn grey sm" type="button" data-act="cancel-confirm">No</button>`:`<button class="link" type="button" data-mdpask="${esc(a.id)}">Quitar</button>`}</div>`:""}
+   </div></li>`;
+}
+function mdpLect(id,cid,l){
+  const k=id+"|"+cid,op=ui.mdpOpen.has(k),s=MDP_SEM.find(x=>x[0]===l.s)||MDP_SEM[1];
+  return `<div class="lect s-${s[0]}${op?" open":""}"><button type="button" class="lecth" data-mdplec="${esc(k)}" aria-expanded="${op}"><i class="semd" aria-hidden="true"></i><b>${esc(mdpNom(cid))}</b><span class="semt">${s[1]}</span><span class="chev" aria-hidden="true">›</span></button>${op?`<div class="lectb">${l.angulo?`<p><b>Ángulo sugerido</b> ${esc(l.angulo)}</p>`:""}${l.riesgo?`<p><b>Riesgo</b> ${esc(l.riesgo)}</p>`:""}${!l.angulo&&!l.riesgo?`<p class="small">Sin detalle cargado.</p>`:""}</div>`:""}</div>`;
+}
+function mdpSemana(all,dia,t){
+  const fin=ui.mdpDia||all[0].fecha,ini=addD(fin,-6),items=all.filter(a=>a.fecha>=ini&&a.fecha<=fin);
+  const cnt={};items.forEach(a=>splitC(a.temas).forEach(x=>{const k=x.toLowerCase();cnt[k]=cnt[k]||{n:0,l:x};cnt[k].n++}));
+  const top=Object.values(cnt).sort((a,b)=>b.n-a.n).slice(0,8),mx=Math.max(1,...top.map(x=>x.n));
+  const viene=all.filter(a=>a.proxFecha&&a.proxFecha>=t&&a.proxFecha<=addD(t,14)).sort((a,b)=>a.proxFecha.localeCompare(b.proxFecha));
+  const altos=items.filter(a=>a.impacto==="alto");
+  const inf=mdpInfList().find(x=>x.tipo==="semanal"&&x.fecha>=ini&&x.fecha<=addD(fin,1)&&(!ui.mdpCli||x.cid===ui.mdpCli));
+  let h=`<p class="small">Del ${esc(diaLargo(ini))} al ${esc(diaLargo(fin))} · ${items.length} novedades.</p>`;
+  if(inf)h+=`<button type="button" class="infbar" data-mdpinf="${esc(inf.id)}"><span class="caps">Informe semanal</span><b>${esc(inf.titulo||"Informe semanal")}</b><span class="pill ${inf.estado==="enviado"?"ok":inf.estado==="aprobado"?"go":""}">${esc(mdpEst(inf.estado))}</span></button>`;
+  h+=`<div class="cgrid"><div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:12px">Temas de la semana</h3>${top.length?`<ul class="tbars">${top.map(x=>`<li><span>${esc(x.l)}</span><i style="width:${Math.round(x.n/mx*100)}%" aria-hidden="true"></i><b>${x.n}</b></li>`).join("")}</ul>`:`<p class="small">Las novedades de la semana no tienen temas cargados.</p>`}</div>
+   <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:8px">Lo que viene</h3>${viene.length?`<ul class="alist">${viene.map(a=>`<li><span class="fz">${fechaCorta(a.proxFecha)}</span><span>${esc(a.proximo||a.titulo)}</span><span class="small">${esc(lab(MDP_AMB,a.ambito||"sociedad"))}</span></li>`).join("")}</ul>`:`<p class="small">No hay sesiones, comisiones ni vencimientos cargados para las próximas dos semanas.</p>`}</div></div>`;
+  h+=`<h2 class="sectitle" style="font-size:1.5rem">Lo más importante</h2>`+(altos.length?`<ul class="mdplist">${altos.map(mdpCard).join("")}</ul>`:`<p class="small">Ninguna novedad de impacto alto en la semana.</p>`);
+  return h;
+}
+function mdpConcejo(all,dia,t){
+  const con=all.filter(a=>a.ambito==="concejo");
+  const ex={};con.forEach(a=>{if(!a.expediente)return;const k=a.expediente.trim();(ex[k]=ex[k]||[]).push(a)});
+  const exps=Object.entries(ex).map(([k,v])=>({k,v:v.sort((a,b)=>b.fecha.localeCompare(a.fecha))})).sort((a,b)=>b.v[0].fecha.localeCompare(a.v[0].fecha));
+  const prox=con.filter(a=>a.proxFecha&&a.proxFecha>=t).sort((a,b)=>a.proxFecha.localeCompare(b.proxFecha));
+  let h=`<div class="cgrid"><div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:8px">Próximas sesiones y comisiones</h3>${prox.length?`<ul class="alist">${prox.map(a=>`<li><span class="fz">${fechaCorta(a.proxFecha)}</span><span>${esc(a.proximo||a.titulo)}</span><span class="small">${a.expediente?"Expte. "+esc(a.expediente):""}</span></li>`).join("")}</ul>`:`<p class="small">Sin fechas próximas cargadas.</p>`}</div>
+   <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:8px">Expedientes en seguimiento</h3>${exps.length?`<ul class="alist">${exps.map(e=>`<li><span class="fz">${esc(e.k)}</span><span>${esc(e.v[0].titulo)}</span><span class="small">${e.v.length} movimiento${e.v.length>1?"s":""} · ${fechaCorta(e.v[0].fecha)}</span></li>`).join("")}</ul>`:`<p class="small">Cuando una novedad trae número de expediente, aparece acá con todos sus movimientos.</p>`}</div></div>`;
+  h+=`<h2 class="sectitle" style="font-size:1.5rem">Movimiento del Concejo</h2>`+(con.length?`<ul class="mdplist">${con.slice(0,40).map(mdpCard).join("")}</ul>`:`<p class="small">Todavía no hay novedades del Concejo.</p>`);
+  return h;
+}
+function mdpInformes(all,dia,t){
+  const tp=ui.mdpInfTipo||"",list=mdpInfList().filter(x=>(!tp||x.tipo===tp)&&(!ui.mdpCli||x.cid===ui.mdpCli));
+  const sel=ui.mdpInf&&st.mdpInf[ui.mdpInf]?{...st.mdpInf[ui.mdpInf],id:ui.mdpInf}:null;
+  let h=`<div class="mfilt"><div class="mf"><span>Tipo</span><div class="seg" role="group" aria-label="Tipo de informe">${[["","Todos"],["diario","Diarios"],["semanal","Semanales"]].map(x=>`<button type="button" data-mdpinftipo="${x[0]}" aria-pressed="${tp===x[0]}">${x[1]}</button>`).join("")}</div></div>${mdpCliSel()}</div>`;
+  if(sel)h+=mdpInfView(sel);
+  h+=list.length?`<ul class="mdpinflist">${list.map(x=>`<li><button type="button" class="infrow${sel&&sel.id===x.id?" on":""}" data-mdpinf="${esc(x.id)}"><span class="fz">${fechaCorta(x.fecha)} ${x.fecha.slice(0,4)}</span><span class="kp">${x.tipo==="semanal"?"Semanal":"Diario"}</span><b>${esc(mdpNom(x.cid))}</b><span class="small">${esc(x.titulo||"")}</span><span class="pill ${x.estado==="enviado"?"ok":x.estado==="aprobado"?"go":""}">${esc(mdpEst(x.estado))}</span></button></li>`).join("")}</ul>`
+   :`<div class="empty"><h3>Todavía no hay informes</h3><p>La lectura de cada mañana deja un informe diario por cliente como borrador, y los lunes suma el semanal. El equipo lo revisa, lo aprueba y lo envía.</p></div>`;
+  return h;
+}
+function mdpInfView(x){
+  const ed=ui.mdpInfEdit===x.id,w=canWrite&&db;
+  return `<section class="card edge infv"><div class="head"><div><span class="caps">${x.tipo==="semanal"?"Informe semanal":"Informe diario"} · ${esc(mdpNom(x.cid))} · ${esc(fecha(x.fecha))}</span><h3>${esc(x.titulo||"Informe")}</h3></div><div class="confirm"><span class="pill ${x.estado==="enviado"?"ok":x.estado==="aprobado"?"go":""}">${esc(mdpEst(x.estado))}</span><button class="iconbtn" type="button" data-act="mdpinf-close" aria-label="Cerrar el informe" title="Cerrar">${SV('<path d="M5 5l10 10M15 5 5 15"/>')}</button></div></div>
+   ${ed?`<form id="fmdpinf" data-hold style="display:flex;flex-direction:column;gap:10px"><textarea class="in" name="texto" rows="18" style="font-family:var(--f-mono);font-size:.84rem;line-height:1.6">${esc((ui.mdpInfDraft&&ui.mdpInfDraft.texto)!=null?ui.mdpInfDraft.texto:x.texto)}</textarea><p class="small">Usá ## para subtítulos, un guion al inicio para viñetas y doble asterisco para resaltar.</p><div class="confirm"><button class="btn" type="submit">Guardar cambios</button><button class="btn grey" type="button" data-act="mdpinf-cancel">Cancelar</button></div></form>`
+   :`<div class="infbody">${mdpMd(x.texto)}</div>`}
+   ${x.aprobadoPor||x.enviadoAt?`<p class="small">${x.aprobadoPor?`Aprobado por ${esc(quien({por:x.aprobadoPor}))}`:""}${x.enviadoAt?` · enviado ${esc(hace(x.enviadoAt))}`:""}</p>`:""}
+   ${ed?"":`<div class="confirm">${w&&x.estado==="borrador"?`<button class="btn" type="button" data-act="mdpinf-aprobar">Aprobar</button>`:""}${w&&x.estado==="aprobado"?`<button class="btn" type="button" data-act="mdpinf-enviar">Marcar como enviado</button>`:""}${w&&x.estado!=="borrador"?`<button class="btn grey sm" type="button" data-act="mdpinf-borrador">Volver a borrador</button>`:""}${w?`<button class="btn grey" type="button" data-act="mdpinf-edit">Editar</button>`:""}<button class="btn grey" type="button" data-act="mdpinf-copy">Copiar</button><button class="btn grey" type="button" data-act="mdpinf-dl">Descargar .md</button></div>`}
+  </section>`;
+}
+function mdpFuentes(){
+  return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>
+   <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes, carga las novedades del día anterior con su enlace y las cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. Deja un informe diario por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
+   <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td></tr>`).join("")}</tbody></table></div>
+   <p class="small">Para que un cliente reciba lectura propia, en sus datos elegí Mar del Plata en Agenda local y completá los ejes sobre los que opina y los temas a evitar.</p>`;
+}
+function mdpForm(){
+  const v=ui.mdpDraft||{fecha:hoy(),ambito:"concejo",impacto:"medio"},opt=(L,val)=>L.map(x=>`<option value="${x[0]}"${x[0]===val?" selected":""}>${x[1]}</option>`).join("");
+  return `<form class="card edge" id="fmdp" data-hold style="display:flex;flex-direction:column;gap:14px"><div class="head"><h2 class="sectitle">Cargar novedad</h2></div>
+   <div class="form">
+    <label class="f wide"><span>Título</span><input class="in" name="titulo" required maxlength="220" value="${esc(v.titulo)}" placeholder="Ej. El Concejo aprobó el pedido de diálogo con Nación por los despidos en Iosfa"></label>
+    <label class="f"><span>Fecha</span><input class="in" type="date" name="fecha" required value="${esc(v.fecha)}"></label>
+    <label class="f"><span>Ámbito</span><select class="sel" name="ambito">${opt(MDP_AMB,v.ambito)}</select></label>
+    <label class="f"><span>Impacto</span><select class="sel" name="impacto">${opt([["alto","Alto"],["medio","Medio"],["bajo","Bajo"]],v.impacto)}</select></label>
+    <label class="f"><span>Medio o fuente</span><input class="in" name="medio" maxlength="120" value="${esc(v.medio)}" placeholder="Ej. 0223"></label>
+    <label class="f wide"><span>Enlace</span><input class="in" type="url" name="url" maxlength="600" value="${esc(v.url)}" placeholder="https://"></label>
+    <label class="f wide"><span>Qué pasó</span><textarea class="in" name="resumen" rows="3" maxlength="1500" placeholder="Ej. La resolución la impulsó Acción Marplatense. Votaron a favor todos los bloques y La Libertad Avanza se abstuvo.">${esc(v.resumen)}</textarea></label>
+    <label class="f"><span>Actores, separados por coma</span><input class="in" name="actores" maxlength="240" value="${esc(v.actores)}" placeholder="Ej. Pulti, Acción Marplatense"></label>
+    <label class="f"><span>Temas, separados por coma</span><input class="in" name="temas" maxlength="200" value="${esc(v.temas)}" placeholder="Ej. empleo, Nación"></label>
+    <label class="f"><span>Expediente</span><input class="in" name="expediente" maxlength="40" value="${esc(v.expediente)}" placeholder="Ej. 26E01655"></label>
+    <label class="f wide"><span>Qué sigue</span><input class="in" name="proximo" maxlength="240" value="${esc(v.proximo)}" placeholder="Ej. Se trata en la comisión de Hacienda"></label>
+    <label class="f"><span>Fecha de lo que sigue</span><input class="in" type="date" name="proxFecha" value="${esc(v.proxFecha)}"></label>
+   </div>
+   <div class="confirm"><button class="btn" type="submit"${dis()}>Guardar novedad</button><button class="btn grey" type="button" data-act="mdp-cancel">Cancelar</button></div></form>`;
+}
 
 /* ---------- Eventos ---------- */
 addEventListener("hashchange",()=>{view.classList.add("enter");clearTimeout(ui.enterT);ui.enterT=setTimeout(()=>view.classList.remove("enter"),900);ui.confirm="";ui.planMsg="";ui.tlSel=null;ui.tlDraft=null;ui.tlWarn="";render();scrollTo(0,0)});
@@ -3338,6 +3538,13 @@ view.addEventListener("click",e=>{
   if(el=g("[data-optmode]")){setModo(el.dataset.optmode);render();return}
   if(el=g("[data-optfx]")){setFx(el.dataset.optfx);render();return}
   if(el=g("[data-optside]")){setSide(el.dataset.optside==="min");render();return}
+  if(el=g("[data-mdptab]")){ui.mdpTab=el.dataset.mdptab;render();return}
+  if(el=g("[data-mdpamb]")){ui.mdpAmb=el.dataset.mdpamb;render();return}
+  if(el=g("[data-mdplec]")){const k=el.dataset.mdplec;if(ui.mdpOpen.has(k))ui.mdpOpen.delete(k);else ui.mdpOpen.add(k);render();return}
+  if(el=g("[data-mdpinftipo]")){ui.mdpInfTipo=el.dataset.mdpinftipo;render();return}
+  if(el=g("[data-mdpinf]")){ui.mdpInf=el.dataset.mdpinf;ui.mdpInfEdit="";ui.mdpInfDraft=null;ui.mdpTab="informes";render();setTimeout(()=>{const v=$(".infv");if(v)v.scrollIntoView({behavior:"smooth",block:"start"})},40);return}
+  if(el=g("[data-mdpask]")){ui.confirm="mdp:"+el.dataset.mdpask;render();return}
+  if(el=g("[data-mdpdel]")){const id=el.dataset.mdpdel;if(canWrite&&db){del(`mdpAgenda/${id}`);const o={...st.mdpAg};delete o[id];st.mdpAg=o}ui.confirm="";render();return}
   if(el=g("[data-mentag]")){ui.menTag=el.dataset.mentag;ui.menLim=60;render();setTimeout(()=>{const m=$(".mfilt");if(m)m.scrollIntoView({behavior:"smooth",block:"center"})},30);return}
   if(el=g("[data-menper]")){ui.menPer=el.dataset.menper;render();return}
   if(el=g("[data-menedit]")){const id=el.dataset.menedit,m=st.men[id];if(!m)return;ui.menEdit=id;ui.menWarn="";ui.confirm="";ui.menDraft={...m};render();scrollTo({top:0,behavior:"smooth"});return}
@@ -3396,6 +3603,14 @@ view.addEventListener("click",e=>{
     else if(a==="inf-print"){const x=st.inf.find(i=>i.id===ui.infVer);if(x)imprimirInforme(x)}
     else if(a==="radar-edit"){ui.radEdit=true;ui.radDraft=null;render()}
     else if(a==="radar-cancel"){ui.radEdit=false;ui.radDraft=null;render()}
+    else if(a==="mdp-new"){ui.mdpForm=true;ui.mdpDraft=null;render();scrollTo({top:0,behavior:"smooth"})}
+    else if(a==="mdp-cancel"){ui.mdpForm=false;ui.mdpDraft=null;render()}
+    else if(a==="mdpinf-close"){ui.mdpInf="";ui.mdpInfEdit="";ui.mdpInfDraft=null;render()}
+    else if(a==="mdpinf-edit"){ui.mdpInfEdit=ui.mdpInf;ui.mdpInfDraft=null;render()}
+    else if(a==="mdpinf-cancel"){ui.mdpInfEdit="";ui.mdpInfDraft=null;render()}
+    else if(a==="mdpinf-aprobar"||a==="mdpinf-enviar"||a==="mdpinf-borrador"){const id=ui.mdpInf,cur=st.mdpInf[id];if(cur&&canWrite&&db){const ch=a==="mdpinf-aprobar"?{estado:"aprobado",aprobadoPor:myId,aprobadoAt:Date.now()}:a==="mdpinf-enviar"?{estado:"enviado",enviadoAt:Date.now(),enviadoPor:myId}:{estado:"borrador"};const nx={...cur,...ch,editado:Date.now()};st.mdpInf={...st.mdpInf,[id]:nx};put(`mdpInformes/${id}`,nx);toast(a==="mdpinf-aprobar"?"Informe aprobado":a==="mdpinf-enviar"?"Informe marcado como enviado":"Informe devuelto a borrador")}render()}
+    else if(a==="mdpinf-copy"){const x=st.mdpInf[ui.mdpInf];if(x)copiarTexto(x.texto||"",$(".infbody"))}
+    else if(a==="mdpinf-dl"){const x=st.mdpInf[ui.mdpInf];if(x)descargar(`${x.tipo==="semanal"?"informe-semanal":"informe-diario"}-${slug(mdpNom(x.cid))}-${x.fecha}.md`,`# ${x.titulo||"Informe"}\n\n${x.texto||""}\n`)}
     else if(a==="men-visto"){ui.menNew=new Set();render()}
     else if(a==="men-acc"){ui.menAcc=!ui.menAcc;ui.menLim=60;render()}
     else if(a==="men-clear"){Object.assign(ui,{menF:"todas",menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menQ:"",menLim:60});render()}
@@ -3435,7 +3650,7 @@ view.addEventListener("change",e=>{
 view.addEventListener("submit",e=>{
   e.preventDefault();const fm=e.target,fd=Object.fromEntries(new FormData(fm).entries());
   if(fm.id==="fcli"){if(!fd.nombre.trim())return;const c=ui.editCli?cli():null;
-    const body={nombre:fd.nombre.trim(),codigo:fd.codigo.trim().toUpperCase(),espacio:fd.espacio.trim(),cargo:fd.cargo.trim(),territorio:fd.territorio.trim(),eleccion:fd.eleccion,inicio:fd.inicio,modalidad:fd.modalidad,resp:fd.resp,pregunta:fd.pregunta.trim(),candidatura:fd.candidatura||"ejecutiva",funcionario:fd.funcionario||"no",cierreListas:fd.cierreListas||"",escenario:fd.escenario||"a-definir",servicio:fd.servicio||"completa"};
+    const body={nombre:fd.nombre.trim(),codigo:fd.codigo.trim().toUpperCase(),espacio:fd.espacio.trim(),cargo:fd.cargo.trim(),territorio:fd.territorio.trim(),eleccion:fd.eleccion,inicio:fd.inicio,modalidad:fd.modalidad,resp:fd.resp,pregunta:fd.pregunta.trim(),candidatura:fd.candidatura||"ejecutiva",funcionario:fd.funcionario||"no",cierreListas:fd.cierreListas||"",escenario:fd.escenario||"a-definir",servicio:fd.servicio||"completa",plaza:fd.plaza||"",ejesOpinar:(fd.ejesOpinar||"").trim().slice(0,400),temasEvitar:(fd.temasEvitar||"").trim().slice(0,400),aliados:(fd.aliados||"").trim().slice(0,400)};
     if(c){const{id,...old}=c;put(`clientes/${id}`,{...old,...body,editado:Date.now()});
       /* Si el radar buscaba por el nombre viejo, pasa a buscar por el nuevo (lo usa la escucha automática) */
       const rd=st.conf.radar;if(rd&&old.nombre&&body.nombre!==old.nombre&&(rd.nombre||"").trim()===old.nombre.trim()){const nx=stamp({...rd,nombre:body.nombre.slice(0,120)});st.conf={...st.conf,radar:nx};put(`clientes/${id}/config/radar`,nx)}
@@ -3444,6 +3659,11 @@ view.addEventListener("submit",e=>{
       st.clientes=[...st.clientes,{id:ref.id,...nuevo}];put(`clientes/${ref.id}`,nuevo);ui.nuevo=false;selectCliente(ref.id);location.hash="#cliente"}
     return}
   const blur=()=>{if(document.activeElement)document.activeElement.blur()};
+  if(fm.id==="fmdp"){if(!db||!canWrite)return;const ti=(fd.titulo||"").trim();if(!ti||!fd.fecha)return;
+    const id="m-"+fd.fecha.replace(/-/g,"")+"-"+db.collection("mdpAgenda").doc().id.slice(0,8);
+    const nx=stamp({titulo:ti.slice(0,220),fecha:fd.fecha,ambito:fd.ambito||"concejo",impacto:fd.impacto||"medio",medio:(fd.medio||"").trim().slice(0,120),url:(fd.url||"").trim().slice(0,600),resumen:(fd.resumen||"").trim().slice(0,1500),actores:(fd.actores||"").trim().slice(0,240),temas:(fd.temas||"").trim().slice(0,200),expediente:(fd.expediente||"").trim().slice(0,40),proximo:(fd.proximo||"").trim().slice(0,240),proxFecha:fd.proxFecha||"",lecturas:{},origen:"manual"});
+    st.mdpAg={...st.mdpAg,[id]:nx};put(`mdpAgenda/${id}`,nx);ui.mdpForm=false;ui.mdpDraft=null;ui.mdpDia=fd.fecha;ui.mdpTab="hoy";blur();render();toast("Novedad cargada");return}
+  if(fm.id==="fmdpinf"){if(!db||!canWrite)return;const id=ui.mdpInf,cur=st.mdpInf[id];if(!cur)return;const nx={...cur,texto:String(fd.texto||"").slice(0,20000),editado:Date.now(),editadoPor:myId};st.mdpInf={...st.mdpInf,[id]:nx};put(`mdpInformes/${id}`,nx);ui.mdpInfEdit="";ui.mdpInfDraft=null;blur();render();toast("Informe guardado");return}
   if(fm.id==="ftl"){if(!db||!canWrite)return;const s=ui.tlSel;if(!s||s.k!=="fase")return;
     if(!fd.inicio||!fd.fin||fd.fin<fd.inicio){ui.tlWarn=!fd.inicio||!fd.fin?"Completá el inicio y el cierre previsto.":"El cierre previsto no puede ser anterior al inicio.";ui.tlDraft={...fd};blur();render();return}
     const nx=stamp({...(st.plan[s.n]||{}),inicio:fd.inicio,fin:fd.fin});st.plan={...st.plan,[s.n]:nx};put(`${base()}/plan/${s.n}`,nx);ui.tlDraft=null;ui.tlWarn="";blur();render();return}
@@ -3498,8 +3718,8 @@ view.addEventListener("submit",e=>{
 });
 
 function verDia(){if(innerWidth<960)setTimeout(()=>{const p=document.getElementById("dayp");if(p)p.scrollIntoView({behavior:"smooth",block:"start"})},40)}
-const DRAFTS={fev:"evDraft",fmen:"menDraft",fradar:"radDraft",fesc:"escDraft",fcont:"cDraft",fagenda:"agDraft",ftl:"tlDraft",ftlev:"tlDraft"};
-["input","change"].forEach(ev=>view.addEventListener(ev,e=>{const el=e.target;if(el.id==="menq"){ui.menQ=el.value;clearTimeout(ui.mqT);ui.mqT=setTimeout(filtrarMen,160);return}const f=el.name&&el.closest&&el.closest("#fev,#fmen,#fradar,#fesc,#fcont,#fagenda,#ftl,#ftlev");if(f){const k=DRAFTS[f.id];if(k==="radDraft"&&!ui.radDraft)ui.radDraft={...radarCfg()};if(k==="agDraft"&&!ui.agDraft)ui.agDraft={...(ui.agEdit==="new"?{}:st.agenda[ui.agEdit]||{})};if(k==="cDraft"&&!ui.cDraft)ui.cDraft={...(ui.cEdit==="new"?{}:st.cont[ui.cEdit]||{})};if(k==="escDraft"&&!ui.escDraft){const c=escCfg();ui.escDraft={activo:c.activo!==false,fbPageId:c.fbPageId||"",igUserId:c.igUserId||""}}if(k==="tlDraft"&&!ui.tlDraft){const s=ui.tlSel||{};ui.tlDraft=s.k==="fase"?{...planDe(s.n)}:s.k==="ev"?{...(st.eventos[s.id]||{})}:{fecha:s.fecha,tipo:s.tipo}}ui[k]={...(ui[k]||{}),[el.name]:el.type==="checkbox"?el.checked:el.value}}}));
+const DRAFTS={fev:"evDraft",fmen:"menDraft",fradar:"radDraft",fesc:"escDraft",fcont:"cDraft",fagenda:"agDraft",fmdp:"mdpDraft",fmdpinf:"mdpInfDraft",ftl:"tlDraft",ftlev:"tlDraft"};
+["input","change"].forEach(ev=>view.addEventListener(ev,e=>{const el=e.target;if(el.id==="menq"){ui.menQ=el.value;clearTimeout(ui.mqT);ui.mqT=setTimeout(filtrarMen,160);return}const f=el.name&&el.closest&&el.closest("#fev,#fmen,#fradar,#fesc,#fcont,#fagenda,#fmdp,#fmdpinf,#ftl,#ftlev");if(f){const k=DRAFTS[f.id];if(k==="radDraft"&&!ui.radDraft)ui.radDraft={...radarCfg()};if(k==="agDraft"&&!ui.agDraft)ui.agDraft={...(ui.agEdit==="new"?{}:st.agenda[ui.agEdit]||{})};if(k==="cDraft"&&!ui.cDraft)ui.cDraft={...(ui.cEdit==="new"?{}:st.cont[ui.cEdit]||{})};if(k==="escDraft"&&!ui.escDraft){const c=escCfg();ui.escDraft={activo:c.activo!==false,fbPageId:c.fbPageId||"",igUserId:c.igUserId||""}}if(k==="tlDraft"&&!ui.tlDraft){const s=ui.tlSel||{};ui.tlDraft=s.k==="fase"?{...planDe(s.n)}:s.k==="ev"?{...(st.eventos[s.id]||{})}:{fecha:s.fecha,tipo:s.tipo}}ui[k]={...(ui[k]||{}),[el.name]:el.type==="checkbox"?el.checked:el.value}}}));
 
 /* ---------- Conexión con Firebase ----------
    El módulo del final de la página inicializa Firebase y, según la sesión,
@@ -3509,7 +3729,7 @@ function desconectar(){
   unsubCli.forEach(u=>{try{u()}catch(e){}});unsubCli=[];
   syncContAll(false);
   db=null;user=null;myId=null;canWrite=true;writeErr="";connErr="";pendientes=0;
-  st.clientes=[];st.equipo=[];st.names={};st.ok.clientes=false;
+  st.clientes=[];st.equipo=[];st.names={};st.mdpAg={};st.mdpInf={};st.ok.clientes=false;
   subscribeCliente();
 }
 window.cpoConectar=async function(api){
@@ -3530,6 +3750,8 @@ window.cpoConectar=async function(api){
     if(e&&e.code==="permission-denied"){desconectar();sesion.estado="sin-acceso";st.ok.clientes=true;setSave("err","Sin acceso");render();return}
     connErr="Se cortó la conexión con Firestore. Recargá la página para volver a conectarte.";render()}));
   unsubBase.push(db.doc("config/equipo").onSnapshot(d=>{st.equipo=d.exists?(d.data().miembros||[]):[];render()},e=>console.error(e)));
+  unsubBase.push(db.collection("mdpAgenda").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpAg=o;render()},e=>console.error(e)));
+  unsubBase.push(db.collection("mdpInformes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpInf=o;render()},e=>console.error(e)));
 };
 window.cpoSinSesion=function(){clearTimeout(connTimer);desconectar();sesion={estado:"fuera",correo:"",nombre:""};st.ok.clientes=true;setSave("err","Sin sesión");render()};
 window.cpoSinAcceso=function(correo){clearTimeout(connTimer);desconectar();sesion={estado:"sin-acceso",correo:correo||"",nombre:""};st.ok.clientes=true;setSave("err","Sin acceso");render()};

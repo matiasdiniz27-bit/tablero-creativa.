@@ -549,6 +549,7 @@ function limpiarHtml(s) { return s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, '
 // Por cada fuente se prueba primero su feed propio y, si no responde, Google Noticias
 const MDP_FUENTES = [
   { nombre: 'Concejo Deliberante', feeds: ['https://www.concejomdp.gov.ar/feed/'], sitio: 'concejomdp.gov.ar', todo: true },
+  { nombre: 'SIBOM · Boletín Oficial', sibom: true, todo: true },
   { nombre: 'La Tecla Mar del Plata', feeds: ['https://www.lateclamardelplata.com.ar/rss', 'https://www.lateclamardelplata.com.ar/feed'], sitio: 'lateclamardelplata.com.ar', todo: true },
   { nombre: 'La Capital', feeds: ['https://www.lacapitalmdp.com/feed/'], sitio: 'lacapitalmdp.com' },
   { nombre: '0223', feeds: ['https://www.0223.com.ar/rss/', 'https://www.0223.com.ar/feed'], sitio: '0223.com.ar' },
@@ -580,7 +581,11 @@ function instalarAgenda() {
 
 /** Prueba cada fuente y muestra cuántas notas políticas encuentra, sin escribir nada. */
 function diagnosticoAgenda() {
+  geminiCaido = '';
   Logger.log('Clientes que siguen la agenda de Mar del Plata: ' + (clientesMdp().map(c => c.nombre).join(', ') || 'ninguno. En el tablero, Resumen › Editar, elegí Mar del Plata en Agenda local.'));
+  if (!props().GEMINI_KEY) Logger.log('Gemini · FALTA la clave GEMINI_KEY');
+  else { try { gemini('Respondé solo con la palabra listo.', false); Logger.log('Gemini · responde bien'); } catch (e) { Logger.log('Gemini · NO responde · ' + e.message); } }
+  try { Logger.log('Firestore · la agenda tiene ' + mdpConsulta(null, ['fecha']).length + ' novedades guardadas'); } catch (e) { Logger.log('Firestore · ERROR ' + e.message); }
   MDP_FUENTES.forEach(f => {
     try { const r = mdpLeerFuente(f, 2); Logger.log(f.nombre + ' · ' + r.via + ' · ' + r.items.length + ' notas políticas'); }
     catch (e) { Logger.log(f.nombre + ' · ERROR ' + e.message); }
@@ -631,14 +636,20 @@ function agendaMdp() {
     if (lunes && Date.now() - inicio < 5.2 * 60 * 1000) {
       try { mdpInformes('semanal', dia(new Date(Date.now() - 7 * 864e5)), dia(new Date(Date.now() - 864e5)), hoy, clientes); } catch (e) { estado.semanal = e.message.slice(0, 300); }
     }
+    estado.candidatas = candidatos.length;
     fsSet('config/agendaMdp', estado);
-    Logger.log('Agenda Mar del Plata · ' + escritas + ' novedades nuevas. ' + JSON.stringify(estado.fuentes));
+    Logger.log('Agenda Mar del Plata · ' + candidatos.length + ' notas nuevas leídas · ' + escritas + ' guardadas como novedades políticas');
+    Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.nuevas + ' nuevas' : 'ERROR ' + f.error)); });
+    if (estado.gemini) Logger.log('Gemini · NO respondió · ' + estado.gemini.error);
+    if (estado.informe) Logger.log('Informe diario · no se pudo escribir · ' + estado.informe);
+    if (!clientes.length) Logger.log('Ningún cliente tiene marcada la agenda de Mar del Plata. Se escribe solo la lectura general.');
   } finally { lock.releaseLock(); }
 }
 
 /* ---------- Lectura de fuentes ---------- */
 function mdpLeerFuente(f, dias) {
   const desde = dia(new Date(Date.now() - dias * 864e5));
+  if (f.sibom) return { via: 'SIBOM', items: mdpSibom(dias + 2).map(m => Object.assign(m, { medio: 'Boletín Oficial municipal' })) };
   const filtrar = lista => lista.filter(m => m.url && m.titulo && m.fecha >= desde && (f.todo || MDP_POLITICA.test(m.titulo + ' ' + m.texto)))
     .map(m => Object.assign(m, { medio: f.nombre }));
   for (const url of f.feeds) {
@@ -679,6 +690,57 @@ function mdpFeed(url) {
       texto: limpiarHtml(it.getChildText('summary', atom) || it.getChildText('content', atom) || '').slice(0, 1200)
     };
   });
+}
+
+/* ---------- SIBOM, Boletín Oficial municipal ----------
+   La dirección de la página de General Pueyrredon en SIBOM se carga una vez en la
+   propiedad SIBOM_URL. El robot busca ahí los boletines más nuevos, entra a cada
+   uno y toma cada decreto, ordenanza o resolución como una novedad. */
+function mdpSibom(dias) {
+  const url = (props().SIBOM_URL || '').trim();
+  if (!url) throw new Error('Falta la propiedad SIBOM_URL con la página de General Pueyrredon en SIBOM');
+  const base = (url.match(/^https?:\/\/[^/]+/) || [''])[0];
+  const traer = u => {
+    const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (Creativa Politica monitoreo)' } });
+    if (r.getResponseCode() !== 200) throw new Error('SIBOM respondió ' + r.getResponseCode());
+    return r.getContentText();
+  };
+  const html = traer(url);
+  const desde = dia(new Date(Date.now() - dias * 864e5));
+  // Enlaces a boletines con su texto (número y fecha)
+  const boletines = [], vistos = new Set();
+  const re = /<a[^>]+href=["']([^"']*bulletin[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) && boletines.length < 12) {
+    const href = m[1].startsWith('http') ? m[1] : base + (m[1].startsWith('/') ? '' : '/') + m[1];
+    if (vistos.has(href)) continue;
+    vistos.add(href);
+    // La fecha se busca en el texto del enlace y en lo que sigue hasta el próximo enlace
+    const resto = html.slice(m.index + m[0].length, m.index + m[0].length + 400);
+    const hasta = resto.search(/<a[\s>]/i);
+    const despues = limpiarHtml(hasta >= 0 ? resto.slice(0, hasta) : resto);
+    boletines.push({ url: href, fecha: mdpFechaTexto(limpiarHtml(m[2])) || mdpFechaTexto(despues) });
+  }
+  if (!boletines.length) throw new Error('No encontré enlaces a boletines en SIBOM_URL. Revisá que sea la página de General Pueyrredon');
+  const recientes = boletines.filter(b => !b.fecha || b.fecha >= desde).slice(0, 2);
+  const out = [];
+  recientes.forEach(b => {
+    const texto = limpiarHtml(traer(b.url));
+    const fecha = b.fecha || mdpFechaTexto(texto) || dia(new Date());
+    const normas = texto.split(/(?=\b(?:Decreto|Ordenanza|Resoluci[oó]n|Comunicaci[oó]n|Disposici[oó]n|Decreto-Ordenanza)\s+(?:N[°º.]*\s*)?\d)/i)
+      .map(s => s.trim()).filter(s => /^(Decreto|Ordenanza|Resoluci|Comunicaci|Disposici)/i.test(s) && s.length > 30);
+    normas.slice(0, 40).forEach((n, i) => out.push({
+      titulo: n.slice(0, 200), url: b.url + '#norma-' + i, fecha: fecha, texto: n.slice(0, 1200)
+    }));
+  });
+  return out;
+}
+function mdpFechaTexto(s) {
+  const d = String(s || '').match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (d) return d[3] + '-' + d[2].padStart(2, '0') + '-' + d[1].padStart(2, '0');
+  const meses = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+  const l = String(s || '').toLowerCase().match(/(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre) de (\d{4})/);
+  return l ? l[3] + '-' + String(meses[l[2]]).padStart(2, '0') + '-' + l[1].padStart(2, '0') : '';
 }
 
 /** Trae la bajada y el primer párrafo de la nota para que Gemini tenga más que el título. */
@@ -750,7 +812,7 @@ function mdpEscribir(items) {
 /* ---------- Informes diario y semanal ---------- */
 function mdpInformes(tipo, desde, hasta, fecha, clientes) {
   const items = mdpAgendaEntre(desde, hasta);
-  if (!items.length) return;
+  if (!items.length) throw new Error('no hay novedades entre el ' + desde + ' y el ' + hasta);
   const destinos = clientes.map(c => ({ id: c.id, nombre: c.nombre, perfil: c })).concat([{ id: 'general', nombre: 'Lectura general', perfil: null }]);
   destinos.forEach((d, n) => {
     const id = 'inf-' + tipo + '-' + d.id + '-' + fecha;
@@ -784,7 +846,8 @@ function clientesMdp() {
     .map(c => ({ id: c.id, nombre: c.data.nombre || '', cargo: c.data.cargo || '', espacio: c.data.espacio || '', funcionario: c.data.funcionario || '', ejesOpinar: c.data.ejesOpinar || '', temasEvitar: c.data.temasEvitar || '', aliados: c.data.aliados || '', pregunta: c.data.pregunta || '' }));
 }
 function mdpConsulta(where, campos) {
-  const q = { structuredQuery: { from: [{ collectionId: 'mdpAgenda' }], where: where, limit: 2000 } };
+  const q = { structuredQuery: { from: [{ collectionId: 'mdpAgenda' }], limit: 2000 } };
+  if (where) q.structuredQuery.where = where;
   if (campos) q.structuredQuery.select = { fields: campos.map(f => ({ fieldPath: f })) };
   const r = fetchFs('POST', FS + ':runQuery', q) || [];
   return r.filter(x => x.document).map(x => fromFs({ mapValue: { fields: x.document.fields || {} } }));

@@ -103,14 +103,15 @@ Por defecto busca videos de TikTok. Para sumar búsquedas de Facebook o Instagra
 
 ## Parte 5 · Agenda Mar del Plata (gratis)
 
-Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante y los medios de la ciudad (La Tecla Mar del Plata, La Capital, 0223, Qué Digital, El Marplatense, Punto Noticias, Mi8, Letra P y La Política Online). Se queda con lo político, lo valora con Gemini para cada cliente que sigue la agenda de Mar del Plata y lo carga en la sección **Agenda Mar del Plata** del tablero. Deja un informe diario por cliente en borrador, más uno de lectura general. Los lunes suma el informe semanal.
+Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante, el Boletín Oficial municipal en SIBOM y los medios de la ciudad (La Tecla Mar del Plata, La Capital, 0223, Qué Digital, El Marplatense, Punto Noticias, Mi8, Letra P y La Política Online). Se queda con lo político, lo valora con Gemini para cada cliente que sigue la agenda de Mar del Plata y lo carga en la sección **Agenda Mar del Plata** del tablero. Deja un informe diario por cliente en borrador, más uno de lectura general. Los lunes suma el informe semanal.
 
 1. Pegá la versión nueva de [robot.gs](robot.gs) en **Código.gs**, como se explica más abajo en "Cómo actualizar el robot".
 2. Elegí la función **instalarAgenda** y tocá **Ejecutar**. Agrega solo la tarea de la mañana, sin tocar las otras. Si Google pide permisos de nuevo, aceptalos igual que la primera vez.
 3. En el tablero, entrá a cada cliente que tenga que recibir la agenda, **Resumen › Editar**, y en **Agenda local que sigue** elegí **Mar del Plata**. Completá **Ejes sobre los que opina**, **Temas a evitar** y **Aliados y adversarios**. Con eso Gemini arma la lectura de cada novedad para ese cliente.
-4. Elegí la función **probarAgenda** y tocá **Ejecutar** para cargar la primera tanda sin esperar a mañana.
+4. Para que lea el Boletín Oficial, entrá a [SIBOM](https://sibom.slyt.gba.gob.ar/), buscá **General Pueyrredon** y copiá la dirección de esa página. En Apps Script, **Configuración del proyecto › Propiedades de la secuencia de comandos › Agregar propiedad**. En **Propiedad** escribí `SIBOM_URL` y en **Valor** pegá la dirección. Guardá.
+5. Elegí la función **probarAgenda** y tocá **Ejecutar** para cargar la primera tanda sin esperar a mañana. El registro dice cuántas notas leyó, cuántas guardó y qué fuente falló.
 
-Para ver qué fuentes responden, ejecutá **diagnosticoAgenda**. El registro muestra cada medio, si se leyó por su feed propio o por Google Noticias y cuántas notas políticas encontró.
+Para ver qué fuentes responden, ejecutá **diagnosticoAgenda**. El registro muestra cada medio, si se leyó por su feed propio o por Google Noticias y cuántas notas políticas encontró. También prueba si Gemini responde, cuántas novedades hay guardadas en Firestore y qué clientes siguen la agenda.
 
 Las novedades y los informes se guardan en Firestore, en las colecciones **mdpAgenda** y **mdpInformes**. Si tus reglas de seguridad nombran colección por colección, sumá esas dos con la misma condición que usan las demás. Si tienen una regla general para todos los documentos, no hace falta tocar nada.
 

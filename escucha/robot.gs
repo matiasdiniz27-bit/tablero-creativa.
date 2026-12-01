@@ -42,7 +42,8 @@ function instalar() {
   ScriptApp.newTrigger('resumenDiario').timeBased().atHour(7).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('informeSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
-  Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40, resumen diario a las 7 y semanal los lunes a las 8.');
+  ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
+  Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40 y cada 3 horas durante el día, resumen diario a las 7 y semanal los lunes a las 8.');
   diagnostico();
 }
 
@@ -571,11 +572,12 @@ const MDP_REGLAS = 'Reglas de escritura obligatorias. Español rioplatense, tono
   'Evitá estructuras del tipo no es X sino Y o más que un X es un Y. El nombre de la consultora es siempre Creativa Política. ' +
   'Usá solo los datos que vienen en cada nota. No inventes cifras, fechas, expedientes, cargos ni citas.';
 
-/** Agrega solo la tarea diaria de la agenda, sin tocar las demás. Se ejecuta una vez. */
+/** Agrega solo las tareas de la agenda, sin tocar las demás. Se ejecuta una vez. */
 function instalarAgenda() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'agendaMdp').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['agendaMdp', 'agendaMdpRonda'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
-  Logger.log('Listo. La Agenda Mar del Plata corre todos los días cerca de las 6.40.');
+  ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
+  Logger.log('Listo. La Agenda Mar del Plata corre cerca de las 6.40 con el informe del día y después cada tres horas hasta la noche para sumar las noticias nuevas.');
   diagnosticoAgenda();
 }
 
@@ -595,14 +597,23 @@ function diagnosticoAgenda() {
 /** Corre la agenda una vez, para probar sin esperar a la mañana. */
 function probarAgenda() { agendaMdp(); }
 
-function agendaMdp() {
+function agendaMdp() { agendaMdpCorrer(true); }
+
+/** Ronda de durante el día. Suma las noticias nuevas sin rehacer el informe. De noche no hace nada. */
+function agendaMdpRonda() {
+  const h = Number(Utilities.formatDate(new Date(), ZONA, 'H'));
+  if (h < 8 || h > 22) return;
+  agendaMdpCorrer(false);
+}
+
+function agendaMdpCorrer(conInformes) {
   geminiCaido = '';
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
     const inicio = Date.now(), hoy = dia(new Date()), lunes = Utilities.formatDate(new Date(), ZONA, 'u') === '1';
     const clientes = clientesMdp();
-    const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0 };
+    const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0, ronda: !conInformes };
     const vistas = mdpVistas();
     let candidatos = [];
     const porFuente = [];
@@ -634,10 +645,10 @@ function agendaMdp() {
     } catch (e) { estado.gemini = { ok: false, error: e.message.slice(0, 300) }; }
     estado.nuevas = escritas;
 
-    if (Date.now() - inicio < 4.6 * 60 * 1000) {
+    if (conInformes && Date.now() - inicio < 4.6 * 60 * 1000) {
       try { mdpInformes('diario', dia(new Date(Date.now() - 864e5)), hoy, hoy, clientes); } catch (e) { estado.informe = e.message.slice(0, 300); }
     }
-    if (lunes && Date.now() - inicio < 5.2 * 60 * 1000) {
+    if (conInformes && lunes && Date.now() - inicio < 5.2 * 60 * 1000) {
       try { mdpInformes('semanal', dia(new Date(Date.now() - 7 * 864e5)), dia(new Date(Date.now() - 864e5)), hoy, clientes); } catch (e) { estado.semanal = e.message.slice(0, 300); }
     }
     estado.candidatas = candidatos.length;

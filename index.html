@@ -1165,6 +1165,8 @@ html.fx-paused .bust *,html.fx-off .bust .b-hatch,html.fx-off .bust .b-scan,html
 .infbody h4{font-family:var(--f-body);font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:12px 0 0}
 .infbody ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .infbody p{margin:0}
+.infbody h5{font-family:var(--f-body);font-size:1rem;font-weight:700;margin:8px 0 0}
+.infbody a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .tbars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .tbars li{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:.86rem}
 .tbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3365,11 +3367,11 @@ const mdpInfList=()=>Object.entries(st.mdpInf).map(([id,x])=>({...x,id})).filter
 const cliMdp=()=>st.clientes.filter(c=>c.estado!=="archivado"&&c.plaza==="mdp");
 function mdpNom(cid){if(cid==="general")return "Lectura general";const c=st.clientes.find(x=>x.id===cid);return c?c.nombre:"Cliente"}
 function mdpMd(t){
-  const L=String(t||"").split("\n");let h="",ul=false;const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  const L=String(t||"").split("\n");let h="",ul=false;const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>');
   for(const raw of L){const l=raw.trimEnd();
     if(/^\s*[-•]\s+/.test(l)){if(!ul){h+="<ul>";ul=true}h+=`<li>${inl(l.replace(/^\s*[-•]\s+/,""))}</li>`;continue}
     if(ul){h+="</ul>";ul=false}
-    if(/^#{1,3}\s+/.test(l))h+=`<h4>${inl(l.replace(/^#{1,3}\s+/,""))}</h4>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
+    if(/^###\s+/.test(l))h+=`<h5>${inl(l.replace(/^###\s+/,""))}</h5>`;else if(/^#{1,2}\s+/.test(l))h+=`<h4>${inl(l.replace(/^#{1,2}\s+/,""))}</h4>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
   if(ul)h+="</ul>";return h;
 }
 const MDP_REGLAS=`    match /mdpAgenda/{id} {
@@ -3476,7 +3478,7 @@ function mdpInfView(x){
 }
 function mdpFuentes(){
   return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>
-   <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes y carga las novedades con su enlace. Después vuelve a pasar cada tres horas hasta la noche para sumar lo que se publica durante el día. Cada novedad se cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. A la mañana deja un informe diario por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
+   <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes y carga las novedades con su enlace. Después vuelve a pasar cada tres horas hasta la noche para sumar lo que se publica durante el día. Cada novedad se cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. Cerca de las 7.45 deja un informe diario completo por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
    <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th><th></th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td><td></td></tr>`).join("")}${st.mdpFtes.map(f=>`<tr><td><a href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">${esc(f.nombre)} ↗</a> <span class="pill">Sumada por el equipo</span></td><td>${esc(f.que||MDP_FTIPO[f.tipo]||"")}</td><td>${ui.confirm==="f"+f.id?`<span class="confirm"><button class="btn danger sm" type="button" data-delf="${esc(f.id)}">Quitar</button><button class="btn grey sm" type="button" data-act="cancel-confirm">Cancelar</button></span>`:`<button class="btn grey sm" type="button" data-askf="${esc(f.id)}"${dis()}>Quitar</button>`}</td></tr>`).join("")}</tbody></table></div>
    ${mdpFteForm()}
    <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Estado del robot</h3>${mdpRobotBox()}</div>

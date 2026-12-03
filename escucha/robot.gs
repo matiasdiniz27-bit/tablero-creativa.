@@ -43,6 +43,8 @@ function instalar() {
   ScriptApp.newTrigger('informeSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
+  ScriptApp.newTrigger('agendaMdpInforme').timeBased().atHour(7).nearMinute(45).everyDays(1).inTimezone(ZONA).create();
+  ScriptApp.newTrigger('agendaMdpSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).nearMinute(20).inTimezone(ZONA).create();
   Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40 y cada 3 horas durante el día, resumen diario a las 7 y semanal los lunes a las 8.');
   diagnostico();
 }
@@ -574,10 +576,12 @@ const MDP_REGLAS = 'Reglas de escritura obligatorias. Español rioplatense, tono
 
 /** Agrega solo las tareas de la agenda, sin tocar las demás. Se ejecuta una vez. */
 function instalarAgenda() {
-  ScriptApp.getProjectTriggers().filter(t => ['agendaMdp', 'agendaMdpRonda'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['agendaMdp', 'agendaMdpRonda', 'agendaMdpInforme', 'agendaMdpSemanal'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('agendaMdp').timeBased().atHour(6).nearMinute(40).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
-  Logger.log('Listo. La Agenda Mar del Plata corre cerca de las 6.40 con el informe del día y después cada tres horas hasta la noche para sumar las noticias nuevas.');
+  ScriptApp.newTrigger('agendaMdpInforme').timeBased().atHour(7).nearMinute(45).everyDays(1).inTimezone(ZONA).create();
+  ScriptApp.newTrigger('agendaMdpSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).nearMinute(20).inTimezone(ZONA).create();
+  Logger.log('Listo. La Agenda Mar del Plata junta noticias cerca de las 6.40 y cada tres horas hasta la noche. El informe diario sale cerca de las 7.45 y el semanal los lunes cerca de las 8.20.');
   diagnosticoAgenda();
 }
 
@@ -597,23 +601,51 @@ function diagnosticoAgenda() {
 /** Corre la agenda una vez, para probar sin esperar a la mañana. */
 function probarAgenda() { agendaMdp(); }
 
-function agendaMdp() { agendaMdpCorrer(true); }
+/** Escribe el informe diario ya mismo, para probar. */
+function probarInforme() { agendaMdpInforme(); }
+
+/** Escribe el informe semanal ya mismo, para probar. */
+function probarSemanal() { agendaMdpSemanal(); }
+
+function agendaMdp() { agendaMdpCorrer(false); }
+
+/** Informe diario. Corre aparte de la lectura para tener tiempo de escribir un informe completo. */
+function agendaMdpInforme() {
+  geminiCaido = '';
+  const hoy = dia(new Date());
+  mdpAnotarInforme('informe', () => mdpInformes('diario', dia(new Date(Date.now() - 864e5)), hoy, hoy, clientesMdp()));
+}
+
+/** Informe semanal de lunes a domingo anterior. */
+function agendaMdpSemanal() {
+  geminiCaido = '';
+  mdpAnotarInforme('semanal', () => mdpInformes('semanal', dia(new Date(Date.now() - 7 * 864e5)), dia(new Date(Date.now() - 864e5)), dia(new Date()), clientesMdp()));
+}
+
+function mdpAnotarInforme(campo, fn) {
+  let error = '';
+  try { fn(); Logger.log('Informe ' + (campo === 'informe' ? 'diario' : 'semanal') + ' · escrito'); }
+  catch (e) { error = String(e.message || e).slice(0, 300); Logger.log('Informe ' + (campo === 'informe' ? 'diario' : 'semanal') + ' · no se pudo escribir · ' + error); }
+  const campos = {}; campos[campo] = error; campos[campo + 'At'] = Date.now();
+  try { fsUpdate('config/agendaMdp', campos); } catch (e) { /* todavía no hay estado guardado */ }
+}
 
 /** Ronda de durante el día. Suma las noticias nuevas sin rehacer el informe. De noche no hace nada. */
 function agendaMdpRonda() {
   const h = Number(Utilities.formatDate(new Date(), ZONA, 'H'));
   if (h < 8 || h > 22) return;
-  agendaMdpCorrer(false);
+  agendaMdpCorrer(true);
 }
 
-function agendaMdpCorrer(conInformes) {
+function agendaMdpCorrer(esRonda) {
   geminiCaido = '';
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
     const inicio = Date.now(), hoy = dia(new Date()), lunes = Utilities.formatDate(new Date(), ZONA, 'u') === '1';
     const clientes = clientesMdp();
-    const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0, ronda: !conInformes };
+    const previo = fsGet('config/agendaMdp') || {};
+    const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0, ronda: esRonda, informe: previo.informe || '', informeAt: previo.informeAt || 0, semanal: previo.semanal || '', semanalAt: previo.semanalAt || 0 };
     const vistas = mdpVistas();
     let candidatos = [];
     const porFuente = [];
@@ -645,18 +677,11 @@ function agendaMdpCorrer(conInformes) {
     } catch (e) { estado.gemini = { ok: false, error: e.message.slice(0, 300) }; }
     estado.nuevas = escritas;
 
-    if (conInformes && Date.now() - inicio < 4.6 * 60 * 1000) {
-      try { mdpInformes('diario', dia(new Date(Date.now() - 864e5)), hoy, hoy, clientes); } catch (e) { estado.informe = e.message.slice(0, 300); }
-    }
-    if (conInformes && lunes && Date.now() - inicio < 5.2 * 60 * 1000) {
-      try { mdpInformes('semanal', dia(new Date(Date.now() - 7 * 864e5)), dia(new Date(Date.now() - 864e5)), hoy, clientes); } catch (e) { estado.semanal = e.message.slice(0, 300); }
-    }
     estado.candidatas = candidatos.length;
     fsSet('config/agendaMdp', estado);
     Logger.log('Agenda Mar del Plata · ' + candidatos.length + ' notas nuevas leídas · ' + escritas + ' guardadas como novedades políticas');
     Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.nuevas + ' nuevas' : 'ERROR ' + f.error)); });
     if (estado.gemini) Logger.log('Gemini · NO respondió · ' + estado.gemini.error);
-    if (estado.informe) Logger.log('Informe diario · no se pudo escribir · ' + estado.informe);
     if (!clientes.length) Logger.log('Ningún cliente tiene marcada la agenda de Mar del Plata. Se escribe solo la lectura general.');
   } finally { lock.releaseLock(); }
 }
@@ -848,18 +873,10 @@ function mdpInformes(tipo, desde, hasta, fecha, clientes) {
     const previo = fsGet('mdpInformes/' + id);
     if (previo && previo.estado && previo.estado !== 'borrador') return; // ya aprobado o enviado, no se toca
     if (n) Utilities.sleep(PAUSA_GEMINI_MS);
-    const muestra = items.slice(0, 60).map(a => ({ fecha: a.fecha, titulo: a.titulo, resumen: a.resumen, ambito: a.ambito, impacto: a.impacto, proximo: a.proximo, proxFecha: a.proxFecha, lectura: (a.lecturas || {})[d.id] || null }));
-    const secciones = tipo === 'diario'
-      ? '## Lo central, ## Mejor no tocar y ## Qué sigue'
-      : '## La semana en el Concejo, ## Municipio y Provincia, ## Temas que crecen, ## Qué viene' + (d.perfil ? ' y ## Sobre qué opinar esta semana' : '');
-    const prompt =
-      'Sos jefe de monitoreo de Creativa Política. Escribí el informe ' + (tipo === 'diario' ? 'diario' : 'semanal') + ' de la agenda política de Mar del Plata ' +
-      (d.perfil ? 'para ' + d.nombre + ' (' + [d.perfil.cargo, d.perfil.espacio].filter(Boolean).join(', ') + '). Ejes sobre los que opina ' + (d.perfil.ejesOpinar || 'sin cargar') + '. Temas a evitar ' + (d.perfil.temasEvitar || 'sin cargar') + '. ' : 'como lectura general para el equipo. ') +
-      'Período del ' + desde + ' al ' + hasta + '.\n' + MDP_REGLAS + '\n' +
-      'Formato del texto. Subtítulos con ## y viñetas con un guion al inicio. Usá doble asterisco para resaltar la recomendación (Conviene opinar, Esperar, Mejor no tocar). ' +
-      'Secciones ' + secciones + '. Máximo ' + (tipo === 'diario' ? '250' : '450') + ' palabras.\n' +
-      'Devolvé solo el texto del informe.\n\nNovedades\n' + JSON.stringify(muestra);
-    const texto = String(gemini(prompt, false) || '').replace(/^```[a-z]*\n?|```$/g, '').replace(/:(?!\/\/)/g, ',').trim();
+    const muestra = items.slice(0, 80).map(a => ({ fecha: a.fecha, medio: a.medio, titulo: a.titulo, resumen: a.resumen, ambito: a.ambito, impacto: a.impacto, actores: a.actores, temas: a.temas, expediente: a.expediente, proximo: a.proximo, proxFecha: a.proxFecha, lectura: (a.lecturas || {})[d.id] || null }));
+    const prompt = mdpPromptInforme(tipo, d, desde, hasta, muestra);
+    let texto = String(gemini(prompt, false) || '').replace(/^```[a-z]*\n?|```$/g, '').replace(/:(?!\/\/)/g, ',').trim();
+    if (texto) texto += mdpListaFuentes(items);
     if (!texto) return;
     fsSet('mdpInformes/' + id, {
       tipo: tipo, fecha: fecha, cid: d.id, estado: 'borrador', origen: 'robot', at: Date.now(),
@@ -867,6 +884,52 @@ function mdpInformes(tipo, desde, hasta, fecha, clientes) {
       texto: texto.slice(0, 20000)
     });
   });
+}
+
+/** Arma el pedido a Gemini para un informe completo, pensado como entregable para el cliente. */
+function mdpPromptInforme(tipo, d, desde, hasta, muestra) {
+  const diario = tipo === 'diario';
+  const perfil = d.perfil;
+  const para = perfil
+    ? 'para ' + d.nombre + ' (' + [perfil.cargo, perfil.espacio].filter(Boolean).join(', ') + '). Ejes sobre los que opina ' + (perfil.ejesOpinar || 'sin cargar') +
+      '. Temas a evitar ' + (perfil.temasEvitar || 'sin cargar') + '. Aliados y adversarios ' + (perfil.aliados || 'sin cargar') + '. ' +
+      (perfil.funcionario ? 'Es funcionario judicial, nunca le sugieras opinar sobre causas en trámite. ' : '')
+    : 'como lectura general para el equipo y los clientes de la consultora. ';
+  const secciones = diario ? [
+    '## Panorama del día. Un párrafo de cinco a siete frases que cuente de qué se habló en la política marplatense y por qué importa.',
+    '## Los temas que dominan la agenda. Entre tres y seis temas, cada uno con un subtítulo ### propio. En cada tema contá qué pasó, quiénes intervinieron y qué dijo cada uno, cómo lo trató cada medio si lo cubrió más de uno, qué está en juego y para quién. Un párrafo de cuatro a seis frases por tema.',
+    '## Concejo Deliberante. Sesiones, comisiones, expedientes y votaciones, con el número de expediente cuando la nota lo trae. Si no hubo nada, decilo en una frase.',
+    '## Municipio y Provincia. Gestión, anuncios, conflictos y la relación con la Provincia y la Nación.',
+    '## Quién gana y quién pierde. Viñetas con los dirigentes, bloques u organismos que ganaron o perdieron protagonismo, con el motivo.',
+    perfil ? '## Qué hacer con esto. Para cada tema relevante una viñeta que empiece con **Conviene opinar**, **Esperar** o **Mejor no tocar**, seguida de la línea concreta que conviene tomar o del motivo para callar, y del riesgo.' : '## Lectura para la consultora. Viñetas con **Conviene opinar**, **Esperar** o **Mejor no tocar** para cada tema, pensadas para un dirigente local tipo.',
+    '## Qué sigue. Viñetas con lo que viene, con fecha cuando la nota la dice.'
+  ] : [
+    '## La semana en dos párrafos. Qué marcó la semana y qué cambió respecto de la anterior si los datos lo permiten.',
+    '## Los grandes temas de la semana. Entre cuatro y ocho temas, cada uno con un subtítulo ### propio. En cada uno contá cómo evolucionó durante la semana, quiénes intervinieron, cómo lo cubrieron los distintos medios y qué está en juego. Un párrafo de cinco a ocho frases por tema.',
+    '## El Concejo en la semana. Sesiones, comisiones, expedientes que entraron y lo que se aprobó o rechazó.',
+    '## Municipio y Provincia. Gestión, anuncios y conflictos de la semana.',
+    '## Actores de la semana. Viñetas con quién ganó y quién perdió protagonismo, con el motivo.',
+    '## Temas que crecen. Viñetas con los asuntos que empiezan a aparecer y pueden escalar.',
+    perfil ? '## Sobre qué opinar esta semana. Para cada tema una viñeta que empiece con **Conviene opinar**, **Esperar** o **Mejor no tocar**, con la línea concreta y el riesgo.' : '## Lectura para la consultora. Viñetas con **Conviene opinar**, **Esperar** o **Mejor no tocar** por tema.',
+    '## Qué viene. Agenda de la semana próxima con fechas cuando las notas las traen.'
+  ];
+  return 'Sos jefe de monitoreo de Creativa Política. Escribí el informe ' + (diario ? 'diario' : 'semanal') + ' de la agenda política de Mar del Plata ' + para +
+    'Período del ' + desde + ' al ' + hasta + '.\n' + MDP_REGLAS + '\n' +
+    'Es un entregable para el cliente. Tiene que ser completo, con contexto y análisis, no una lista de titulares. Nombrá a las personas, bloques y medios. ' +
+    'Si varios medios cubren lo mismo, juntalo en un solo tema y marcá las diferencias de enfoque. Distinguí hechos de interpretaciones.\n' +
+    'Formato. Subtítulos con ## y ###, viñetas con un guion al inicio, doble asterisco para resaltar. No agregues una sección de fuentes, se suma aparte.\n' +
+    'Secciones, en este orden.\n' + secciones.join('\n') + '\n' +
+    'Extensión entre ' + (diario ? '700 y 1000' : '1300 y 1800') + ' palabras.\n' +
+    'Devolvé solo el texto del informe.\n\nNovedades\n' + JSON.stringify(muestra);
+}
+
+/** Lista de notas usadas, agrupadas por medio, con su enlace. */
+function mdpListaFuentes(items) {
+  const porMedio = {};
+  items.slice(0, 80).forEach(a => { if (!a.url) return; const m = a.medio || 'Otros'; (porMedio[m] = porMedio[m] || []).push(a); });
+  const medios = Object.keys(porMedio);
+  if (!medios.length) return '';
+  return '\n\n## Fuentes\n' + medios.map(m => '### ' + m + '\n' + porMedio[m].map(a => '- [' + String(a.titulo || 'Nota').replace(/[\[\]]/g, '') + '](' + a.url + ')').join('\n')).join('\n');
 }
 
 /* ---------- Firestore y utilidades de la agenda ---------- */

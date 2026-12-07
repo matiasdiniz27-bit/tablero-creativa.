@@ -3351,17 +3351,17 @@ const MDP_AMB=[["concejo","Concejo Deliberante"],["ejecutivo","Municipio"],["pro
 const MDP_SEM=[["opinar","Opinar ya"],["esperar","Esperar"],["evitar","No conviene"]];
 const MDP_IMPO={alto:0,medio:1,bajo:2};
 const FUENTES_MDP=[
- ["Concejo Deliberante de General Pueyrredon","https://www.concejomdp.gov.ar/","Órdenes del día de comisión, expedientes nuevos y resultados de cada sesión"],
- ["Boletín Oficial municipal (SIBOM)","https://sibom.slyt.gba.gob.ar/","Decretos del Ejecutivo y ordenanzas promulgadas"],
- ["La Capital","https://www.lacapitalmdp.com/","Diario de referencia y columna política de los domingos"],
- ["La Tecla Mar del Plata","https://www.lateclamardelplata.com.ar/","Concejo, internas y negocios municipales, con resumen semanal"],
- ["0223","https://www.0223.com.ar/","Sesiones y proyectos del Concejo al día"],
- ["Qué Digital","https://quedigital.com.ar/","Política y gestión municipal"],
- ["El Marplatense","https://www.elmarplatense.com/","Política local y relación con Provincia"],
- ["Punto Noticias","https://puntonoticias.com/","Resumen informativo diario"],
- ["Mi8","https://mi8.com.ar/","Noticiero local"],
- ["Letra P","https://www.letrap.com.ar/","Internas y candidaturas rumbo a 2027"],
- ["La Política Online","https://www.lapoliticaonline.com/etiqueta/mar-del-plata-ar/","Rosca política con foco en Mar del Plata"]];
+ ["Concejo Deliberante de General Pueyrredon","https://www.concejomdp.gov.ar/","Órdenes del día de comisión, expedientes nuevos y resultados de cada sesión","Concejo Deliberante"],
+ ["Boletín Oficial municipal (SIBOM)","https://sibom.slyt.gba.gob.ar/","Decretos del Ejecutivo y ordenanzas promulgadas","Boletín Oficial municipal"],
+ ["La Capital","https://www.lacapitalmdp.com/","Diario de referencia y columna política de los domingos","La Capital"],
+ ["La Tecla Mar del Plata","https://www.lateclamardelplata.com.ar/","Concejo, internas y negocios municipales, con resumen semanal","La Tecla Mar del Plata"],
+ ["0223","https://www.0223.com.ar/","Sesiones y proyectos del Concejo al día","0223"],
+ ["Qué Digital","https://quedigital.com.ar/","Política y gestión municipal","Qué Digital"],
+ ["El Marplatense","https://www.elmarplatense.com/","Política local y relación con Provincia","El Marplatense"],
+ ["Punto Noticias","https://puntonoticias.com/","Resumen informativo diario","Punto Noticias"],
+ ["Mi8","https://mi8.com.ar/","Noticiero local","Mi8"],
+ ["Letra P","https://www.letrap.com.ar/","Internas y candidaturas rumbo a 2027","Letra P"],
+ ["La Política Online","https://www.lapoliticaonline.com/etiqueta/mar-del-plata-ar/","Rosca política con foco en Mar del Plata","La Política Online"]];
 const mdpList=()=>Object.entries(st.mdpAg).map(([id,a])=>({...a,id})).filter(a=>a.fecha&&a.titulo).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(MDP_IMPO[a.impacto]??1)-(MDP_IMPO[b.impacto]??1));
 const mdpInfList=()=>Object.entries(st.mdpInf).map(([id,x])=>({...x,id})).filter(x=>x.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(a.tipo==="semanal"?-1:1));
 const cliMdp=()=>st.clientes.filter(c=>c.estado!=="archivado"&&c.plaza==="mdp");
@@ -3476,10 +3476,13 @@ function mdpInfView(x){
    ${ed?"":`<div class="confirm">${w&&x.estado==="borrador"?`<button class="btn" type="button" data-act="mdpinf-aprobar">Aprobar</button>`:""}${w&&x.estado==="aprobado"?`<button class="btn" type="button" data-act="mdpinf-enviar">Marcar como enviado</button>`:""}${w&&x.estado!=="borrador"?`<button class="btn grey sm" type="button" data-act="mdpinf-borrador">Volver a borrador</button>`:""}${w?`<button class="btn grey" type="button" data-act="mdpinf-edit">Editar</button>`:""}<button class="btn grey" type="button" data-act="mdpinf-copy">Copiar</button><button class="btn grey" type="button" data-act="mdpinf-dl">Descargar .md</button></div>`}
   </section>`;
 }
+function mdpCuentaTd(medio){const d=new Date();d.setDate(d.getDate()-7);const desde=d.toISOString().slice(0,10);
+  const n=Object.values(st.mdpAg).filter(a=>a.medio===medio&&a.fecha>=desde).length;
+  return `<td class="num">${n?n:`<span style="color:var(--crit)">Ninguna</span>`}</td>`}
 function mdpFuentes(){
   return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>
    <p class="small" style="max-width:72ch">Todos los días a las 6.40 una lectura automática recorre estas fuentes y carga las novedades con su enlace. Después vuelve a pasar cada tres horas hasta la noche para sumar lo que se publica durante el día. Cada novedad se cruza con el perfil de cada cliente que sigue la agenda de Mar del Plata. Cerca de las 7.45 deja un informe diario completo por cliente como borrador. Los lunes suma el informe semanal. Nada llega al cliente sin que el equipo lo apruebe. Las redes sociales entran cuando los medios las levantan o cuando se cargan desde Menciones.</p></div>
-   <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th><th></th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td><td></td></tr>`).join("")}${st.mdpFtes.map(f=>`<tr><td><a href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">${esc(f.nombre)} ↗</a> <span class="pill">Sumada por el equipo</span></td><td>${esc(f.que||MDP_FTIPO[f.tipo]||"")}</td><td>${ui.confirm==="f"+f.id?`<span class="confirm"><button class="btn danger sm" type="button" data-delf="${esc(f.id)}">Quitar</button><button class="btn grey sm" type="button" data-act="cancel-confirm">Cancelar</button></span>`:`<button class="btn grey sm" type="button" data-askf="${esc(f.id)}"${dis()}>Quitar</button>`}</td></tr>`).join("")}</tbody></table></div>
+   <div class="tw"><table><thead><tr><th>Fuente</th><th>Qué se toma</th><th>Novedades en 7 días</th><th></th></tr></thead><tbody>${FUENTES_MDP.map(f=>`<tr><td><a href="${esc(f[1])}" target="_blank" rel="noopener noreferrer">${esc(f[0])} ↗</a></td><td>${esc(f[2])}</td>${mdpCuentaTd(f[3])}<td></td></tr>`).join("")}${st.mdpFtes.map(f=>`<tr><td><a href="${esc(f.web)}" target="_blank" rel="noopener noreferrer">${esc(f.nombre)} ↗</a> <span class="pill">Sumada por el equipo</span></td><td>${esc(f.que||MDP_FTIPO[f.tipo]||"")}</td>${mdpCuentaTd(f.nombre)}<td>${ui.confirm==="f"+f.id?`<span class="confirm"><button class="btn danger sm" type="button" data-delf="${esc(f.id)}">Quitar</button><button class="btn grey sm" type="button" data-act="cancel-confirm">Cancelar</button></span>`:`<button class="btn grey sm" type="button" data-askf="${esc(f.id)}"${dis()}>Quitar</button>`}</td></tr>`).join("")}</tbody></table></div>
    ${mdpFteForm()}
    <div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Estado del robot</h3>${mdpRobotBox()}</div>
    <p class="small">Para que un cliente reciba lectura propia, en sus datos elegí Mar del Plata en Agenda local y completá los ejes sobre los que opina y los temas a evitar.</p>`;

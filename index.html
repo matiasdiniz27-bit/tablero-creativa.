@@ -3362,7 +3362,7 @@ const FUENTES_MDP=[
  ["Mi8","https://mi8.com.ar/","Noticiero local","Mi8"],
  ["Letra P","https://www.letrap.com.ar/","Internas y candidaturas rumbo a 2027","Letra P"],
  ["La Política Online","https://www.lapoliticaonline.com/etiqueta/mar-del-plata-ar/","Rosca política con foco en Mar del Plata","La Política Online"]];
-const mdpList=()=>Object.entries(st.mdpAg).map(([id,a])=>({...a,id})).filter(a=>a.fecha&&a.titulo).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(MDP_IMPO[a.impacto]??1)-(MDP_IMPO[b.impacto]??1));
+const mdpList=()=>Object.entries(st.mdpAg).map(([id,a])=>({...a,id})).filter(a=>a.fecha&&a.titulo&&!a.descartada).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(MDP_IMPO[a.impacto]??1)-(MDP_IMPO[b.impacto]??1));
 const mdpInfList=()=>Object.entries(st.mdpInf).map(([id,x])=>({...x,id})).filter(x=>x.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha)||(a.tipo==="semanal"?-1:1));
 const cliMdp=()=>st.clientes.filter(c=>c.estado!=="archivado"&&c.plaza==="mdp");
 function mdpNom(cid){if(cid==="general")return "Lectura general";const c=st.clientes.find(x=>x.id===cid);return c?c.nombre:"Cliente"}
@@ -3384,8 +3384,8 @@ const MDP_REGLAS=`    match /mdpAgenda/{id} {
     }`;
 function mdpRobotBox(){const r=st.mdpRobot;if(!r)return `<p class="small">El robot todavía no dejó registro de ninguna corrida. En Apps Script ejecutá probarAgenda, o instalarAgenda para que corra solo cada mañana.</p>`;
   const f=Object.entries(r.fuentes||{});
-  return `<p class="small">Última corrida del robot ${esc(hace(r.ultima))} · ${r.nuevas||0} novedades nuevas${r.gemini&&r.gemini.ok===false?` · Gemini no respondió (${esc(r.gemini.error||"")})`:""}${r.informe?` · informe sin escribir (${esc(r.informe)})`:""}</p>
-   ${f.length?`<div class="tw"><table><thead><tr><th>Fuente</th><th>Cómo entró</th><th>Notas políticas</th><th>Nuevas</th><th>Analizadas</th><th>Guardadas</th></tr></thead><tbody>${f.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok?esc(v.via||""):`<span style="color:var(--crit)">No respondió</span>`}</td><td class="num">${v.ok?v.encontradas||0:"·"}</td><td class="num">${v.ok?v.nuevas||0:"·"}</td><td class="num">${v.ok&&v.analizadas!=null?v.analizadas:"·"}</td><td class="num">${v.ok&&v.guardadas!=null?v.guardadas:"·"}</td></tr>`).join("")}</tbody></table></div>`:""}`}
+  return `<p class="small">Última corrida del robot ${esc(hace(r.ultima))} · ${r.nuevas||0} novedades nuevas${r.analizadas!=null?` · ${r.analizadas} analizadas por Gemini · ${r.pendientes||0} pendientes de análisis`:""}${r.gemini&&r.gemini.ok===false?` · Gemini no respondió (${esc(r.gemini.error||"")})`:""}${r.informe?` · informe sin escribir (${esc(r.informe)})`:""}</p>
+   ${f.length?`<div class="tw"><table><thead><tr><th>Fuente</th><th>Cómo entró</th><th>Notas políticas</th><th>Nuevas</th><th>Guardadas</th></tr></thead><tbody>${f.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.ok?esc(v.via||""):`<span style="color:var(--crit)">No respondió</span>`}</td><td class="num">${v.ok?v.encontradas||0:"·"}</td><td class="num">${v.ok?v.nuevas||0:"·"}</td><td class="num">${v.ok&&v.guardadas!=null?v.guardadas:"·"}</td></tr>`).join("")}</tbody></table></div>`:""}`}
 function mdpVacio(){
   if(st.mdpErr==="permission-denied")return `<section class="card edge" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-weight:600;font-size:1.15rem">Firebase todavía no deja leer la agenda</h3>
    <p class="small" style="max-width:74ch">El robot guarda las novedades en Firestore, pero las reglas de seguridad no incluyen las dos colecciones nuevas. Entrá a la consola de Firebase, Firestore, pestaña Reglas. Pegá este bloque justo debajo de la línea que empieza con <code>match /databases/{database}/documents</code>, tocá Publicar y recargá el tablero.</p>
@@ -3420,7 +3420,7 @@ function mdpDia(all,dia,t){
 const mdpEst=e=>({borrador:"Borrador",aprobado:"Aprobado",enviado:"Enviado"})[e]||"Borrador";
 function mdpCard(a){
   const imp=a.impacto||"medio",ok=/^https?:\/\//.test(a.url||""),lects=Object.entries(a.lecturas||{}).filter(([cid])=>!ui.mdpCli||cid===ui.mdpCli);
-  return `<li class="mdpi imp-${esc(imp)}"><div class="mdpm"><span class="ambc">${esc(lab(MDP_AMB,a.ambito||"sociedad"))}</span><span class="impc ${esc(imp)}">Impacto ${esc(imp)}</span>${a.expediente?`<span class="fz">Expte. ${esc(a.expediente)}</span>`:""}</div>
+  return `<li class="mdpi imp-${esc(imp)}"><div class="mdpm"><span class="ambc">${esc(lab(MDP_AMB,a.ambito||"sociedad"))}</span><span class="impc ${esc(imp)}">Impacto ${esc(imp)}</span>${a.expediente?`<span class="fz">Expte. ${esc(a.expediente)}</span>`:""}${a.valorada===false?`<span class="fz" title="Gemini todavía no la analizó. Se completa en la próxima ronda del robot">Sin analizar todavía</span>`:""}</div>
    <div class="mdpb"><h3>${ok?`<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.titulo)} ↗</a>`:esc(a.titulo)}</h3>
     <p class="small">${esc([a.medio,fecha(a.fecha)].filter(Boolean).join(" · "))}</p>
     ${a.resumen?`<p class="mres">${esc(a.resumen)}</p>`:""}
@@ -3477,7 +3477,7 @@ function mdpInfView(x){
   </section>`;
 }
 function mdpCuentaTd(medio){const d=new Date();d.setDate(d.getDate()-7);const desde=d.toISOString().slice(0,10);
-  const n=Object.values(st.mdpAg).filter(a=>a.medio===medio&&a.fecha>=desde).length;
+  const n=Object.values(st.mdpAg).filter(a=>a.medio===medio&&a.fecha>=desde&&!a.descartada).length;
   return `<td class="num">${n?n:`<span style="color:var(--crit)">Ninguna</span>`}</td>`}
 function mdpFuentes(){
   return `<div class="panelbox"><h3 style="font-weight:600;font-size:1.1rem;margin-bottom:6px">Cómo se arma</h3>

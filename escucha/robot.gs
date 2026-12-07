@@ -647,51 +647,56 @@ function agendaMdpCorrer(esRonda) {
     const previo = fsGet('config/agendaMdp') || {};
     const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0, ronda: esRonda, informe: previo.informe || '', informeAt: previo.informeAt || 0, semanal: previo.semanal || '', semanalAt: previo.semanalAt || 0 };
     const vistas = mdpVistas();
-    const descartes = mdpDescartes();
-    descartes.forEach(d => vistas.add(d.u));
-    let candidatos = [];
+    mdpDescartes().forEach(d => vistas.add(d.u)); // notas que Gemini descartó antes de que existiera la marca descartada
     const porFuente = [];
     mdpTodasLasFuentes().forEach(f => {
       try {
         const r = mdpLeerFuente(f, lunes ? 3 : 2);
         const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
-        nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); m._fuente = f.nombre; });
+        nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); });
         porFuente.push(nuevos);
-        estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length, analizadas: 0, guardadas: 0 };
+        estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length, guardadas: 0 };
+        nuevos.forEach(m => { m._fuente = f.nombre; });
       } catch (e) {
         estado.fuentes[f.nombre] = { ok: false, error: String(e && e.message || e).slice(0, 300) };
       }
     });
-    // Se toma una nota de cada fuente por turno, para que las primeras de la lista no ocupen todo el cupo
-    for (let k = 0; candidatos.length < MDP_MAX_ITEMS && porFuente.some(l => l.length > k); k++) {
-      porFuente.forEach(l => { if (l[k] && candidatos.length < MDP_MAX_ITEMS) candidatos.push(l[k]); });
-    }
-    candidatos.forEach(m => { if (Date.now() - inicio < 60 * 1000) mdpAmpliar(m); });
 
-    let escritas = 0;
+    // 1. Todo lo nuevo se guarda ya, sin esperar a Gemini. Así todos los medios aparecen en la agenda y en el informe
+    //    aunque Gemini esté saturado o no llegue a analizar todo.
+    const todas = [];
+    for (let k = 0; todas.length < 300 && porFuente.some(l => l.length > k); k++) porFuente.forEach(l => { if (l[k] && todas.length < 300) todas.push(l[k]); });
+    const ok = mdpEscribirResultado(todas.map(mdpBase));
+    todas.forEach((m, i) => { if (ok[i] && estado.fuentes[m._fuente]) estado.fuentes[m._fuente].guardadas++; });
+    const escritas = ok.filter(Boolean).length;
+
+    // 2. Gemini analiza lo pendiente, alternando medios. Lo que no es político queda oculto y lo que no alcanza se analiza en la ronda siguiente.
+    let analizadas = 0, descartadas = 0, pendientes = [];
+    try { pendientes = mdpRepartirPorMedio(mdpConsulta({ fieldFilter: { field: { fieldPath: 'valorada' }, op: 'EQUAL', value: { booleanValue: false } } }).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))), 500); }
+    catch (e) { estado.gemini = { ok: false, error: 'No se pudieron leer las notas pendientes · ' + e.message.slice(0, 200) }; }
+    const aAnalizar = pendientes.slice(0, MDP_MAX_ITEMS);
+    aAnalizar.forEach(m => { if (Date.now() - inicio < 60 * 1000) mdpAmpliar(m); });
     try {
-      for (let i = 0; i < candidatos.length; i += MDP_LOTE) {
-        if (Date.now() - inicio > 4.6 * 60 * 1000) break; // margen ante el límite de 6 minutos. Lo que queda se valora en la ronda siguiente
+      for (let i = 0; i < aAnalizar.length; i += MDP_LOTE) {
+        if (Date.now() - inicio > 4.6 * 60 * 1000) break; // margen ante el límite de 6 minutos
         if (i) Utilities.sleep(PAUSA_GEMINI_MS);
-        const lote = candidatos.slice(i, i + MDP_LOTE);
-        const valoradas = mdpValorar(lote, clientes);
-        escritas += mdpEscribir(valoradas);
-        // Lo que Gemini descartó se recuerda para no volver a mandarlo en cada ronda y dejar lugar a notas nuevas
-        const guardadas = new Set(valoradas.map(v => v.url));
-        lote.forEach(m => {
-          const ef = estado.fuentes[m._fuente];
-          if (ef) { ef.analizadas++; if (guardadas.has(String(m.url).slice(0, 600))) ef.guardadas++; }
-          if (!guardadas.has(String(m.url).slice(0, 600))) descartes.push({ u: m.url, f: m.fecha });
-        });
+        const lote = aAnalizar.slice(i, i + MDP_LOTE);
+        const r = mdpValorar(lote, clientes);
+        const cambios = r.valoradas.map(v => { const id = lote[v._i]._id; delete v._i; return { id: id, campos: Object.assign(v, { valorada: true, texto: '' }) }; })
+          .concat(r.descartadas.map(i => ({ id: lote[i]._id, campos: { valorada: true, descartada: true } })));
+        mdpActualizar(cambios);
+        analizadas += cambios.length; descartadas += r.descartadas.length;
       }
     } catch (e) { estado.gemini = { ok: false, error: e.message.slice(0, 300) }; }
-    try { mdpGuardarDescartes(descartes); } catch (e) { Logger.log('Descartes · no se pudieron guardar · ' + e.message); }
     estado.nuevas = escritas;
-
+    estado.analizadas = analizadas;
+    estado.descartadas = descartadas;
+    estado.pendientes = Math.max(0, pendientes.length - analizadas);
+    const candidatos = todas;
     estado.candidatas = candidatos.length;
     fsSet('config/agendaMdp', estado);
-    Logger.log('Agenda Mar del Plata · ' + candidatos.length + ' notas nuevas leídas · ' + escritas + ' guardadas como novedades políticas');
-    Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.nuevas + ' nuevas · ' + f.analizadas + ' analizadas · ' + f.guardadas + ' guardadas' : 'ERROR ' + f.error)); });
+    Logger.log('Agenda Mar del Plata · ' + escritas + ' notas nuevas guardadas · ' + analizadas + ' analizadas por Gemini · ' + descartadas + ' descartadas por no ser políticas · ' + estado.pendientes + ' quedan para la próxima ronda');
+    Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.guardadas + ' nuevas guardadas' : 'ERROR ' + f.error)); });
     if (estado.gemini) Logger.log('Gemini · NO respondió · ' + estado.gemini.error);
     if (!clientes.length) Logger.log('Ningún cliente tiene marcada la agenda de Mar del Plata. Se escribe solo la lectura general.');
   } finally { lock.releaseLock(); }
@@ -845,7 +850,8 @@ function mdpValorar(lote, clientes) {
   if (!lista) throw new Error('Gemini devolvió una respuesta que no se pudo leer. Se reintenta en la ronda siguiente');
   const ids = clientes.map(c => c.id).concat('general');
   const txt = (v, n) => String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n);
-  return lista.filter(x => x && x.relevante && lote[x.i]).map(x => {
+  const descartadas = lista.filter(x => x && x.relevante === false && lote[x.i]).map(x => x.i);
+  const valoradas = lista.filter(x => x && x.relevante && lote[x.i]).map(x => {
     const m = lote[x.i], lect = {};
     ids.forEach(id => {
       const l = (x.lecturas || {})[id];
@@ -858,22 +864,51 @@ function mdpValorar(lote, clientes) {
       ambito: MDP_AMBITOS.includes(x.ambito) ? x.ambito : 'sociedad', impacto: ['alto', 'medio', 'bajo'].includes(x.impacto) ? x.impacto : 'medio',
       temas: txt(x.temas, 200), actores: txt(x.actores, 240), expediente: txt(x.expediente, 40),
       proximo: txt(x.proximo, 240), proxFecha: /^\d{4}-\d{2}-\d{2}$/.test(x.proxFecha || '') ? x.proxFecha : '',
-      lecturas: lect
+      lecturas: lect, _i: x.i
     };
   });
+  return { valoradas: valoradas, descartadas: descartadas };
 }
 
-function mdpEscribir(items) {
-  if (!items.length) return 0;
+/** Novedad tal como llega del medio, antes del análisis de Gemini. */
+function mdpBase(m) {
+  const t = (m.titulo + ' ' + (m.texto || '')).toLowerCase();
+  const ambito = m.medio === 'Boletín Oficial municipal' ? 'ejecutivo'
+    : /concej|deliberante|sesi[oó]n|expediente|comisi[oó]n de/.test(t) ? 'concejo'
+    : /kicillof|provincia|legislatur|bonaerense/.test(t) ? 'provincia'
+    : /milei|naci[oó]n|gobierno nacional|casa rosada/.test(t) ? 'nacion'
+    : /justicia|fiscal|juez|tribunal|polic[ií]a|seguridad/.test(t) ? 'justicia'
+    : /intendent|municipi|montenegro|neme|secretar|osse|emsur|emvial/.test(t) ? 'ejecutivo'
+    : /peronis|libertad avanza|\bucr\b|radical|\bpro\b|interna|candidat|elecci|bloque/.test(t) ? 'partidos' : 'sociedad';
+  return {
+    fecha: m.fecha, url: String(m.url).slice(0, 600), medio: m.medio, titulo: String(m.titulo || '').slice(0, 220),
+    resumen: String(m.texto || '').replace(/\s+/g, ' ').trim().slice(0, 500), texto: String(m.texto || '').slice(0, 1200),
+    ambito: ambito, impacto: 'medio', temas: '', actores: '', expediente: '', proximo: '', proxFecha: '', lecturas: {}, valorada: false
+  };
+}
+
+/** Escribe las novedades sin pisar las que ya existen. Devuelve, por cada una, si se guardó. */
+function mdpEscribirResultado(items) {
+  if (!items.length) return [];
   const ahora = Date.now();
-  const writes = items.map(m => {
-    const id = 'ag-' + m.fecha.replace(/-/g, '') + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, m.url).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12);
-    const doc = Object.assign({}, m, { origen: 'robot', autor: 'robot', at: ahora });
-    // exists:false no pisa una novedad que el equipo ya editó
-    return { update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + id, fields: toFs(doc).mapValue.fields }, currentDocument: { exists: false } };
-  });
-  fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes });
-  return writes.length;
+  const writes = items.map(m => ({ update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + mdpIdNovedad(m), fields: toFs(Object.assign({}, m, { origen: 'robot', autor: 'robot', at: ahora })).mapValue.fields }, currentDocument: { exists: false } }));
+  const ok = [];
+  for (let i = 0; i < writes.length; i += 400) {
+    const r = fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes.slice(i, i + 400) }) || {};
+    (r.status || writes.slice(i, i + 400).map(() => ({}))).forEach(st => ok.push(!st || !st.code));
+  }
+  return ok;
+}
+function mdpIdNovedad(m) { return 'ag-' + m.fecha.replace(/-/g, '') + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, m.url).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12); }
+
+/** Completa novedades ya guardadas con el análisis de Gemini. */
+function mdpActualizar(cambios) {
+  if (!cambios.length) return;
+  const writes = cambios.filter(c => c.id).map(c => ({
+    update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + c.id, fields: toFs(c.campos).mapValue.fields },
+    updateMask: { fieldPaths: Object.keys(c.campos) }, currentDocument: { exists: true }
+  }));
+  if (writes.length) fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes });
 }
 
 /* ---------- Informes diario y semanal ---------- */
@@ -972,7 +1007,7 @@ function mdpConsulta(where, campos) {
   if (where) q.structuredQuery.where = where;
   if (campos) q.structuredQuery.select = { fields: campos.map(f => ({ fieldPath: f })) };
   const r = fetchFs('POST', FS + ':runQuery', q) || [];
-  return r.filter(x => x.document).map(x => fromFs({ mapValue: { fields: x.document.fields || {} } }));
+  return r.filter(x => x.document).map(x => Object.assign(fromFs({ mapValue: { fields: x.document.fields || {} } }), { _id: x.document.name.split('/').pop() }));
 }
 /** Notas que Gemini ya descartó en los últimos 20 días. */
 function mdpDescartes() {
@@ -980,12 +1015,6 @@ function mdpDescartes() {
   try { return ((fsGet('config/agendaDescartes') || {}).lista || []).filter(d => d && d.u && (!d.f || d.f >= desde)); }
   catch (e) { return []; }
 }
-function mdpGuardarDescartes(lista) {
-  const vistos = new Set(), out = [];
-  for (let i = lista.length - 1; i >= 0 && out.length < 1500; i--) { const d = lista[i]; if (vistos.has(d.u)) continue; vistos.add(d.u); out.push({ u: String(d.u).slice(0, 600), f: d.f || '' }); }
-  fsSet('config/agendaDescartes', { lista: out.reverse() });
-}
-
 function mdpVistas() {
   const desde = dia(new Date(Date.now() - 20 * 864e5)), out = new Set();
   mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } }, ['url', 'titulo'])
@@ -997,7 +1026,7 @@ function mdpAgendaEntre(desde, hasta) {
   return mdpConsulta({ compositeFilter: { op: 'AND', filters: [
     { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } },
     { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: hasta } } }
-  ] } }).sort((a, b) => (orden[a.impacto] ?? 1) - (orden[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha)));
+  ] } }).filter(a => !a.descartada).sort((a, b) => (orden[a.impacto] ?? 1) - (orden[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha)));
 }
 function mdpClave(t) { return 't:' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90); }
 const MDP_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

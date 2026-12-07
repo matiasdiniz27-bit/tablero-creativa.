@@ -664,12 +664,12 @@ function agendaMdpCorrer(esRonda) {
     for (let k = 0; candidatos.length < MDP_MAX_ITEMS && porFuente.some(l => l.length > k); k++) {
       porFuente.forEach(l => { if (l[k] && candidatos.length < MDP_MAX_ITEMS) candidatos.push(l[k]); });
     }
-    candidatos.forEach(m => { if (Date.now() - inicio < 100 * 1000) mdpAmpliar(m); });
+    candidatos.forEach(m => { if (Date.now() - inicio < 60 * 1000) mdpAmpliar(m); });
 
     let escritas = 0;
     try {
       for (let i = 0; i < candidatos.length; i += MDP_LOTE) {
-        if (Date.now() - inicio > 3.8 * 60 * 1000) break; // margen ante el límite de 6 minutos
+        if (Date.now() - inicio > 4.6 * 60 * 1000) break; // margen ante el límite de 6 minutos. Lo que queda se valora en la ronda siguiente
         if (i) Utilities.sleep(PAUSA_GEMINI_MS);
         const lote = candidatos.slice(i, i + MDP_LOTE);
         escritas += mdpEscribir(mdpValorar(lote, clientes));
@@ -865,7 +865,8 @@ function mdpEscribir(items) {
 
 /* ---------- Informes diario y semanal ---------- */
 function mdpInformes(tipo, desde, hasta, fecha, clientes) {
-  const items = mdpAgendaEntre(desde, hasta);
+  // Se reparte entre medios para que el informe no quede tomado por los dos o tres que más publican
+  const items = mdpRepartirPorMedio(mdpAgendaEntre(desde, hasta), tipo === 'diario' ? 90 : 140);
   if (!items.length) throw new Error('no hay novedades entre el ' + desde + ' y el ' + hasta);
   const destinos = clientes.map(c => ({ id: c.id, nombre: c.nombre, perfil: c })).concat([{ id: 'general', nombre: 'Lectura general', perfil: null }]);
   destinos.forEach((d, n) => {
@@ -873,7 +874,7 @@ function mdpInformes(tipo, desde, hasta, fecha, clientes) {
     const previo = fsGet('mdpInformes/' + id);
     if (previo && previo.estado && previo.estado !== 'borrador') return; // ya aprobado o enviado, no se toca
     if (n) Utilities.sleep(PAUSA_GEMINI_MS);
-    const muestra = items.slice(0, 80).map(a => ({ fecha: a.fecha, medio: a.medio, titulo: a.titulo, resumen: a.resumen, ambito: a.ambito, impacto: a.impacto, actores: a.actores, temas: a.temas, expediente: a.expediente, proximo: a.proximo, proxFecha: a.proxFecha, lectura: (a.lecturas || {})[d.id] || null }));
+    const muestra = items.map(a => ({ fecha: a.fecha, medio: a.medio, titulo: a.titulo, resumen: String(a.resumen || '').slice(0, tipo === 'diario' ? 900 : 500), ambito: a.ambito, impacto: a.impacto, actores: a.actores, temas: a.temas, expediente: a.expediente, proximo: a.proximo, proxFecha: a.proxFecha, lectura: (a.lecturas || {})[d.id] || null }));
     const prompt = mdpPromptInforme(tipo, d, desde, hasta, muestra);
     let texto = String(gemini(prompt, false) || '').replace(/^```[a-z]*\n?|```$/g, '').replace(/:(?!\/\/)/g, ',').trim();
     if (texto) texto += mdpListaFuentes(items);
@@ -916,17 +917,33 @@ function mdpPromptInforme(tipo, d, desde, hasta, muestra) {
   return 'Sos jefe de monitoreo de Creativa Política. Escribí el informe ' + (diario ? 'diario' : 'semanal') + ' de la agenda política de Mar del Plata ' + para +
     'Período del ' + desde + ' al ' + hasta + '.\n' + MDP_REGLAS + '\n' +
     'Es un entregable para el cliente. Tiene que ser completo, con contexto y análisis, no una lista de titulares. Nombrá a las personas, bloques y medios. ' +
-    'Si varios medios cubren lo mismo, juntalo en un solo tema y marcá las diferencias de enfoque. Distinguí hechos de interpretaciones.\n' +
+    'Usá novedades de todos los medios que aparecen, no solo de los que más publican. Si varios medios cubren lo mismo, juntalo en un solo tema y marcá las diferencias de enfoque. Distinguí hechos de interpretaciones.\n' +
     'Formato. Subtítulos con ## y ###, viñetas con un guion al inicio, doble asterisco para resaltar. No agregues una sección de fuentes, se suma aparte.\n' +
     'Secciones, en este orden.\n' + secciones.join('\n') + '\n' +
     'Extensión entre ' + (diario ? '700 y 1000' : '1300 y 1800') + ' palabras.\n' +
     'Devolvé solo el texto del informe.\n\nNovedades\n' + JSON.stringify(muestra);
 }
 
+/** Primero entran todas las novedades de impacto alto, después las de impacto medio y al final las de bajo.
+    Dentro de cada nivel se alterna entre medios, para que un medio que publica mucho no tape a los demás. */
+function mdpRepartirPorMedio(items, max) {
+  const out = [];
+  ['alto', 'medio', 'bajo'].forEach(nivel => {
+    const grupos = {}, orden = [];
+    items.filter(a => (['alto', 'medio', 'bajo'].indexOf(a.impacto) >= 0 ? a.impacto : 'medio') === nivel).forEach(a => {
+      const m = a.medio || 'Otros'; if (!grupos[m]) { grupos[m] = []; orden.push(m); } grupos[m].push(a);
+    });
+    for (let k = 0; out.length < max && orden.some(m => grupos[m].length > k); k++) {
+      orden.forEach(m => { if (grupos[m][k] && out.length < max) out.push(grupos[m][k]); });
+    }
+  });
+  return out;
+}
+
 /** Lista de notas usadas, agrupadas por medio, con su enlace. */
 function mdpListaFuentes(items) {
   const porMedio = {};
-  items.slice(0, 80).forEach(a => { if (!a.url) return; const m = a.medio || 'Otros'; (porMedio[m] = porMedio[m] || []).push(a); });
+  items.forEach(a => { if (!a.url) return; const m = a.medio || 'Otros'; (porMedio[m] = porMedio[m] || []).push(a); });
   const medios = Object.keys(porMedio);
   if (!medios.length) return '';
   return '\n\n## Fuentes\n' + medios.map(m => '### ' + m + '\n' + porMedio[m].map(a => '- [' + String(a.titulo || 'Nota').replace(/[\[\]]/g, '') + '](' + a.url + ')').join('\n')).join('\n');

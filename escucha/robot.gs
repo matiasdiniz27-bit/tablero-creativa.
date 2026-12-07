@@ -924,14 +924,19 @@ function mdpPromptInforme(tipo, d, desde, hasta, muestra) {
     'Devolvé solo el texto del informe.\n\nNovedades\n' + JSON.stringify(muestra);
 }
 
-/** Toma una novedad de cada medio por turno, respetando el orden por impacto dentro de cada uno. */
+/** Primero entran todas las novedades de impacto alto, después las de impacto medio y al final las de bajo.
+    Dentro de cada nivel se alterna entre medios, para que un medio que publica mucho no tape a los demás. */
 function mdpRepartirPorMedio(items, max) {
-  const grupos = {}, orden = [];
-  items.forEach(a => { const m = a.medio || 'Otros'; if (!grupos[m]) { grupos[m] = []; orden.push(m); } grupos[m].push(a); });
   const out = [];
-  for (let k = 0; out.length < max && orden.some(m => grupos[m].length > k); k++) {
-    orden.forEach(m => { if (grupos[m][k] && out.length < max) out.push(grupos[m][k]); });
-  }
+  ['alto', 'medio', 'bajo'].forEach(nivel => {
+    const grupos = {}, orden = [];
+    items.filter(a => (['alto', 'medio', 'bajo'].indexOf(a.impacto) >= 0 ? a.impacto : 'medio') === nivel).forEach(a => {
+      const m = a.medio || 'Otros'; if (!grupos[m]) { grupos[m] = []; orden.push(m); } grupos[m].push(a);
+    });
+    for (let k = 0; out.length < max && orden.some(m => grupos[m].length > k); k++) {
+      orden.forEach(m => { if (grupos[m][k] && out.length < max) out.push(grupos[m][k]); });
+    }
+  });
   return out;
 }
 

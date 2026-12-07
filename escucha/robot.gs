@@ -601,6 +601,9 @@ function diagnosticoAgenda() {
 /** Corre la agenda una vez, para probar sin esperar a la mañana. */
 function probarAgenda() { agendaMdp(); }
 
+/** Trae las notas de los últimos 7 días de todos los medios. Sirve para completar una semana que quedó corta. */
+function recuperarSemana() { agendaMdpCorrer(false, 7); }
+
 /** Escribe el informe diario ya mismo, para probar. */
 function probarInforme() { agendaMdpInforme(); }
 
@@ -637,7 +640,7 @@ function agendaMdpRonda() {
   agendaMdpCorrer(true);
 }
 
-function agendaMdpCorrer(esRonda) {
+function agendaMdpCorrer(esRonda, diasAtras) {
   geminiCaido = '';
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
@@ -651,7 +654,7 @@ function agendaMdpCorrer(esRonda) {
     const porFuente = [];
     mdpTodasLasFuentes().forEach(f => {
       try {
-        const r = mdpLeerFuente(f, lunes ? 3 : 2);
+        const r = mdpLeerFuente(f, diasAtras || (lunes ? 3 : 2));
         const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
         nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); });
         porFuente.push(nuevos);

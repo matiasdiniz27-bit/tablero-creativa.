@@ -1510,8 +1510,24 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .pdfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pdtab tr[data-pdsel]{cursor:pointer}.pdtab tr.on td{background:var(--accent-soft)}
 .pdr{font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 9px}.pdr.r-aliado{color:var(--ok);background:var(--ok-soft)}.pdr.r-adversario{color:var(--crit);background:var(--crit-soft)}.pdr.r-neutral{color:var(--fg-2);background:var(--surface-2)}
+.pdayuda{margin:6px 0 0;color:var(--muted)}
+.pdaviso{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-color:var(--warn,#c98a00);background:var(--warn-soft,var(--surface))}.pdaviso p{margin:2px 0 0}
+.pdmzbox>header{align-items:baseline}.pdmzbox>header .small{color:var(--muted)}
+.pdmz{display:grid;gap:8px;padding:14px 16px}
+.pdmz-h,.pdmz-r{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:8px}
+.pdmz-c{font-size:.72rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:4px 0;border-radius:var(--r-sm)}
+.pdmz-c.rel-aliado{color:var(--ok);background:var(--ok-soft)}.pdmz-c.rel-adversario{color:var(--crit);background:var(--crit-soft)}.pdmz-c.rel-neutral{color:var(--fg-2);background:var(--surface-2)}
+.pdmz-f{font-size:.78rem;font-weight:600;color:var(--fg-2);display:flex;align-items:center}
+.pdmz-cel{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;min-height:92px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.pdmz-cel>small{color:var(--muted);font-size:.72rem;line-height:1.3}
+.q-alta-aliado{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok-soft)}.q-alta-adversario{border-color:var(--crit);box-shadow:inset 0 0 0 1px var(--crit-soft)}.q-alta-neutral{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-soft)}
+.pdchips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pdchip{all:unset;box-sizing:border-box;cursor:pointer;font-size:.76rem;font-weight:500;padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--fg)}
+.pdchip:hover,.pdchip:focus-visible{border-color:var(--accent);color:var(--accent)}.pdchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pdmz-sin{border-top:1px solid var(--line);padding:12px 16px 14px}.pdmz-sin p{margin:0 0 8px}
+@media (max-width:720px){.pdmz-h,.pdmz-r{grid-template-columns:64px repeat(3,minmax(0,1fr));gap:5px}.pdmz{padding:10px}.pdmz-cel>small{display:none}.pdmz-f{font-size:.68rem}}
 @media (max-width:1100px){.pdgrid{grid-template-columns:minmax(0,1fr)}.pdficha{position:static;max-height:none}}
-@media (max-width:720px){.pdfil,.pdfg,.pddec-g{grid-template-columns:minmax(0,1fr)}.pdsvg{overflow-x:auto;-webkit-overflow-scrolling:touch}.pdsvg svg{min-width:760px}.pdchk{margin-left:0}.pdtab th:nth-child(2),.pdtab td:nth-child(2),.pdtab th:nth-child(6),.pdtab td:nth-child(6){display:none}}
+@media (max-width:720px){.pdfil,.pdfg,.pddec-g{grid-template-columns:minmax(0,1fr)}.pdsvg{overflow-x:auto;-webkit-overflow-scrolling:touch}.pdsvg svg{min-width:760px}.pdchk{margin-left:0}.pdtab th:nth-child(2),.pdtab td:nth-child(2),.pdtab th:nth-child(7),.pdtab td:nth-child(7){display:none}}
 </style>
 
 <div class="bgfx" aria-hidden="true"><canvas id="bgfx"></canvas></div>
@@ -3062,8 +3078,9 @@ function hoyDatos(vivo){
     if(r.bloq)pend.push({sev:0,k:"cli",cid:c.id,tit:`${r.bloq} tarea${r.bloq>1?"s":""} del método bloqueada${r.bloq>1?"s":""}`,det:"Revisá qué las traba",tipo:"Método"});
     if(v)pend.push({sev:0,k:"cli",cid:c.id,tit:`${v} tarea${v>1?"s":""} del método vencida${v>1?"s":""}`,det:"Pasó la fecha comprometida",tipo:"Método"})});
   mdpInfList().filter(x=>x.estado==="borrador").slice(0,4).forEach(x=>pend.push({sev:1,k:"inf",tit:`Informe ${x.tipo==="semanal"?"semanal":"diario"} para revisar`,det:mdpNom(x.cid)+" · "+fechaCorta(x.fecha),tipo:"Informe"}));
+  try{pdAlertas(act).forEach(x=>pend.push(x))}catch(e){console.error(e)}
   if(st.cid){const acc=menList().filter(pideAccion);if(acc.length)pend.push({sev:1,k:"men",cid:st.cid,tit:`${acc.length} ${acc.length>1?"menciones piden":"mención pide"} respuesta`,det:acc[0].titulo||"",tipo:"Menciones"})}
-  pend.forEach(x=>{x.cli=x.cid?nom(x.cid):"Agenda Mar del Plata"});
+  pend.forEach(x=>{x.cli=x.cid?nom(x.cid):x.k==="pd"?"Todos los clientes":"Agenda Mar del Plata"});
   pend.sort((a,b)=>a.sev-b.sev);
   const dia=[...ag.filter(a=>a.fecha===t&&!(a.tipo==="tarea"&&a.hecha)).map(a=>({k:"ag",id:a.id,cid:a.cid,hora:a.hora||"",tit:a.titulo||"Sin título",tipo:(TAG.find(x=>x[0]===a.tipo)||TAG[3])[1],ic:AG_IC[a.tipo]||AG_IC.otro})),
     ...piezas.filter(p=>p.fecha===t&&p.estado!=="publicado").map(p=>({k:"cont",id:p.id,cid:p.cid,hora:p.hora||"",tit:p.titulo||"Pieza sin título",tipo:"Publicación",ic:IC.cont,redes:redIcons(p)}))]
@@ -3135,13 +3152,64 @@ const pdIdVinc=(a,b,t)=>"v-"+[a,b].sort().join("--")+"-"+t;
 const pdAct=()=>Object.entries(st.actores).map(([id,a])=>({...a,id})).filter(a=>a.nombre);
 const pdAprob=()=>pdAct().filter(a=>a.estado==="aprobado");
 const pdDetect=()=>pdAct().filter(a=>a.estado==="detectado").sort((a,b)=>(b.menciones||0)-(a.menciones||0));
-const pdVincs=()=>Object.entries(st.vinculos).map(([id,v])=>({...v,id})).filter(v=>v.a&&v.b&&v.estado!=="descartado");
+const pdVincs=()=>Object.entries(st.vinculos).map(([id,v])=>({...v,id})).filter(v=>v.a&&v.b&&v.estado!=="descartado"&&v.estado!=="fusionado");
 function pdRec(a,dd){const d=addD(hoy(),-(dd||7));return (a.fuentes||[]).filter(f=>f.fecha>=d).length}
 function pdLente(){const ok=st.clientes.filter(c=>c.estado!=="archivado");if(ui.pdCli&&ok.some(c=>c.id===ui.pdCli))return ui.pdCli;return st.cid&&ok.some(c=>c.id===st.cid)?st.cid:(ok[0]||{}).id||""}
 function pdRelDe(a,cid){return ((a.relaciones||{})[cid])||""}
 function pdNom(id){const a=st.actores[id];return a?a.nombre:"Actor"}
 function pdGuardar(id,cambios){const a=st.actores[id];if(!a||!db||!canWrite)return;const nx=stamp({...a,...cambios});st.actores={...st.actores,[id]:nx};put(`actores/${id}`,nx)}
 function pdGuardarV(id,v){if(!db||!canWrite)return;const nx=stamp(v);st.vinculos={...st.vinculos,[id]:nx};put(`vinculos/${id}`,nx)}
+/* Influencia que pone el equipo. Es distinta de las apariciones en prensa */
+const PD_INF=[["alta","Alta"],["media","Media"],["baja","Baja"]];
+const PD_MATRIZ={alta:{aliado:"Socios clave. Cuidarlos y darles lugar",neutral:"A conquistar. Prioridad de visita",adversario:"Vigilar de cerca y anticipar sus jugadas"},
+  media:{aliado:"Movilizarlos en actividades y redes",neutral:"Mantenerlos informados",adversario:"Contener sin confrontar"},
+  baja:{aliado:"Sumarlos cuando haga falta volumen",neutral:"Monitorear",adversario:"No prioritario"}};
+function pdRadio(a){if(a.influencia==="alta")return 21;if(a.influencia==="media")return 15;if(a.influencia==="baja")return 10;return Math.round(7+Math.min(5,Math.sqrt(a.menciones||1)*1.2))}
+/* Unir repetidos sin perder vínculos. Si A queda unido a B, los vínculos de A pasan a B */
+function pdResolver(id){let n=0;while(st.actores[id]&&st.actores[id].estado==="fusionado"&&st.actores[id].en&&n++<5)id=st.actores[id].en;return id}
+function pdHuerfanos(){return Object.entries(st.vinculos).filter(([id,v])=>v&&v.a&&v.b&&v.estado!=="fusionado"&&(pdResolver(v.a)!==v.a||pdResolver(v.b)!==v.b))}
+function pdReparar(){let n=0;
+  pdHuerfanos().forEach(([id,v])=>{const A=pdResolver(v.a),B=pdResolver(v.b);
+    if(A===B){pdGuardarV(id,{...v,estado:"fusionado",en:""});return}
+    const nid=pdIdVinc(A,B,v.tipo),par=[A,B].sort(),t=st.vinculos[nid];let nx;
+    if(t&&t.estado!=="fusionado"){const fu=[...(t.fuentes||[]),...(v.fuentes||[]).filter(f=>!(t.fuentes||[]).some(x=>x.url===f.url))].slice(-6);
+      const e=[t.estado,v.estado].includes("confirmado")?"confirmado":[t.estado,v.estado].includes("descartado")?"descartado":"sugerido";
+      nx={...t,cuenta:(t.cuenta||0)+(v.cuenta||0),fuentes:fu,ultimaVez:[t.ultimaVez||"",v.ultimaVez||""].sort().pop(),motivo:t.motivo||v.motivo||"",estado:e}}
+    else nx={...v,a:par[0],b:par[1]};
+    delete nx.en;pdGuardarV(nid,nx);pdGuardarV(id,{...v,estado:"fusionado",en:nid});n++});
+  return n}
+function pdUnir(de,en){const a=st.actores[de],b=st.actores[en];if(!a||!b||de===en)return;
+  const fu=[...(b.fuentes||[]),...(a.fuentes||[]).filter(f=>!(b.fuentes||[]).some(x=>x.url===f.url))].sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha))).slice(-12);
+  const c={menciones:(b.menciones||0)+(a.menciones||0),fuentes:fu,ultimaVez:[b.ultimaVez||"",a.ultimaVez||""].sort().pop(),relaciones:{...(a.relaciones||{}),...(b.relaciones||{})}};
+  if(a.notas&&a.notas!==b.notas)c.notas=[b.notas,a.notas].filter(Boolean).join("\n\n").slice(0,3000);
+  ["cargo","organizacion","barrio","influencia"].forEach(k=>{if(!b[k]&&a[k])c[k]=a[k]});
+  const propios=Object.values(st.vinculos).filter(v=>v&&(v.a===de||v.b===de)&&v.estado!=="fusionado").length;
+  pdGuardar(en,c);pdGuardar(de,{estado:"fusionado",en});
+  Object.entries(st.actores).forEach(([id,x])=>{if(x.estado==="fusionado"&&x.en===de)pdGuardar(id,{en})});
+  pdReparar();return propios}
+/* Alertas del mapa para la pantalla Hoy */
+function pdAlertas(act){const out=[],A=pdAprob(),nd=pdDetect().length;if(!A.length&&!nd)return out;
+  const d7=addD(hoy(),-7),ok=id=>st.actores[id]&&st.actores[id].estado==="aprobado";
+  const V=pdVincs().filter(v=>v.tipo==="conflicto"&&(v.ultimaVez||"")>=d7&&ok(v.a)&&ok(v.b));
+  act.forEach(c=>{const rel=id=>pdRelDe(st.actores[id]||{},c.id);
+    V.forEach(v=>{const ra=rel(v.a),rb=rel(v.b),sug=v.estado!=="confirmado"?" · sugerido por el robot":"";
+      if(ra==="aliado"&&rb==="aliado")out.push({sev:0,k:"pd",cid:c.id,id:v.a,tit:`Pelea entre aliados, ${pdNom(v.a)} y ${pdNom(v.b)}`,det:(v.motivo||"Aparecieron enfrentados")+" · "+fechaCorta(v.ultimaVez)+sug,tipo:"Mapa de poder"});
+      else if(ra==="aliado"||rb==="aliado"){const al=ra==="aliado"?v.a:v.b,ot=al===v.a?v.b:v.a;out.push({sev:1,k:"pd",cid:c.id,id:al,tit:`${pdNom(al)} se enfrentó con ${pdNom(ot)}`,det:(v.motivo||"Conflicto en la agenda")+" · "+fechaCorta(v.ultimaVez)+sug,tipo:"Mapa de poder"})}});
+    A.filter(a=>pdRelDe(a,c.id)==="adversario"&&pdRec(a)>=2).sort((x,y)=>pdRec(y)-pdRec(x)).slice(0,2).forEach(a=>out.push({sev:pdRec(a)>=4||a.influencia==="alta"?0:1,k:"pd",cid:c.id,id:a.id,tit:`Adversario en alza, ${a.nombre}`,det:`${pdRec(a)} apariciones en la agenda esta semana`+(a.influencia==="alta"?" · influencia alta":""),tipo:"Mapa de poder"}));
+    const sin=A.filter(a=>!pdRelDe(a,c.id)&&pdRec(a)>=3).sort((x,y)=>pdRec(y)-pdRec(x));
+    if(sin.length)out.push({sev:1,k:"pd",cid:c.id,id:sin[0].id,tit:sin.length>1?`${sin.length} actores en agenda sin relación definida`:`${sin[0].nombre} está en agenda y no tiene relación definida`,det:sin.length>1?"Definí si son aliados, neutrales o adversarios · "+sin.slice(0,3).map(a=>a.nombre).join(", "):`${pdRec(sin[0])} apariciones esta semana. Definí si es aliado, neutral o adversario`,tipo:"Mapa de poder"})});
+  out.sort((a,b)=>a.sev-b.sev);const r=out.slice(0,6);
+  if(nd)r.push({sev:1,k:"pd",cid:"",id:"",tit:`${nd} actor${nd>1?"es":""} para revisar en el mapa`,det:"El robot los encontró en la agenda. Aprobalos, descartalos o unilos",tipo:"Mapa de poder"});
+  return r}
+function pdMatriz(lista,cid){
+  if(!cid)return `<div class="pdvac"><b>No hay clientes activos</b><p>La matriz cruza la influencia de cada actor con su relación con un cliente.</p></div>`;
+  const cols=[["adversario","Adversario"],["neutral","Neutral"],["aliado","Aliado"]],chip=a=>`<button type="button" class="pdchip${a.id===ui.pdSel?" on":""}" data-pdsel="${esc(a.id)}">${esc(cort(a.nombre,34))}</button>`;
+  const sin=lista.filter(a=>!a.influencia||!pdRelDe(a,cid));
+  let h=`<div class="pdmz" role="table" aria-label="Matriz de influencia y afinidad"><div class="pdmz-h" role="row"><span></span>${cols.map(c=>`<span class="pdmz-c rel-${c[0]}" role="columnheader">${c[1]}</span>`).join("")}</div>`;
+  PD_INF.forEach(f=>{h+=`<div class="pdmz-r" role="row"><span class="pdmz-f" role="rowheader">Influencia ${f[1].toLowerCase()}</span>${cols.map(c=>{const xs=lista.filter(a=>a.influencia===f[0]&&pdRelDe(a,cid)===c[0]);
+    return `<div class="pdmz-cel q-${f[0]}-${c[0]}" role="cell"><small>${esc(PD_MATRIZ[f[0]][c[0]])}</small><div class="pdchips">${xs.slice(0,14).map(chip).join("")}${xs.length>14?`<span class="small">y ${xs.length-14} más</span>`:""}</div></div>`}).join("")}</div>`});
+  h+=`</div><div class="pdmz-sin"><h4>Sin ubicar en la matriz (${sin.length})</h4>${sin.length?`<p class="small">Les falta la influencia, la relación con este cliente o las dos cosas. Tocá uno y completalo en su ficha.</p><div class="pdchips">${sin.slice(0,40).map(chip).join("")}${sin.length>40?`<span class="small">y ${sin.length-40} más</span>`:""}</div>`:`<p class="small">Todos los actores tienen influencia y relación cargadas.</p>`}</div>`;
+  return h}
 /* Red. Distribución por fuerzas con semilla fija, para que el dibujo no salte entre pantallas */
 function pdLayout(nodos,aristas,W,H){
   const key=nodos.map(n=>n.id).join(",")+"|"+aristas.map(e=>e.id).join(",");
@@ -3164,10 +3232,10 @@ function pdRed(lista,cid){
   const P=pdLayout(lista,ar,W,H),sel=ui.pdSel;
   const vecinos=new Set();if(sel)ar.forEach(v=>{if(v.a===sel)vecinos.add(v.b);if(v.b===sel)vecinos.add(v.a)});
   const lin=ar.map(v=>{const a=P[v.a],b=P[v.b],on=!sel||v.a===sel||v.b===sel;return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" class="pde ${v.tipo==="conflicto"?"conf":"ali"}${v.estado!=="confirmado"?" sug":""}${on?"":" apag"}"/>`}).join("");
-  const nod=lista.map(a=>{const p=P[a.id],r=Math.round(8+Math.min(13,Math.sqrt(a.menciones||1)*2.2)),rel=pdRelDe(a,cid)||"nd",on=!sel||a.id===sel||vecinos.has(a.id);
+  const nod=lista.map(a=>{const p=P[a.id],r=pdRadio(a),rel=pdRelDe(a,cid)||"nd",on=!sel||a.id===sel||vecinos.has(a.id);
     return `<g class="pdn rel-${rel}${a.id===sel?" sel":""}${on?"":" apag"}" data-pdsel="${esc(a.id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(a.nombre)}"><circle r="${r}"/><text y="${r+14}">${esc(cort(a.nombre,24))}</text></g>`}).join("");
   return `<div class="pdsvg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Red de actores">${lin}${nod}</svg></div>
-   <div class="pdley"><span><i class="lg rel-aliado"></i>Aliado</span><span><i class="lg rel-neutral"></i>Neutral</span><span><i class="lg rel-adversario"></i>Adversario</span><span><i class="lg rel-nd"></i>Sin definir</span><span><i class="ll ali"></i>Alianza</span><span><i class="ll conf"></i>Conflicto</span><label class="pdchk"><input type="checkbox" data-pdsug${ui.pdSug?" checked":""}> Mostrar vínculos sugeridos por el robot</label></div>`;
+   <div class="pdley"><span><i class="lg rel-aliado"></i>Aliado</span><span><i class="lg rel-neutral"></i>Neutral</span><span><i class="lg rel-adversario"></i>Adversario</span><span><i class="lg rel-nd"></i>Sin definir</span><span><i class="ll ali"></i>Alianza</span><span><i class="ll conf"></i>Conflicto</span><span>El tamaño muestra la influencia</span><label class="pdchk"><input type="checkbox" data-pdsug${ui.pdSug?" checked":""}> Mostrar vínculos sugeridos por el robot</label></div>`;
 }
 function pdDecidir(cid){
   if(!cid)return"";
@@ -3178,6 +3246,7 @@ function pdDecidir(cid){
     const ali=V.filter(v=>v.tipo==="alianza"&&(v.a===a.id||v.b===a.id)&&aliados.has(otro(v,a.id)));
     if(conf.length&&r!=="adversario")evitar.push({a,por:`Se enfrenta con ${conf.map(v=>pdNom(otro(v,a.id))).slice(0,2).join(" y ")}, que te apoya${conf.length>1?"n":""}`});
     else if(ali.length&&r!=="adversario")visitar.push({a,por:`Es cercano a ${ali.map(v=>pdNom(otro(v,a.id))).slice(0,2).join(" y ")}. Puede ser un puente`});});
+  A.filter(a=>pdRelDe(a,cid)==="neutral"&&a.influencia==="alta"&&!visitar.some(x=>x.a.id===a.id)&&!evitar.some(x=>x.a.id===a.id)).slice(0,3).forEach(a=>visitar.push({a,por:"Influencia alta y todavía neutral. Vale la pena acercarse"}));
   A.filter(a=>aliados.has(a.id)&&pdRec(a)>=1).sort((x,y)=>pdRec(y)-pdRec(x)).slice(0,3).forEach(a=>visitar.push({a,por:`Aliado que está en agenda, con ${pdRec(a)} ${pdRec(a)>1?"apariciones":"aparición"} esta semana`}));
   A.filter(a=>pdRelDe(a,cid)==="adversario"&&pdRec(a)>=2).sort((x,y)=>pdRec(y)-pdRec(x)).slice(0,3).forEach(a=>evitar.push({a,por:`Adversario en alza, con ${pdRec(a)} apariciones esta semana`}));
   const li=x=>`<li><button type="button" class="pdli" data-pdsel="${esc(x.a.id)}"><b>${esc(x.a.nombre)}</b><small>${esc(x.por)}</small></button></li>`;
@@ -3197,11 +3266,13 @@ function pdFicha(cid){
     <label class="f"><span>Cargo</span><input class="in" name="cargo" maxlength="120" value="${esc(a.cargo||"")}"></label>
     <label class="f"><span>Bloque, partido o institución</span><input class="in" name="organizacion" maxlength="120" value="${esc(a.organizacion||"")}"></label>
     <label class="f"><span>Barrio o zona</span><input class="in" name="barrio" maxlength="80" value="${esc(a.barrio||"")}"></label>
+    <label class="f"><span>Influencia</span><select class="sel" name="influencia"><option value="">Sin definir</option>${PD_INF.map(t=>`<option value="${t[0]}"${t[0]===a.influencia?" selected":""}>${t[1]}</option>`).join("")}</select></label>
     <div class="confirm"><button class="btn" type="submit">Guardar</button><button class="btn grey" type="button" data-pdedit="0">Cancelar</button></div></form></aside>`;
   return `<aside class="pdbox pdficha">
    <div class="pdf-cab"><span class="pdtipo">${esc(lab(PD_TIPOS,a.tipo||"persona"))}</span><h3>${esc(a.nombre)}</h3><p class="small">${esc([a.cargo,a.organizacion,a.barrio].filter(Boolean).join(" · ")||"Sin cargo cargado")}</p>
     <p class="small">${a.menciones?`${a.menciones} ${a.menciones>1?"apariciones":"aparición"} en la agenda${a.ultimaVez?", la última el "+esc(fechaCorta(a.ultimaVez)):""}`:"Cargado por el equipo"}</p>
     ${ro?"":`<div class="confirm"><button class="btn grey sm" type="button" data-pdedit="1">Editar datos</button>${ui.confirm==="pdq-"+id?`<button class="btn sm danger" type="button" data-pdquitar="${esc(id)}">Sí, quitar del mapa</button><button class="btn grey sm" type="button" data-pdask="">Cancelar</button>`:`<button class="btn grey sm" type="button" data-pdask="pdq-${esc(id)}">Quitar del mapa</button>`}</div>`}</div>
+   <div class="pdf-sec"><h4>Influencia en la ciudad</h4><div class="seg pdseg" role="group" aria-label="Influencia">${PD_INF.map(x=>`<button type="button" data-pdinf="${x[0]}" aria-pressed="${a.influencia===x[0]}"${ro?" disabled":""}>${x[1]}</button>`).join("")}</div><p class="small pdayuda">Cuánto puede mover en la ciudad, más allá de cuánto sale en los medios.</p></div>
    <div class="pdf-sec"><h4>Relación con cada cliente</h4>${cs.length?cs.map(c=>{const r=pdRelDe(a,c.id);return `<div class="pdrel"><span>${esc(c.nombre)}</span><div class="seg pdseg" role="group" aria-label="Relación con ${esc(c.nombre)}">${PD_REL.map(x=>`<button type="button" class="r-${x[0]}" data-pdrel="${esc(c.id)}|${x[0]}" aria-pressed="${r===x[0]}"${ro?" disabled":""}>${x[1]}</button>`).join("")}</div></div>`}).join(""):`<p class="small">No hay clientes activos.</p>`}</div>
    <div class="pdf-sec"><h4>Lo que sabe el equipo</h4><form id="fpdnota" data-hold><textarea class="in" name="notas" rows="3" maxlength="3000" placeholder="Historia, favores, peleas, cómo conviene hablarle"${ro?" disabled":""}>${esc(a.notas||"")}</textarea>${ro?"":`<div class="confirm"><button class="btn sm" type="submit">Guardar nota</button></div>`}</form></div>
    <div class="pdf-sec"><h4>Vínculos</h4>${vs.length?`<ul class="pdvl">${vs.map(v=>{const o=v.a===id?v.b:v.a;return `<li class="${v.estado==="confirmado"?"":"sug"}"><span class="vt ${v.tipo==="conflicto"?"conf":"ali"}">${v.tipo==="conflicto"?"Conflicto":"Alianza"}</span><button type="button" class="link" data-pdsel="${esc(o)}">${esc(pdNom(o))}</button>${v.motivo?`<small>${esc(v.motivo)}</small>`:""}${v.estado!=="confirmado"?`<small>Sugerido por el robot${v.cuenta>1?", "+v.cuenta+" notas":""}</small>`:""}${ro?"":`<span class="vacc">${v.estado!=="confirmado"?`<button class="btn sm" type="button" data-pdvok="${esc(v.id)}">Confirmar</button>`:""}<button class="btn grey sm" type="button" data-pdvno="${esc(v.id)}">${v.estado==="confirmado"?"Quitar":"Descartar"}</button></span>`}</li>`}).join("")}</ul>`:`<p class="small">Sin vínculos cargados.</p>`}
@@ -3211,8 +3282,8 @@ function pdFicha(cid){
 }
 function pdRevisar(){
   const D=pdDetect(),ro=!(canWrite&&db),ap=pdAprob().sort((x,y)=>x.nombre.localeCompare(y.nombre)),V=pdVincs().filter(v=>v.estado==="sugerido"&&st.actores[v.a]&&st.actores[v.b]&&st.actores[v.a].estado==="aprobado"&&st.actores[v.b].estado==="aprobado").sort((x,y)=>(y.cuenta||0)-(x.cuenta||0));
-  const masDe2=D.filter(a=>(a.menciones||0)>=3).length;
-  return `<section class="pdbox"><header><h3>Actores detectados por el robot</h3>${!ro&&masDe2?`<button class="btn sm" type="button" data-pdaprobmuchos>${masDe2>1?`Aprobar los ${masDe2} que aparecen 3 veces o más`:"Aprobar el que aparece 3 veces o más"}</button>`:""}</header>
+  const masDe2=D.filter(a=>(a.menciones||0)>=3).length,hu=pdHuerfanos().length;
+  return `${hu&&!ro?`<section class="pdbox pdaviso"><div><b>${hu} ${hu>1?"vínculos quedaron":"vínculo quedó"} colgado${hu>1?"s":""} de actores unidos</b><p class="small">Pasa con las uniones hechas antes de esta versión. Se pasan al actor que quedó, sin perder confirmaciones ni notas.</p></div><button class="btn sm" type="button" data-pdreparar>Recuperar vínculos</button></section>`:""}<section class="pdbox"><header><h3>Actores detectados por el robot</h3>${!ro&&masDe2?`<button class="btn sm" type="button" data-pdaprobmuchos>${masDe2>1?`Aprobar los ${masDe2} que aparecen 3 veces o más`:"Aprobar el que aparece 3 veces o más"}</button>`:""}</header>
    ${D.length?`<ul class="pdrev">${D.slice(0,ui.pdRevTodo?400:40).map(a=>{const f=(a.fuentes||[]).slice(-1)[0];return `<li><div class="pdrv-t"><b>${esc(a.nombre)}</b><small>${esc(lab(PD_TIPOS,a.tipo||"persona"))}${a.cargo?" · "+esc(a.cargo):""}${a.organizacion?" · "+esc(a.organizacion):""}</small><small>${a.menciones||1} ${(a.menciones||1)>1?"apariciones":"aparición"}${f&&f.url?` · <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(cort(f.titulo||"última nota",70))}</a>`:""}</small></div>${ro?"":`<div class="pdrv-a"><button class="btn sm" type="button" data-pdaprob="${esc(a.id)}">Aprobar</button><button class="btn grey sm" type="button" data-pddesc="${esc(a.id)}">Descartar</button>${ap.length?`<select class="sel" data-pdfus="${esc(a.id)}" aria-label="Es el mismo que otro actor"><option value="">Es el mismo que…</option>${ap.map(o=>`<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join("")}</select>`:""}</div>`}</li>`}).join("")}</ul>${D.length>40&&!ui.pdRevTodo?`<button class="link pdmas" type="button" data-pdrevtodo>Ver los ${D.length}</button>`:""}`:`<p class="pdvac-p">No hay actores nuevos para revisar.</p>`}</section>
    <section class="pdbox"><header><h3>Vínculos que sugiere el robot</h3></header>${V.length?`<ul class="pdrev">${V.slice(0,40).map(v=>`<li><div class="pdrv-t"><b>${esc(pdNom(v.a))} <span class="vt ${v.tipo==="conflicto"?"conf":"ali"}">${v.tipo==="conflicto"?"conflicto":"alianza"}</span> ${esc(pdNom(v.b))}</b><small>${esc(v.motivo||"")}${v.cuenta>1?" · "+v.cuenta+" notas":""}</small></div>${ro?"":`<div class="pdrv-a"><button class="btn sm" type="button" data-pdvok="${esc(v.id)}">Confirmar</button><button class="btn grey sm" type="button" data-pdvno="${esc(v.id)}">Descartar</button></div>`}</li>`).join("")}</ul>`:`<p class="pdvac-p">Cuando los dos actores de un vínculo estén aprobados, la sugerencia aparece acá.</p>`}</section>`;
 }
@@ -3221,7 +3292,8 @@ function pdNuevoForm(){
    <label class="f"><span>Nombre</span><input class="in" name="nombre" maxlength="90" required placeholder="Nombre y apellido o nombre de la institución"></label>
    <label class="f"><span>Tipo</span><select class="sel" name="tipo">${PD_TIPOS.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("")}</select></label>
    <label class="f"><span>Cargo</span><input class="in" name="cargo" maxlength="120"></label>
-   <label class="f"><span>Bloque, partido o institución</span><input class="in" name="organizacion" maxlength="120"></label></div>
+   <label class="f"><span>Bloque, partido o institución</span><input class="in" name="organizacion" maxlength="120"></label>
+   <label class="f"><span>Influencia</span><select class="sel" name="influencia"><option value="">Sin definir</option>${PD_INF.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("")}</select></label></div>
    <div class="confirm"><button class="btn" type="submit">Guardar</button><button class="btn grey" type="button" data-pdnuevo="0">Cancelar</button></div></form>`;
 }
 function pdRobotTxt(){const r=st.pdRobot;if(!r||!r.at)return "El robot todavía no buscó actores. En Apps Script ejecutá sembrarPoder.";
@@ -3236,14 +3308,15 @@ function poder(){
    <div class="confirm">${ro?"":`<button class="btn" type="button" data-pdnuevo="1">Sumar actor</button>`}</div></div>
    <p class="small pdrob">${esc(pdRobotTxt())}</p>`;
   if(ui.pdNuevo)h+=pdNuevoForm();
-  h+=`<div class="seg pdtabs" role="tablist">${[["red","Red"],["lista","Lista"],["revisar","Por revisar"]].map(t=>`<button type="button" role="tab" data-pdtab="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}${t[0]==="revisar"&&nd?` <span class="nbadge">${nd}</span>`:""}</button>`).join("")}</div>`;
+  h+=`<div class="seg pdtabs" role="tablist">${[["red","Red"],["matriz","Matriz"],["lista","Lista"],["revisar","Por revisar"]].map(t=>`<button type="button" role="tab" data-pdtab="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}${t[0]==="revisar"&&nd?` <span class="nbadge">${nd}</span>`:""}</button>`).join("")}</div>`;
   if(tab==="revisar")return h+pdRevisar();
   h+=`<div class="pdbox pdfil"><label class="f"><span>Ver relaciones de</span><select class="sel" data-pdcli>${cs.map(c=>`<option value="${esc(c.id)}"${c.id===cid?" selected":""}>${esc(c.nombre)}</option>`).join("")||`<option value="">Sin clientes</option>`}</select></label>
    <label class="f"><span>Tipo</span><select class="sel" data-pdtipo><option value="">Todos</option>${PD_TIPOS.map(t=>`<option value="${t[0]}"${ui.pdTipo===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>
    <label class="f"><span>Relación</span><select class="sel" data-pdrelf><option value="">Todas</option>${[...PD_REL,["nd","Sin definir"]].map(t=>`<option value="${t[0]}"${ui.pdRelF===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>
    <form class="f" id="fpdq"><span>Buscar</span><input class="in" name="q" value="${esc(ui.pdQ||"")}" placeholder="Nombre, cargo o bloque y Enter"></form></div>`;
-  const cuerpo=tab==="red"?`<section class="pdbox pdredbox">${pdRed(enRed,cid)}${lista.length>90?`<p class="small" style="padding:0 16px 12px">Se muestran los 90 actores con más apariciones. Usá los filtros para ver el resto.</p>`:""}</section>`
-   :`<section class="pdbox"><div class="tw"><table class="htab pdtab"><thead><tr><th>Actor</th><th>Tipo</th><th>Relación</th><th class="n">Esta semana</th><th class="n">En total</th><th>Última vez</th></tr></thead><tbody>${lista.map(a=>{const r=pdRelDe(a,cid);return `<tr data-pdsel="${esc(a.id)}" class="${a.id===ui.pdSel?"on":""}" tabindex="0"><td><b>${esc(a.nombre)}</b><small>${esc([a.cargo,a.organizacion].filter(Boolean).join(" · "))}</small></td><td>${esc(lab(PD_TIPOS,a.tipo||"persona"))}</td><td>${r?`<span class="pdr r-${r}">${esc(lab(PD_REL,r))}</span>`:`<span class="small">Sin definir</span>`}</td><td class="n">${pdRec(a)||"—"}</td><td class="n">${a.menciones||"—"}</td><td>${a.ultimaVez?esc(fechaCorta(a.ultimaVez)):"—"}</td></tr>`}).join("")||`<tr><td colspan="6" class="small">No hay actores con esos filtros.</td></tr>`}</tbody></table></div></section>`;
+  const cuerpo=tab==="matriz"?`<section class="pdbox pdmzbox"><header><h3>Influencia contra afinidad</h3><span class="small">Qué hacer con cada actor según cuánto pesa y qué relación tiene con el cliente</span></header>${pdMatriz(lista,cid)}</section>`
+   :tab==="red"?`<section class="pdbox pdredbox">${pdRed(enRed,cid)}${lista.length>90?`<p class="small" style="padding:0 16px 12px">Se muestran los 90 actores con más apariciones. Usá los filtros para ver el resto.</p>`:""}</section>`
+   :`<section class="pdbox"><div class="tw"><table class="htab pdtab"><thead><tr><th>Actor</th><th>Tipo</th><th>Relación</th><th>Influencia</th><th class="n">Esta semana</th><th class="n">En total</th><th>Última vez</th></tr></thead><tbody>${lista.map(a=>{const r=pdRelDe(a,cid);return `<tr data-pdsel="${esc(a.id)}" class="${a.id===ui.pdSel?"on":""}" tabindex="0"><td><b>${esc(a.nombre)}</b><small>${esc([a.cargo,a.organizacion].filter(Boolean).join(" · "))}</small></td><td>${esc(lab(PD_TIPOS,a.tipo||"persona"))}</td><td>${r?`<span class="pdr r-${r}">${esc(lab(PD_REL,r))}</span>`:`<span class="small">Sin definir</span>`}</td><td>${a.influencia?esc(lab(PD_INF,a.influencia)):`<span class="small">—</span>`}</td><td class="n">${pdRec(a)||"—"}</td><td class="n">${a.menciones||"—"}</td><td>${a.ultimaVez?esc(fechaCorta(a.ultimaVez)):"—"}</td></tr>`}).join("")||`<tr><td colspan="7" class="small">No hay actores con esos filtros.</td></tr>`}</tbody></table></div></section>`;
   return h+`<div class="pdgrid"><div class="pdmain">${cuerpo}${pdDecidir(cid)}</div>${pdFicha(cid)}</div>`;
 }
 view.addEventListener("click",e=>{
@@ -3256,6 +3329,8 @@ view.addEventListener("click",e=>{
   if(el=g("[data-pdask]")){ui.confirm=el.dataset.pdask;render();return}
   if(el=g("[data-pdquitar]")){pdGuardar(el.dataset.pdquitar,{estado:"descartado"});ui.pdSel="";ui.confirm="";render();return}
   if(el=g("[data-pdrevtodo]")){ui.pdRevTodo=true;render();return}
+  if(el=g("[data-pdinf]")){const a=st.actores[ui.pdSel];if(!a)return;pdGuardar(ui.pdSel,{influencia:a.influencia===el.dataset.pdinf?"":el.dataset.pdinf});render();return}
+  if(el=g("[data-pdreparar]")){const n=pdReparar();toast(n?`${n} ${n>1?"vínculos recuperados":"vínculo recuperado"}`:"No había vínculos para recuperar");render();return}
   if(el=g("[data-pdrel]")){const[c,v]=el.dataset.pdrel.split("|"),a=st.actores[ui.pdSel];if(!a)return;const rel={...(a.relaciones||{})};if(rel[c]===v)delete rel[c];else rel[c]=v;pdGuardar(ui.pdSel,{relaciones:rel});render();return}
   if(el=g("[data-pdaprob]")){pdGuardar(el.dataset.pdaprob,{estado:"aprobado"});render();return}
   if(el=g("[data-pdaprobmuchos]")){pdDetect().filter(a=>(a.menciones||0)>=3).forEach(a=>pdGuardar(a.id,{estado:"aprobado"}));toast("Actores aprobados");render();return}
@@ -3271,17 +3346,15 @@ view.addEventListener("change",e=>{const t=e.target;
   else if(t.matches("[data-pdtipo]")){ui.pdTipo=t.value;render()}
   else if(t.matches("[data-pdrelf]")){ui.pdRelF=t.value;render()}
   else if(t.matches("[data-pdfus]")&&t.value){const de=t.dataset.pdfus,en=t.value,a=st.actores[de],b=st.actores[en];if(!a||!b)return;
-    const fu=[...(b.fuentes||[]),...(a.fuentes||[]).filter(f=>!(b.fuentes||[]).some(x=>x.url===f.url))].slice(-12);
-    pdGuardar(en,{menciones:(b.menciones||0)+(a.menciones||0),fuentes:fu,ultimaVez:[b.ultimaVez||"",a.ultimaVez||""].sort().pop()});
-    pdGuardar(de,{estado:"fusionado",en});toast(`${a.nombre} quedó unido a ${b.nombre}`);render()}
+    const n=pdUnir(de,en);toast(`${a.nombre} quedó unido a ${b.nombre}`+(n?`. ${n} ${n>1?"vínculos pasaron":"vínculo pasó"} a ${b.nombre}`:""));render()}
 });
 view.addEventListener("submit",e=>{const fm=e.target,fd=Object.fromEntries(new FormData(fm).entries()),bl=()=>{if(document.activeElement)document.activeElement.blur()};
   if(fm.id==="fpdq"){ui.pdQ=(fd.q||"").trim();bl();render()}
   else if(fm.id==="fpdnota"){pdGuardar(ui.pdSel,{notas:(fd.notas||"").trim()});bl();toast("Nota guardada");render()}
-  else if(fm.id==="fpdedit"){const n=(fd.nombre||"").trim();if(!n)return;pdGuardar(ui.pdSel,{nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),barrio:(fd.barrio||"").trim()});ui.pdEdit=false;bl();render()}
+  else if(fm.id==="fpdedit"){const n=(fd.nombre||"").trim();if(!n)return;pdGuardar(ui.pdSel,{nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),barrio:(fd.barrio||"").trim(),influencia:fd.influencia||""});ui.pdEdit=false;bl();render()}
   else if(fm.id==="fpdvinc"){if(!ui.pdSel||!fd.con||fd.con===ui.pdSel)return;const id=pdIdVinc(ui.pdSel,fd.con,fd.tipo),old=st.vinculos[id]||{};pdGuardarV(id,{...old,a:[ui.pdSel,fd.con].sort()[0],b:[ui.pdSel,fd.con].sort()[1],tipo:fd.tipo,motivo:(fd.motivo||"").trim().slice(0,160)||old.motivo||"",estado:"confirmado",origen:old.origen||"equipo",cuenta:old.cuenta||0});bl();render()}
   else if(fm.id==="fpdnuevo"){if(!db||!canWrite)return;const n=(fd.nombre||"").trim();if(!n)return;const id=pdIdActor(n),old=st.actores[id];
-    const nx=stamp({...(old||{menciones:0,fuentes:[],relaciones:{},notas:""}),nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),estado:"aprobado",origen:old?old.origen:"equipo"});
+    const nx=stamp({...(old||{menciones:0,fuentes:[],relaciones:{},notas:""}),nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),influencia:fd.influencia||(old&&old.influencia)||"",estado:"aprobado",origen:old?old.origen:"equipo"});
     st.actores={...st.actores,[id]:nx};put(`actores/${id}`,nx);ui.pdNuevo=false;ui.pdSel=id;ui.pdTab="red";bl();toast("Actor cargado");render()}
 });
 /* ---------- Tareas y grabaciones del equipo de contenidos ---------- */
@@ -3940,7 +4013,7 @@ view.addEventListener("click",e=>{
   const g=e.target.closest.bind(e.target);let el;
   if(el=g("[data-abrir]")){const b=document.getElementById(el.dataset.abrir==="mapa"?"cpo-btn-abrir-mapa":"cpo-btn-abrir-redaccion");if(b)b.click();return}
   if(el=g("[data-hoymas]")){ui.hoyTodo=true;render();return}
-  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
+  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="pd"){if(cid)ui.pdCli=cid;ui.pdSel=id||"";ui.pdTab=id?"red":"revisar";ui.pdEdit=false;ui.pdTipo="";ui.pdRelF="";ui.pdQ="";location.hash="#poder";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
   if(el=g("[data-cli]")){selectCliente(el.dataset.cli);location.hash="#cliente";return}
   if(ui.cMenuDia&&!g(".cmenu")&&!g("[data-cmenu]")){ui.cMenuDia="";if(!g("[data-cnew],[data-agnew],[data-cont],[data-ag]")){render();return}}
   if(el=g("[data-cmenu]")){ui.cMenuDia=ui.cMenuDia===el.dataset.cmenu?"":el.dataset.cmenu;render();return}

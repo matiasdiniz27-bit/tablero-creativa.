@@ -135,6 +135,15 @@ El robot lee las notas que ya analizó la Agenda Mar del Plata y saca los actore
 
 El robot nunca cambia lo que carga el equipo. No toca relaciones, notas ni datos editados, no vuelve a crear un actor descartado y respeta las uniones.
 
+### Actualización · influencia, matriz, alertas y uniones sin perder vínculos
+
+1. Abrí **Código.gs**, borrá todo, pegá la versión nueva de [robot.gs](robot.gs) y guardá con el ícono del disquete.
+2. En el menú de funciones elegí `repararUniones` y tocá Ejecutar. Pasa al actor que quedó los vínculos de las uniones que hiciste antes de esta versión. El registro dice cuántos movió. Se puede ejecutar las veces que quieras, la segunda vez dice que no había nada para reparar.
+3. No hace falta volver a instalar tareas ni cargar claves. Desde ahora el robot también repara las uniones solo, al empezar cada búsqueda diaria.
+4. En el tablero, la influencia (alta, media o baja) se carga en la ficha de cada actor. La solapa **Matriz** cruza esa influencia con la relación con el cliente elegido. Las alertas del mapa aparecen en **Hoy**.
+
+El robot nunca escribe la influencia. Es un dato que pone solo el equipo.
+
 ## Si aparece un error de Gemini
 
 El robot ya no se frena cuando Gemini falla. Guarda las menciones que encontró, las marca como **Sin valorar todavía** y las valora solo en la corrida siguiente. El tablero muestra un aviso amarillo con el motivo.

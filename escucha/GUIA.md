@@ -103,7 +103,7 @@ Por defecto busca videos de TikTok. Para sumar búsquedas de Facebook o Instagra
 
 ## Parte 5 · Agenda Mar del Plata (gratis)
 
-Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante, el Boletín Oficial municipal en SIBOM y los medios de la ciudad (La Tecla Mar del Plata, La Capital, 0223, Qué Digital, El Marplatense, Punto Noticias, Mi8, Letra P y La Política Online). Se queda con lo político, lo valora con Gemini para cada cliente que sigue la agenda de Mar del Plata y lo carga en la sección **Agenda Mar del Plata** del tablero. Cerca de las 7.45 deja un informe diario completo por cliente en borrador, más uno de lectura general, con los temas del día, cómo los trató cada medio, qué conviene hacer y la lista de notas con su enlace. Los lunes cerca de las 8.20 suma el informe semanal. Durante el día vuelve a pasar cada tres horas, hasta la noche, para sumar las noticias que se van publicando.
+Todos los días cerca de las 6.40 el robot lee el Concejo Deliberante, el Boletín Oficial municipal en SIBOM y los medios de la ciudad (La Tecla Mar del Plata, La Capital, 0223, Qué Digital, El Marplatense, Punto Noticias, Mi8, Letra P y La Política Online). Guarda enseguida todo lo político que encuentra, aunque Gemini esté saturado, y después lo valora con Gemini para cada cliente que sigue la agenda de Mar del Plata y lo carga en la sección **Agenda Mar del Plata** del tablero. Cerca de las 7.45 deja un informe diario completo por cliente en borrador, más uno de lectura general, con los temas del día, cómo los trató cada medio, qué conviene hacer y la lista de notas con su enlace. Los lunes cerca de las 8.20 suma el informe semanal. Durante el día vuelve a pasar cada tres horas, hasta la noche, para sumar las noticias que se van publicando.
 
 1. Pegá la versión nueva de [robot.gs](robot.gs) en **Código.gs**, como se explica más abajo en "Cómo actualizar el robot".
 2. Elegí la función **instalarAgenda** y tocá **Ejecutar**. Agrega solo las tareas de la agenda (la lectura de la mañana, la ronda cada tres horas, el informe diario y el semanal) sin tocar las otras. Si Google pide permisos de nuevo, aceptalos igual que la primera vez.
@@ -122,6 +122,18 @@ Las novedades y los informes se guardan en Firestore, en las colecciones **mdpAg
 Nada llega al cliente sin pasar por el equipo. Cada informe se revisa en el tablero, se edita si hace falta, se aprueba y se marca como enviado.
 
 ---
+
+## Parte 6 · Mapa de poder (gratis)
+
+El robot lee las notas que ya analizó la Agenda Mar del Plata y saca los actores de la ciudad que aparecen (concejales, funcionarios, gremios, cámaras, clubes, sociedades de fomento, iglesias). También propone alianzas y conflictos entre ellos. Todo lo que encuentra queda como sugerencia hasta que el equipo lo aprueba en el tablero.
+
+1. Pegá la versión nueva de `robot.gs` en Código.gs y guardá.
+2. En el menú de funciones elegí `instalarPoder` y tocá Ejecutar. Crea solo la tarea del mapa de poder, que corre todos los días cerca de las 9.10. Las demás tareas quedan como están.
+3. Elegí `sembrarPoder` y tocá Ejecutar. Lee las notas de los últimos 30 días. Si el registro dice que quedaron notas sin leer, ejecutala otra vez y sigue desde donde quedó.
+4. En el tablero entrá a Mapa de poder, solapa Por revisar. Aprobá los actores que sirven, descartá los que no y uní los repetidos con "Es el mismo que…".
+5. En la ficha de cada actor marcá si es aliado, neutral o adversario de cada cliente y confirmá los vínculos que sugiere el robot.
+
+El robot nunca cambia lo que carga el equipo. No toca relaciones, notas ni datos editados, no vuelve a crear un actor descartado y respeta las uniones.
 
 ## Si aparece un error de Gemini
 

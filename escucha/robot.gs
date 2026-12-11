@@ -45,6 +45,7 @@ function instalar() {
   ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
   ScriptApp.newTrigger('agendaMdpInforme').timeBased().atHour(7).nearMinute(45).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdpSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).nearMinute(20).inTimezone(ZONA).create();
+  ScriptApp.newTrigger('mapaPoder').timeBased().atHour(9).nearMinute(10).everyDays(1).inTimezone(ZONA).create();
   Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40 y cada 3 horas durante el día, resumen diario a las 7 y semanal los lunes a las 8.');
   diagnostico();
 }
@@ -601,6 +602,9 @@ function diagnosticoAgenda() {
 /** Corre la agenda una vez, para probar sin esperar a la mañana. */
 function probarAgenda() { agendaMdp(); }
 
+/** Trae las notas de los últimos 7 días de todos los medios. Sirve para completar una semana que quedó corta. */
+function recuperarSemana() { agendaMdpCorrer(false, 7); }
+
 /** Escribe el informe diario ya mismo, para probar. */
 function probarInforme() { agendaMdpInforme(); }
 
@@ -637,7 +641,7 @@ function agendaMdpRonda() {
   agendaMdpCorrer(true);
 }
 
-function agendaMdpCorrer(esRonda) {
+function agendaMdpCorrer(esRonda, diasAtras) {
   geminiCaido = '';
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
@@ -647,51 +651,56 @@ function agendaMdpCorrer(esRonda) {
     const previo = fsGet('config/agendaMdp') || {};
     const estado = { ultima: Date.now(), fuentes: {}, nuevas: 0, ronda: esRonda, informe: previo.informe || '', informeAt: previo.informeAt || 0, semanal: previo.semanal || '', semanalAt: previo.semanalAt || 0 };
     const vistas = mdpVistas();
-    const descartes = mdpDescartes();
-    descartes.forEach(d => vistas.add(d.u));
-    let candidatos = [];
+    mdpDescartes().forEach(d => vistas.add(d.u)); // notas que Gemini descartó antes de que existiera la marca descartada
     const porFuente = [];
     mdpTodasLasFuentes().forEach(f => {
       try {
-        const r = mdpLeerFuente(f, lunes ? 3 : 2);
+        const r = mdpLeerFuente(f, diasAtras || (lunes ? 3 : 2));
         const nuevos = r.items.filter(m => !vistas.has(m.url) && !vistas.has(mdpClave(m.titulo)));
-        nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); m._fuente = f.nombre; });
+        nuevos.forEach(m => { vistas.add(m.url); vistas.add(mdpClave(m.titulo)); });
         porFuente.push(nuevos);
-        estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length, analizadas: 0, guardadas: 0 };
+        estado.fuentes[f.nombre] = { ok: true, via: r.via, encontradas: r.items.length, nuevas: nuevos.length, guardadas: 0 };
+        nuevos.forEach(m => { m._fuente = f.nombre; });
       } catch (e) {
         estado.fuentes[f.nombre] = { ok: false, error: String(e && e.message || e).slice(0, 300) };
       }
     });
-    // Se toma una nota de cada fuente por turno, para que las primeras de la lista no ocupen todo el cupo
-    for (let k = 0; candidatos.length < MDP_MAX_ITEMS && porFuente.some(l => l.length > k); k++) {
-      porFuente.forEach(l => { if (l[k] && candidatos.length < MDP_MAX_ITEMS) candidatos.push(l[k]); });
-    }
-    candidatos.forEach(m => { if (Date.now() - inicio < 60 * 1000) mdpAmpliar(m); });
 
-    let escritas = 0;
+    // 1. Todo lo nuevo se guarda ya, sin esperar a Gemini. Así todos los medios aparecen en la agenda y en el informe
+    //    aunque Gemini esté saturado o no llegue a analizar todo.
+    const todas = [];
+    for (let k = 0; todas.length < 300 && porFuente.some(l => l.length > k); k++) porFuente.forEach(l => { if (l[k] && todas.length < 300) todas.push(l[k]); });
+    const ok = mdpEscribirResultado(todas.map(mdpBase));
+    todas.forEach((m, i) => { if (ok[i] && estado.fuentes[m._fuente]) estado.fuentes[m._fuente].guardadas++; });
+    const escritas = ok.filter(Boolean).length;
+
+    // 2. Gemini analiza lo pendiente, alternando medios. Lo que no es político queda oculto y lo que no alcanza se analiza en la ronda siguiente.
+    let analizadas = 0, descartadas = 0, pendientes = [];
+    try { pendientes = mdpRepartirPorMedio(mdpConsulta({ fieldFilter: { field: { fieldPath: 'valorada' }, op: 'EQUAL', value: { booleanValue: false } } }).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))), 500); }
+    catch (e) { estado.gemini = { ok: false, error: 'No se pudieron leer las notas pendientes · ' + e.message.slice(0, 200) }; }
+    const aAnalizar = pendientes.slice(0, MDP_MAX_ITEMS);
+    aAnalizar.forEach(m => { if (Date.now() - inicio < 60 * 1000) mdpAmpliar(m); });
     try {
-      for (let i = 0; i < candidatos.length; i += MDP_LOTE) {
-        if (Date.now() - inicio > 4.6 * 60 * 1000) break; // margen ante el límite de 6 minutos. Lo que queda se valora en la ronda siguiente
+      for (let i = 0; i < aAnalizar.length; i += MDP_LOTE) {
+        if (Date.now() - inicio > 4.6 * 60 * 1000) break; // margen ante el límite de 6 minutos
         if (i) Utilities.sleep(PAUSA_GEMINI_MS);
-        const lote = candidatos.slice(i, i + MDP_LOTE);
-        const valoradas = mdpValorar(lote, clientes);
-        escritas += mdpEscribir(valoradas);
-        // Lo que Gemini descartó se recuerda para no volver a mandarlo en cada ronda y dejar lugar a notas nuevas
-        const guardadas = new Set(valoradas.map(v => v.url));
-        lote.forEach(m => {
-          const ef = estado.fuentes[m._fuente];
-          if (ef) { ef.analizadas++; if (guardadas.has(String(m.url).slice(0, 600))) ef.guardadas++; }
-          if (!guardadas.has(String(m.url).slice(0, 600))) descartes.push({ u: m.url, f: m.fecha });
-        });
+        const lote = aAnalizar.slice(i, i + MDP_LOTE);
+        const r = mdpValorar(lote, clientes);
+        const cambios = r.valoradas.map(v => { const id = lote[v._i]._id; delete v._i; return { id: id, campos: Object.assign(v, { valorada: true, texto: '' }) }; })
+          .concat(r.descartadas.map(i => ({ id: lote[i]._id, campos: { valorada: true, descartada: true } })));
+        mdpActualizar(cambios);
+        analizadas += cambios.length; descartadas += r.descartadas.length;
       }
     } catch (e) { estado.gemini = { ok: false, error: e.message.slice(0, 300) }; }
-    try { mdpGuardarDescartes(descartes); } catch (e) { Logger.log('Descartes · no se pudieron guardar · ' + e.message); }
     estado.nuevas = escritas;
-
+    estado.analizadas = analizadas;
+    estado.descartadas = descartadas;
+    estado.pendientes = Math.max(0, pendientes.length - analizadas);
+    const candidatos = todas;
     estado.candidatas = candidatos.length;
     fsSet('config/agendaMdp', estado);
-    Logger.log('Agenda Mar del Plata · ' + candidatos.length + ' notas nuevas leídas · ' + escritas + ' guardadas como novedades políticas');
-    Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.nuevas + ' nuevas · ' + f.analizadas + ' analizadas · ' + f.guardadas + ' guardadas' : 'ERROR ' + f.error)); });
+    Logger.log('Agenda Mar del Plata · ' + escritas + ' notas nuevas guardadas · ' + analizadas + ' analizadas por Gemini · ' + descartadas + ' descartadas por no ser políticas · ' + estado.pendientes + ' quedan para la próxima ronda');
+    Object.keys(estado.fuentes).forEach(k => { const f = estado.fuentes[k]; Logger.log(k + ' · ' + (f.ok ? f.via + ' · ' + f.encontradas + ' notas políticas · ' + f.guardadas + ' nuevas guardadas' : 'ERROR ' + f.error)); });
     if (estado.gemini) Logger.log('Gemini · NO respondió · ' + estado.gemini.error);
     if (!clientes.length) Logger.log('Ningún cliente tiene marcada la agenda de Mar del Plata. Se escribe solo la lectura general.');
   } finally { lock.releaseLock(); }
@@ -845,7 +854,8 @@ function mdpValorar(lote, clientes) {
   if (!lista) throw new Error('Gemini devolvió una respuesta que no se pudo leer. Se reintenta en la ronda siguiente');
   const ids = clientes.map(c => c.id).concat('general');
   const txt = (v, n) => String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n);
-  return lista.filter(x => x && x.relevante && lote[x.i]).map(x => {
+  const descartadas = lista.filter(x => x && x.relevante === false && lote[x.i]).map(x => x.i);
+  const valoradas = lista.filter(x => x && x.relevante && lote[x.i]).map(x => {
     const m = lote[x.i], lect = {};
     ids.forEach(id => {
       const l = (x.lecturas || {})[id];
@@ -858,22 +868,51 @@ function mdpValorar(lote, clientes) {
       ambito: MDP_AMBITOS.includes(x.ambito) ? x.ambito : 'sociedad', impacto: ['alto', 'medio', 'bajo'].includes(x.impacto) ? x.impacto : 'medio',
       temas: txt(x.temas, 200), actores: txt(x.actores, 240), expediente: txt(x.expediente, 40),
       proximo: txt(x.proximo, 240), proxFecha: /^\d{4}-\d{2}-\d{2}$/.test(x.proxFecha || '') ? x.proxFecha : '',
-      lecturas: lect
+      lecturas: lect, _i: x.i
     };
   });
+  return { valoradas: valoradas, descartadas: descartadas };
 }
 
-function mdpEscribir(items) {
-  if (!items.length) return 0;
+/** Novedad tal como llega del medio, antes del análisis de Gemini. */
+function mdpBase(m) {
+  const t = (m.titulo + ' ' + (m.texto || '')).toLowerCase();
+  const ambito = m.medio === 'Boletín Oficial municipal' ? 'ejecutivo'
+    : /concej|deliberante|sesi[oó]n|expediente|comisi[oó]n de/.test(t) ? 'concejo'
+    : /kicillof|provincia|legislatur|bonaerense/.test(t) ? 'provincia'
+    : /milei|naci[oó]n|gobierno nacional|casa rosada/.test(t) ? 'nacion'
+    : /justicia|fiscal|juez|tribunal|polic[ií]a|seguridad/.test(t) ? 'justicia'
+    : /intendent|municipi|montenegro|neme|secretar|osse|emsur|emvial/.test(t) ? 'ejecutivo'
+    : /peronis|libertad avanza|\bucr\b|radical|\bpro\b|interna|candidat|elecci|bloque/.test(t) ? 'partidos' : 'sociedad';
+  return {
+    fecha: m.fecha, url: String(m.url).slice(0, 600), medio: m.medio, titulo: String(m.titulo || '').slice(0, 220),
+    resumen: String(m.texto || '').replace(/\s+/g, ' ').trim().slice(0, 500), texto: String(m.texto || '').slice(0, 1200),
+    ambito: ambito, impacto: 'medio', temas: '', actores: '', expediente: '', proximo: '', proxFecha: '', lecturas: {}, valorada: false
+  };
+}
+
+/** Escribe las novedades sin pisar las que ya existen. Devuelve, por cada una, si se guardó. */
+function mdpEscribirResultado(items) {
+  if (!items.length) return [];
   const ahora = Date.now();
-  const writes = items.map(m => {
-    const id = 'ag-' + m.fecha.replace(/-/g, '') + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, m.url).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12);
-    const doc = Object.assign({}, m, { origen: 'robot', autor: 'robot', at: ahora });
-    // exists:false no pisa una novedad que el equipo ya editó
-    return { update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + id, fields: toFs(doc).mapValue.fields }, currentDocument: { exists: false } };
-  });
-  fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes });
-  return writes.length;
+  const writes = items.map(m => ({ update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + mdpIdNovedad(m), fields: toFs(Object.assign({}, m, { origen: 'robot', autor: 'robot', at: ahora })).mapValue.fields }, currentDocument: { exists: false } }));
+  const ok = [];
+  for (let i = 0; i < writes.length; i += 400) {
+    const r = fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes.slice(i, i + 400) }) || {};
+    (r.status || writes.slice(i, i + 400).map(() => ({}))).forEach(st => ok.push(!st || !st.code));
+  }
+  return ok;
+}
+function mdpIdNovedad(m) { return 'ag-' + m.fecha.replace(/-/g, '') + '-' + Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, m.url).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('').slice(0, 12); }
+
+/** Completa novedades ya guardadas con el análisis de Gemini. */
+function mdpActualizar(cambios) {
+  if (!cambios.length) return;
+  const writes = cambios.filter(c => c.id).map(c => ({
+    update: { name: FS.replace('https://firestore.googleapis.com/v1/', '') + '/mdpAgenda/' + c.id, fields: toFs(c.campos).mapValue.fields },
+    updateMask: { fieldPaths: Object.keys(c.campos) }, currentDocument: { exists: true }
+  }));
+  if (writes.length) fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes });
 }
 
 /* ---------- Informes diario y semanal ---------- */
@@ -972,7 +1011,7 @@ function mdpConsulta(where, campos) {
   if (where) q.structuredQuery.where = where;
   if (campos) q.structuredQuery.select = { fields: campos.map(f => ({ fieldPath: f })) };
   const r = fetchFs('POST', FS + ':runQuery', q) || [];
-  return r.filter(x => x.document).map(x => fromFs({ mapValue: { fields: x.document.fields || {} } }));
+  return r.filter(x => x.document).map(x => Object.assign(fromFs({ mapValue: { fields: x.document.fields || {} } }), { _id: x.document.name.split('/').pop() }));
 }
 /** Notas que Gemini ya descartó en los últimos 20 días. */
 function mdpDescartes() {
@@ -980,12 +1019,6 @@ function mdpDescartes() {
   try { return ((fsGet('config/agendaDescartes') || {}).lista || []).filter(d => d && d.u && (!d.f || d.f >= desde)); }
   catch (e) { return []; }
 }
-function mdpGuardarDescartes(lista) {
-  const vistos = new Set(), out = [];
-  for (let i = lista.length - 1; i >= 0 && out.length < 1500; i--) { const d = lista[i]; if (vistos.has(d.u)) continue; vistos.add(d.u); out.push({ u: String(d.u).slice(0, 600), f: d.f || '' }); }
-  fsSet('config/agendaDescartes', { lista: out.reverse() });
-}
-
 function mdpVistas() {
   const desde = dia(new Date(Date.now() - 20 * 864e5)), out = new Set();
   mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } }, ['url', 'titulo'])
@@ -997,10 +1030,150 @@ function mdpAgendaEntre(desde, hasta) {
   return mdpConsulta({ compositeFilter: { op: 'AND', filters: [
     { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } },
     { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'LESS_THAN_OR_EQUAL', value: { stringValue: hasta } } }
-  ] } }).sort((a, b) => (orden[a.impacto] ?? 1) - (orden[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha)));
+  ] } }).filter(a => !a.descartada).sort((a, b) => (orden[a.impacto] ?? 1) - (orden[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha)));
 }
 function mdpClave(t) { return 't:' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 90); }
 const MDP_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MDP_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function mdpDiaLargo(f) { const d = new Date(f + 'T12:00:00'); return MDP_DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }
 function mdpDiaCorto(f) { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }
+
+/* =========================================================================
+   MAPA DE PODER
+   Lee las notas ya analizadas de la Agenda Mar del Plata, saca los actores
+   locales que aparecen y las alianzas o conflictos entre ellos.
+   El robot solo propone. Los actores nuevos quedan "detectados" hasta que el
+   equipo los aprueba en el tablero, y nunca toca relaciones ni notas del equipo.
+   ========================================================================= */
+const PODER_TIPOS = ['concejal', 'funcionario', 'legislador', 'partido', 'gremio', 'camara', 'empresa', 'club', 'fomento', 'iglesia', 'justicia', 'organizacion', 'persona'];
+const PODER_LOTE = 15;
+
+/** Instala solo la tarea del mapa de poder, sin tocar las demás. */
+function instalarPoder() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'mapaPoder').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('mapaPoder').timeBased().atHour(9).nearMinute(10).everyDays(1).inTimezone(ZONA).create();
+  Logger.log('Listo. El mapa de poder busca actores nuevos todos los días cerca de las 9.10.');
+}
+/** Primera carga. Lee los últimos 30 días. Si queda trabajo, se puede ejecutar otra vez y sigue donde quedó. */
+function sembrarPoder() { poderCorrer(30); }
+function probarPoder() { poderCorrer(3); }
+function mapaPoder() { poderCorrer(3); }
+
+function poderSlug(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+function poderIdVinc(a, b, t) { return 'v-' + [a, b].sort().join('--') + '-' + t; }
+
+function poderCorrer(dias) {
+  geminiCaido = '';
+  const t0 = Date.now(), desde = dia(new Date(Date.now() - dias * 864e5));
+  const notas = mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } },
+    ['fecha', 'titulo', 'resumen', 'medio', 'url', 'actores', 'valorada', 'descartada', 'poderVisto'])
+    .filter(a => a.valorada && !a.descartada && !a.poderVisto).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const actores = {}, vinculos = {};
+  fsList('actores').forEach(d => actores[d.id] = d.data);
+  fsList('vinculos').forEach(d => vinculos[d.id] = d.data);
+  const tocadosA = {}, tocadosV = {};
+  let leidas = 0, nuevos = 0, error = '';
+  for (let i = 0; i < notas.length; i += PODER_LOTE) {
+    if (Date.now() - t0 > 4.4 * 60e3) break;
+    const lote = notas.slice(i, i + PODER_LOTE);
+    let r;
+    try { r = poderExtraer(lote, actores); } catch (e) { error = e.message.slice(0, 200); break; }
+    r.forEach(x => {
+      const n = lote[x.i]; if (!n) return;
+      const fuente = { fecha: n.fecha, medio: n.medio || '', titulo: String(n.titulo || '').slice(0, 160), url: String(n.url || '').slice(0, 600) };
+      const enNota = {};
+      (x.actores || []).forEach(a => {
+        const id = poderResolver(actores, a.nombre);
+        if (!id) return;
+        let ac = actores[id];
+        if (!ac) {
+          ac = actores[id] = { nombre: String(a.nombre).trim().slice(0, 90), tipo: PODER_TIPOS.indexOf(a.tipo) >= 0 ? a.tipo : 'persona', cargo: poderTxt(a.cargo, 120), organizacion: poderTxt(a.organizacion, 120),
+            barrio: '', estado: 'detectado', origen: 'robot', relaciones: {}, notas: '', menciones: 0, fuentes: [], ultimaVez: '' };
+          tocadosA[id] = 'nuevo'; nuevos++;
+        } else if (!tocadosA[id]) tocadosA[id] = 'viejo';
+        if (ac.estado === 'descartado') return;
+        if (!ac.cargo && a.cargo) { ac.cargo = poderTxt(a.cargo, 120); ac._cargo = true; }
+        if (!ac.organizacion && a.organizacion) { ac.organizacion = poderTxt(a.organizacion, 120); ac._org = true; }
+        if (enNota[id]) return;
+        enNota[id] = String(a.nombre);
+        if ((ac.fuentes || []).some(f => f.url && f.url === fuente.url)) return;
+        ac.menciones = (ac.menciones || 0) + 1;
+        ac.fuentes = (ac.fuentes || []).concat(fuente).slice(-12);
+        if (!ac.ultimaVez || fuente.fecha > ac.ultimaVez) ac.ultimaVez = fuente.fecha;
+      });
+      (x.vinculos || []).forEach(v => {
+        const tipo = v.tipo === 'conflicto' ? 'conflicto' : v.tipo === 'alianza' ? 'alianza' : '';
+        const a = poderResolver(actores, v.a), b = poderResolver(actores, v.b);
+        if (!tipo || !a || !b || a === b || !enNota[a] || !enNota[b]) return;
+        const id = poderIdVinc(a, b, tipo), par = [a, b].sort();
+        let vv = vinculos[id];
+        if (!vv) { vv = vinculos[id] = { a: par[0], b: par[1], tipo: tipo, motivo: poderTxt(v.motivo, 160), estado: 'sugerido', origen: 'robot', cuenta: 0, fuentes: [], ultimaVez: '' }; tocadosV[id] = 'nuevo'; }
+        else if (!tocadosV[id]) tocadosV[id] = 'viejo';
+        if ((vv.fuentes || []).some(f => f.url === fuente.url)) return;
+        vv.cuenta = (vv.cuenta || 0) + 1;
+        vv.fuentes = (vv.fuentes || []).concat({ fecha: fuente.fecha, url: fuente.url, titulo: fuente.titulo }).slice(-6);
+        if (!vv.ultimaVez || fuente.fecha > vv.ultimaVez) vv.ultimaVez = fuente.fecha;
+      });
+    });
+    mdpActualizar(lote.map(n => ({ id: n._id, campos: { poderVisto: true } })));
+    leidas += lote.length;
+    if (i + PODER_LOTE < notas.length) Utilities.sleep(PAUSA_GEMINI_MS);
+  }
+  poderGuardar(actores, tocadosA, 'actores', a => {
+    const campos = ['menciones', 'fuentes', 'ultimaVez'];
+    if (a._cargo) campos.push('cargo');
+    if (a._org) campos.push('organizacion');
+    return campos;
+  });
+  poderGuardar(vinculos, tocadosV, 'vinculos', () => ['cuenta', 'fuentes', 'ultimaVez']);
+  const estado = { at: Date.now(), notas: leidas, nuevos: nuevos, pendientes: notas.length - leidas, error: error };
+  try { fsSet('config/mapaPoder', estado); } catch (e) { }
+  Logger.log('Mapa de poder · ' + leidas + ' notas leídas · ' + nuevos + ' actores nuevos para revisar · ' + (notas.length - leidas) + ' notas pendientes' + (error ? ' · ' + error : ''));
+  if (notas.length - leidas > 0 && !error) Logger.log('Quedaron notas sin leer. Ejecutá sembrarPoder otra vez y sigue desde ahí.');
+}
+
+/** Busca el actor por nombre. Respeta las uniones y descartes que hizo el equipo. */
+function poderResolver(actores, nombre) {
+  const s = poderSlug(nombre);
+  if (!s || s.length < 3) return '';
+  let id = 'ac-' + s, vueltas = 0;
+  while (actores[id] && actores[id].estado === 'fusionado' && actores[id].en && vueltas++ < 5) id = actores[id].en;
+  return id;
+}
+function poderTxt(v, n) { return String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n); }
+
+function poderExtraer(lote, actores) {
+  const conocidos = Object.keys(actores).filter(id => actores[id].estado === 'aprobado' || actores[id].estado === 'detectado')
+    .sort((a, b) => (actores[b].menciones || 0) - (actores[a].menciones || 0)).slice(0, 350).map(id => actores[id].nombre);
+  const notas = lote.map((n, i) => ({ i: i, medio: n.medio, titulo: n.titulo, resumen: String(n.resumen || '').slice(0, 900), actores: n.actores || '' }));
+  const prompt =
+    'Sos analista político de Creativa Política, consultora de Mar del Plata (partido de General Pueyrredon). Estás armando un mapa de poder de la ciudad.\n' +
+    'De cada nota sacá los actores locales que aparecen con nombre propio. Pueden ser personas (concejales, funcionarios municipales, legisladores bonaerenses de la sección, dirigentes partidarios, sindicalistas, empresarios, curas, referentes barriales o de clubes) ' +
+    'u organizaciones (bloques del Concejo, partidos, gremios, cámaras empresarias, empresas, clubes, sociedades de fomento, iglesias, organizaciones sociales, juzgados o fiscalías). ' +
+    'No incluyas periodistas, medios de comunicación, ni figuras nacionales que no actúen en la ciudad. No inventes nombres que la nota no dice.\n' +
+    'Para cada actor devolvé nombre (nombre y apellido completos si es persona, nombre completo si es institución), tipo (uno de ' + PODER_TIPOS.join(', ') + '), ' +
+    'cargo (breve, vacío si la nota no lo dice) y organizacion (bloque, partido o institución a la que pertenece, vacío si no se sabe).\n' +
+    'Si el actor ya está en la lista de conocidos, escribí su nombre exactamente como figura ahí.\n' +
+    'También devolvé vinculos entre actores de la misma nota, solo cuando la nota lo muestre claramente. Cada vínculo tiene a y b (los nombres tal como los devolviste), ' +
+    'tipo (conflicto si se enfrentan, se critican o se disputan algo, alianza si acuerdan, presentan algo juntos o se apoyan) y motivo (una frase corta).\n' +
+    'Devolvé solo JSON con la forma {"notas":[{"i":0,"actores":[{"nombre":"","tipo":"","cargo":"","organizacion":""}],"vinculos":[{"a":"","b":"","tipo":"","motivo":""}]}]}.\n\n' +
+    'Conocidos\n' + JSON.stringify(conocidos) + '\n\nNotas\n' + JSON.stringify(notas);
+  const r = gemini(prompt, true);
+  const lista = Array.isArray(r) ? r : (r && Array.isArray(r.notas) ? r.notas : null);
+  if (!lista) throw new Error('Gemini devolvió una respuesta que no se pudo leer');
+  return lista.filter(x => x && typeof x.i === 'number');
+}
+
+/** Escribe actores y vínculos. Los nuevos se crean completos, en los que ya existían solo cambia lo que maneja el robot. */
+function poderGuardar(todos, tocados, col, camposViejo) {
+  const base = FS.replace('https://firestore.googleapis.com/v1/', '') + '/' + col + '/';
+  const writes = Object.keys(tocados).map(id => {
+    const d = Object.assign({}, todos[id]); delete d._cargo; delete d._org;
+    if (tocados[id] === 'nuevo') return { update: { name: base + id, fields: toFs(Object.assign(d, { at: Date.now() })).mapValue.fields }, currentDocument: { exists: false } };
+    if (d.estado === 'descartado' || d.estado === 'fusionado') return null;
+    const campos = camposViejo(todos[id]), parcial = {};
+    campos.forEach(k => parcial[k] = d[k]);
+    return { update: { name: base + id, fields: toFs(parcial).mapValue.fields }, updateMask: { fieldPaths: campos }, currentDocument: { exists: true } };
+  }).filter(Boolean);
+  for (let i = 0; i < writes.length; i += 400) fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes.slice(i, i + 400) });
+}

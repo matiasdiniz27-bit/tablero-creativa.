@@ -1056,6 +1056,14 @@ function instalarPoder() {
 }
 /** Primera carga. Lee los últimos 30 días. Si queda trabajo, se puede ejecutar otra vez y sigue donde quedó. */
 function sembrarPoder() { poderCorrer(30); }
+/** Pasa los vínculos de actores unidos al actor que quedó. Se puede ejecutar a mano cuando quieras. */
+function repararUniones() {
+  const actores = {}, vinculos = {};
+  fsList('actores').forEach(d => actores[d.id] = d.data);
+  fsList('vinculos').forEach(d => vinculos[d.id] = d.data);
+  const n = poderRepararUniones(actores, vinculos);
+  Logger.log(n ? 'Listo. ' + n + (n > 1 ? ' vínculos pasaron' : ' vínculo pasó') + ' al actor que quedó después de unir repetidos.' : 'Listo. No había vínculos colgados de actores unidos.');
+}
 function probarPoder() { poderCorrer(3); }
 function mapaPoder() { poderCorrer(3); }
 
@@ -1071,6 +1079,7 @@ function poderCorrer(dias) {
   const actores = {}, vinculos = {};
   fsList('actores').forEach(d => actores[d.id] = d.data);
   fsList('vinculos').forEach(d => vinculos[d.id] = d.data);
+  try { const rep = poderRepararUniones(actores, vinculos); if (rep) Logger.log('Mapa de poder · ' + rep + ' vínculos de actores unidos pasaron al actor que quedó'); } catch (e) { Logger.log('No se pudieron reparar las uniones · ' + e.message); }
   const tocadosA = {}, tocadosV = {};
   let leidas = 0, nuevos = 0, error = '';
   for (let i = 0; i < notas.length; i += PODER_LOTE) {
@@ -1139,6 +1148,43 @@ function poderResolver(actores, nombre) {
   let id = 'ac-' + s, vueltas = 0;
   while (actores[id] && actores[id].estado === 'fusionado' && actores[id].en && vueltas++ < 5) id = actores[id].en;
   return id;
+}
+/**
+ * Cuando el equipo une dos actores repetidos, los vínculos del que se descarta
+ * pasan al que queda. Si ya existía el mismo vínculo, suma notas y conserva la
+ * decisión del equipo (confirmado gana, después descartado). Cambia los objetos
+ * en memoria y los guarda en Firestore. Devuelve cuántos vínculos movió.
+ */
+function poderRepararUniones(actores, vinculos) {
+  const fuera = id => actores[id] && actores[id].estado === 'fusionado' && actores[id].en;
+  const resolver = id => { let v = 0; while (fuera(id) && v++ < 5) id = actores[id].en; return id; };
+  const base = FS.replace('https://firestore.googleapis.com/v1/', '') + '/vinculos/';
+  const writes = []; let n = 0;
+  Object.keys(vinculos).forEach(id => {
+    const v = vinculos[id];
+    if (!v || !v.a || !v.b || v.estado === 'fusionado') return;
+    const A = resolver(v.a), B = resolver(v.b);
+    if (A === v.a && B === v.b) return;
+    let en = '';
+    if (A !== B) {
+      const nid = poderIdVinc(A, B, v.tipo), par = [A, B].sort(), t = vinculos[nid];
+      let nx;
+      if (t && t.estado !== 'fusionado') {
+        const urls = (t.fuentes || []).map(f => f.url);
+        const est = [t.estado, v.estado].indexOf('confirmado') >= 0 ? 'confirmado' : [t.estado, v.estado].indexOf('descartado') >= 0 ? 'descartado' : 'sugerido';
+        nx = Object.assign({}, t, { cuenta: (t.cuenta || 0) + (v.cuenta || 0), fuentes: (t.fuentes || []).concat((v.fuentes || []).filter(f => urls.indexOf(f.url) < 0)).slice(-6),
+          ultimaVez: [t.ultimaVez || '', v.ultimaVez || ''].sort().pop(), motivo: t.motivo || v.motivo || '', estado: est });
+      } else nx = Object.assign({}, v, { a: par[0], b: par[1] });
+      delete nx.en; nx.at = Date.now();
+      vinculos[nid] = nx; en = nid;
+      writes.push({ update: { name: base + nid, fields: toFs(nx).mapValue.fields } });
+    }
+    vinculos[id] = Object.assign({}, v, { estado: 'fusionado', en: en });
+    writes.push({ update: { name: base + id, fields: toFs({ estado: 'fusionado', en: en }).mapValue.fields }, updateMask: { fieldPaths: ['estado', 'en'] } });
+    n++;
+  });
+  for (let i = 0; i < writes.length; i += 400) fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes.slice(i, i + 400) });
+  return n;
 }
 function poderTxt(v, n) { return String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n); }
 

@@ -45,6 +45,7 @@ function instalar() {
   ScriptApp.newTrigger('agendaMdpRonda').timeBased().everyHours(3).create();
   ScriptApp.newTrigger('agendaMdpInforme').timeBased().atHour(7).nearMinute(45).everyDays(1).inTimezone(ZONA).create();
   ScriptApp.newTrigger('agendaMdpSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).nearMinute(20).inTimezone(ZONA).create();
+  ScriptApp.newTrigger('mapaPoder').timeBased().atHour(9).nearMinute(10).everyDays(1).inTimezone(ZONA).create();
   Logger.log('Listo. Recolección cada 3 horas, Agenda Mar del Plata a las 6.40 y cada 3 horas durante el día, resumen diario a las 7 y semanal los lunes a las 8.');
   diagnostico();
 }
@@ -1036,3 +1037,143 @@ const MDP_DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes
 const MDP_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function mdpDiaLargo(f) { const d = new Date(f + 'T12:00:00'); return MDP_DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }
 function mdpDiaCorto(f) { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' de ' + MDP_MESES[d.getMonth()]; }
+
+/* =========================================================================
+   MAPA DE PODER
+   Lee las notas ya analizadas de la Agenda Mar del Plata, saca los actores
+   locales que aparecen y las alianzas o conflictos entre ellos.
+   El robot solo propone. Los actores nuevos quedan "detectados" hasta que el
+   equipo los aprueba en el tablero, y nunca toca relaciones ni notas del equipo.
+   ========================================================================= */
+const PODER_TIPOS = ['concejal', 'funcionario', 'legislador', 'partido', 'gremio', 'camara', 'empresa', 'club', 'fomento', 'iglesia', 'justicia', 'organizacion', 'persona'];
+const PODER_LOTE = 15;
+
+/** Instala solo la tarea del mapa de poder, sin tocar las demás. */
+function instalarPoder() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'mapaPoder').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('mapaPoder').timeBased().atHour(9).nearMinute(10).everyDays(1).inTimezone(ZONA).create();
+  Logger.log('Listo. El mapa de poder busca actores nuevos todos los días cerca de las 9.10.');
+}
+/** Primera carga. Lee los últimos 30 días. Si queda trabajo, se puede ejecutar otra vez y sigue donde quedó. */
+function sembrarPoder() { poderCorrer(30); }
+function probarPoder() { poderCorrer(3); }
+function mapaPoder() { poderCorrer(3); }
+
+function poderSlug(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
+function poderIdVinc(a, b, t) { return 'v-' + [a, b].sort().join('--') + '-' + t; }
+
+function poderCorrer(dias) {
+  geminiCaido = '';
+  const t0 = Date.now(), desde = dia(new Date(Date.now() - dias * 864e5));
+  const notas = mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: desde } } },
+    ['fecha', 'titulo', 'resumen', 'medio', 'url', 'actores', 'valorada', 'descartada', 'poderVisto'])
+    .filter(a => a.valorada && !a.descartada && !a.poderVisto).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const actores = {}, vinculos = {};
+  fsList('actores').forEach(d => actores[d.id] = d.data);
+  fsList('vinculos').forEach(d => vinculos[d.id] = d.data);
+  const tocadosA = {}, tocadosV = {};
+  let leidas = 0, nuevos = 0, error = '';
+  for (let i = 0; i < notas.length; i += PODER_LOTE) {
+    if (Date.now() - t0 > 4.4 * 60e3) break;
+    const lote = notas.slice(i, i + PODER_LOTE);
+    let r;
+    try { r = poderExtraer(lote, actores); } catch (e) { error = e.message.slice(0, 200); break; }
+    r.forEach(x => {
+      const n = lote[x.i]; if (!n) return;
+      const fuente = { fecha: n.fecha, medio: n.medio || '', titulo: String(n.titulo || '').slice(0, 160), url: String(n.url || '').slice(0, 600) };
+      const enNota = {};
+      (x.actores || []).forEach(a => {
+        const id = poderResolver(actores, a.nombre);
+        if (!id) return;
+        let ac = actores[id];
+        if (!ac) {
+          ac = actores[id] = { nombre: String(a.nombre).trim().slice(0, 90), tipo: PODER_TIPOS.indexOf(a.tipo) >= 0 ? a.tipo : 'persona', cargo: poderTxt(a.cargo, 120), organizacion: poderTxt(a.organizacion, 120),
+            barrio: '', estado: 'detectado', origen: 'robot', relaciones: {}, notas: '', menciones: 0, fuentes: [], ultimaVez: '' };
+          tocadosA[id] = 'nuevo'; nuevos++;
+        } else if (!tocadosA[id]) tocadosA[id] = 'viejo';
+        if (ac.estado === 'descartado') return;
+        if (!ac.cargo && a.cargo) { ac.cargo = poderTxt(a.cargo, 120); ac._cargo = true; }
+        if (!ac.organizacion && a.organizacion) { ac.organizacion = poderTxt(a.organizacion, 120); ac._org = true; }
+        if (enNota[id]) return;
+        enNota[id] = String(a.nombre);
+        if ((ac.fuentes || []).some(f => f.url && f.url === fuente.url)) return;
+        ac.menciones = (ac.menciones || 0) + 1;
+        ac.fuentes = (ac.fuentes || []).concat(fuente).slice(-12);
+        if (!ac.ultimaVez || fuente.fecha > ac.ultimaVez) ac.ultimaVez = fuente.fecha;
+      });
+      (x.vinculos || []).forEach(v => {
+        const tipo = v.tipo === 'conflicto' ? 'conflicto' : v.tipo === 'alianza' ? 'alianza' : '';
+        const a = poderResolver(actores, v.a), b = poderResolver(actores, v.b);
+        if (!tipo || !a || !b || a === b || !enNota[a] || !enNota[b]) return;
+        const id = poderIdVinc(a, b, tipo), par = [a, b].sort();
+        let vv = vinculos[id];
+        if (!vv) { vv = vinculos[id] = { a: par[0], b: par[1], tipo: tipo, motivo: poderTxt(v.motivo, 160), estado: 'sugerido', origen: 'robot', cuenta: 0, fuentes: [], ultimaVez: '' }; tocadosV[id] = 'nuevo'; }
+        else if (!tocadosV[id]) tocadosV[id] = 'viejo';
+        if ((vv.fuentes || []).some(f => f.url === fuente.url)) return;
+        vv.cuenta = (vv.cuenta || 0) + 1;
+        vv.fuentes = (vv.fuentes || []).concat({ fecha: fuente.fecha, url: fuente.url, titulo: fuente.titulo }).slice(-6);
+        if (!vv.ultimaVez || fuente.fecha > vv.ultimaVez) vv.ultimaVez = fuente.fecha;
+      });
+    });
+    mdpActualizar(lote.map(n => ({ id: n._id, campos: { poderVisto: true } })));
+    leidas += lote.length;
+    if (i + PODER_LOTE < notas.length) Utilities.sleep(PAUSA_GEMINI_MS);
+  }
+  poderGuardar(actores, tocadosA, 'actores', a => {
+    const campos = ['menciones', 'fuentes', 'ultimaVez'];
+    if (a._cargo) campos.push('cargo');
+    if (a._org) campos.push('organizacion');
+    return campos;
+  });
+  poderGuardar(vinculos, tocadosV, 'vinculos', () => ['cuenta', 'fuentes', 'ultimaVez']);
+  const estado = { at: Date.now(), notas: leidas, nuevos: nuevos, pendientes: notas.length - leidas, error: error };
+  try { fsSet('config/mapaPoder', estado); } catch (e) { }
+  Logger.log('Mapa de poder · ' + leidas + ' notas leídas · ' + nuevos + ' actores nuevos para revisar · ' + (notas.length - leidas) + ' notas pendientes' + (error ? ' · ' + error : ''));
+  if (notas.length - leidas > 0 && !error) Logger.log('Quedaron notas sin leer. Ejecutá sembrarPoder otra vez y sigue desde ahí.');
+}
+
+/** Busca el actor por nombre. Respeta las uniones y descartes que hizo el equipo. */
+function poderResolver(actores, nombre) {
+  const s = poderSlug(nombre);
+  if (!s || s.length < 3) return '';
+  let id = 'ac-' + s, vueltas = 0;
+  while (actores[id] && actores[id].estado === 'fusionado' && actores[id].en && vueltas++ < 5) id = actores[id].en;
+  return id;
+}
+function poderTxt(v, n) { return String(v || '').replace(/:/g, ',').replace(/\s+/g, ' ').trim().slice(0, n); }
+
+function poderExtraer(lote, actores) {
+  const conocidos = Object.keys(actores).filter(id => actores[id].estado === 'aprobado' || actores[id].estado === 'detectado')
+    .sort((a, b) => (actores[b].menciones || 0) - (actores[a].menciones || 0)).slice(0, 350).map(id => actores[id].nombre);
+  const notas = lote.map((n, i) => ({ i: i, medio: n.medio, titulo: n.titulo, resumen: String(n.resumen || '').slice(0, 900), actores: n.actores || '' }));
+  const prompt =
+    'Sos analista político de Creativa Política, consultora de Mar del Plata (partido de General Pueyrredon). Estás armando un mapa de poder de la ciudad.\n' +
+    'De cada nota sacá los actores locales que aparecen con nombre propio. Pueden ser personas (concejales, funcionarios municipales, legisladores bonaerenses de la sección, dirigentes partidarios, sindicalistas, empresarios, curas, referentes barriales o de clubes) ' +
+    'u organizaciones (bloques del Concejo, partidos, gremios, cámaras empresarias, empresas, clubes, sociedades de fomento, iglesias, organizaciones sociales, juzgados o fiscalías). ' +
+    'No incluyas periodistas, medios de comunicación, ni figuras nacionales que no actúen en la ciudad. No inventes nombres que la nota no dice.\n' +
+    'Para cada actor devolvé nombre (nombre y apellido completos si es persona, nombre completo si es institución), tipo (uno de ' + PODER_TIPOS.join(', ') + '), ' +
+    'cargo (breve, vacío si la nota no lo dice) y organizacion (bloque, partido o institución a la que pertenece, vacío si no se sabe).\n' +
+    'Si el actor ya está en la lista de conocidos, escribí su nombre exactamente como figura ahí.\n' +
+    'También devolvé vinculos entre actores de la misma nota, solo cuando la nota lo muestre claramente. Cada vínculo tiene a y b (los nombres tal como los devolviste), ' +
+    'tipo (conflicto si se enfrentan, se critican o se disputan algo, alianza si acuerdan, presentan algo juntos o se apoyan) y motivo (una frase corta).\n' +
+    'Devolvé solo JSON con la forma {"notas":[{"i":0,"actores":[{"nombre":"","tipo":"","cargo":"","organizacion":""}],"vinculos":[{"a":"","b":"","tipo":"","motivo":""}]}]}.\n\n' +
+    'Conocidos\n' + JSON.stringify(conocidos) + '\n\nNotas\n' + JSON.stringify(notas);
+  const r = gemini(prompt, true);
+  const lista = Array.isArray(r) ? r : (r && Array.isArray(r.notas) ? r.notas : null);
+  if (!lista) throw new Error('Gemini devolvió una respuesta que no se pudo leer');
+  return lista.filter(x => x && typeof x.i === 'number');
+}
+
+/** Escribe actores y vínculos. Los nuevos se crean completos, en los que ya existían solo cambia lo que maneja el robot. */
+function poderGuardar(todos, tocados, col, camposViejo) {
+  const base = FS.replace('https://firestore.googleapis.com/v1/', '') + '/' + col + '/';
+  const writes = Object.keys(tocados).map(id => {
+    const d = Object.assign({}, todos[id]); delete d._cargo; delete d._org;
+    if (tocados[id] === 'nuevo') return { update: { name: base + id, fields: toFs(Object.assign(d, { at: Date.now() })).mapValue.fields }, currentDocument: { exists: false } };
+    if (d.estado === 'descartado' || d.estado === 'fusionado') return null;
+    const campos = camposViejo(todos[id]), parcial = {};
+    campos.forEach(k => parcial[k] = d[k]);
+    return { update: { name: base + id, fields: toFs(parcial).mapValue.fields }, updateMask: { fieldPaths: campos }, currentDocument: { exists: true } };
+  }).filter(Boolean);
+  for (let i = 0; i < writes.length; i += 400) fetchFs('POST', FS.replace('/documents', '/documents:batchWrite'), { writes: writes.slice(i, i + 400) });
+}

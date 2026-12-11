@@ -1443,6 +1443,75 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .htab td{min-width:0}.htab td:first-child{min-width:9rem}
 @media (max-width:980px){.hoy-grid{grid-template-columns:minmax(0,1fr)}.hk-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.hoyi{grid-template-columns:10px minmax(0,1fr) auto}.htipo{display:none}.hcli{max-width:110px}.hoye{grid-template-columns:52px minmax(0,1fr) auto}.hoye .hic{display:none}.htab th:nth-child(2),.htab td:nth-child(2),.htab th:nth-child(3),.htab td:nth-child(3),.htab th:nth-child(7),.htab td:nth-child(7){display:none}.htab td,.htab th{padding:10px 8px}.hpend>header .small{display:none}.htab th{letter-spacing:.02em;font-size:.6rem}.htab td:first-child{min-width:0}.hbox>header{padding:12px 14px 10px}}
+/* Mapa de poder */
+.pdrob{margin:6px 0 0}
+.pdtabs{margin:16px 0 14px}
+.pdtabs .nbadge{display:inline-grid;margin-left:4px;height:18px;min-width:18px}
+.pdbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:16px;min-width:0}
+.pdbox>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pdbox h3{font-size:1rem;font-weight:650;font-family:var(--f-body)}
+.pdbox h4{font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-family:var(--f-body)}
+.pdfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 16px}
+.pdfil .f>span{font-size:.74rem;color:var(--muted);font-weight:500}
+.pdgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.pdficha{position:sticky;top:80px;padding:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 100px);overflow:auto}
+.pdvacia p{color:var(--muted);margin:0}
+.pdf-cab h3{font-size:1.25rem;margin:6px 0 2px}
+.pdf-cab p{margin:2px 0}
+.pdf-cab .confirm{margin-top:10px}
+.pdtipo{font-size:.7rem;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px}
+.pdf-sec{border-top:1px solid var(--line);padding-top:12px}
+.pdrel{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:.86rem;font-weight:500}
+.pdseg button{padding:4px 9px;font-size:.74rem}
+.pdseg button.r-aliado[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
+.pdseg button.r-adversario[aria-pressed="true"]{color:var(--crit);border-color:var(--crit)}
+#fpdnota .confirm{margin-top:6px}
+.pdvl,.pdfu,.pdrev,.pddec ul{list-style:none;margin:0;padding:0}
+.pdvl li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.pdvl li.sug{opacity:.85}
+.pdvl small{flex-basis:100%;color:var(--muted);font-size:.74rem}
+.pdvl .vacc{display:flex;gap:6px;flex-basis:100%}
+.vt{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:1px 8px}
+.vt.ali{color:var(--ok);background:var(--ok-soft)}.vt.conf{color:var(--crit);background:var(--crit-soft)}
+.pdvform{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:10px}
+.pdvform .in{grid-column:1/-1}
+.pdfu li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid var(--line);font-size:.84rem}
+.pdfu a{color:var(--fg);text-decoration:none}.pdfu a:hover{color:var(--accent);text-decoration:underline}
+.pdredbox{overflow:hidden}
+.pdsvg svg{display:block;width:100%;height:auto;background:radial-gradient(70% 70% at 50% 50%,var(--surface-2),transparent)}
+.pde{stroke-width:1.6}.pde.ali{stroke:var(--ok);opacity:.55}.pde.conf{stroke:var(--crit);opacity:.7;stroke-dasharray:6 4}
+.pde.sug{opacity:.28;stroke-width:1}.pde.apag{opacity:.08}
+.pdn{cursor:pointer}.pdn circle{stroke-width:2;transition:r .2s}
+.pdn text{font:500 12.5px var(--f-body);fill:var(--fg-2);text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.pdn.rel-aliado circle{fill:var(--ok-soft);stroke:var(--ok)}
+.pdn.rel-adversario circle{fill:var(--crit-soft);stroke:var(--crit)}
+.pdn.rel-neutral circle{fill:var(--surface-2);stroke:var(--muted)}
+.pdn.rel-nd circle{fill:var(--surface);stroke:var(--line-2);stroke-dasharray:3 2}
+.pdn.sel circle{stroke:var(--accent);stroke-width:4}.pdn.sel text{fill:var(--fg);font-weight:700}
+.pdn.apag{opacity:.25}
+.pdn:hover circle,.pdn:focus-visible circle{stroke-width:3.5}.pdn:focus{outline:none}
+.pdley{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted)}
+.pdley span{display:inline-flex;align-items:center;gap:6px}
+.pdley .lg{width:12px;height:12px;border-radius:50%;border:2px solid}
+.lg.rel-aliado{background:var(--ok-soft);border-color:var(--ok)}.lg.rel-adversario{background:var(--crit-soft);border-color:var(--crit)}.lg.rel-neutral{background:var(--surface-2);border-color:var(--muted)}.lg.rel-nd{border-style:dashed;border-color:var(--line-2)}
+.pdley .ll{width:20px;height:0;border-top:2px solid var(--ok)}.pdley .ll.conf{border-top:2px dashed var(--crit)}
+.pdchk{margin-left:auto;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.pdvac{padding:48px 20px;text-align:center;color:var(--muted)}.pdvac b{color:var(--fg);display:block;margin-bottom:6px}
+.pdvac-p{color:var(--muted);padding:16px;margin:0}
+.pddec-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px}
+.pdli{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;width:100%;padding:8px 10px;border-radius:var(--r-sm)}
+.pdli:hover{background:var(--surface-2)}.pdli b{font-weight:600;font-size:.9rem}.pdli small{color:var(--muted);font-size:.78rem}
+.pdrev li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
+.pdrev li:last-child{border-bottom:0}
+.pdrv-t{display:flex;flex-direction:column;min-width:0;flex:1 1 280px}.pdrv-t small{color:var(--muted);font-size:.78rem}.pdrv-t a{color:var(--accent)}
+.pdrv-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pdrv-a .sel{font-size:.78rem;padding-block:5px}
+.pdmas{margin:8px 16px 12px}
+.pdform{padding:16px;display:flex;flex-direction:column;gap:12px}
+.pdfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pdtab tr[data-pdsel]{cursor:pointer}.pdtab tr.on td{background:var(--accent-soft)}
+.pdr{font-size:.74rem;font-weight:600;border-radius:999px;padding:2px 9px}.pdr.r-aliado{color:var(--ok);background:var(--ok-soft)}.pdr.r-adversario{color:var(--crit);background:var(--crit-soft)}.pdr.r-neutral{color:var(--fg-2);background:var(--surface-2)}
+@media (max-width:1100px){.pdgrid{grid-template-columns:minmax(0,1fr)}.pdficha{position:static;max-height:none}}
+@media (max-width:720px){.pdfil,.pdfg,.pddec-g{grid-template-columns:minmax(0,1fr)}.pdsvg{overflow-x:auto;-webkit-overflow-scrolling:touch}.pdsvg svg{min-width:760px}.pdchk{margin-left:0}.pdtab th:nth-child(2),.pdtab td:nth-child(2),.pdtab th:nth-child(6),.pdtab td:nth-child(6){display:none}}
 </style>
 
 <div class="bgfx" aria-hidden="true"><canvas id="bgfx"></canvas></div>
@@ -1754,7 +1823,7 @@ const resolved=x=>x&&(x.estado==="hecha"||x.estado==="no-aplica");
    de esta pantalla (cliente elegido, quién trabaja, tema y efectos). */
 let db=null,user=null,myId=null,canWrite=true,connErr="",writeErr="";
 let sesion={estado:"cargando",correo:"",nombre:""},unsubBase=[],connTimer=0;
-const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,mdpFtes:[],bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
+const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,mdpFtes:[],actores:{},vinculos:{},pdRobot:null,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
 let como=ls.get("cpo:como","");
 const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0,mdpTab:"hoy",mdpDia:"",mdpAmb:"",mdpCli:"",mdpInf:"",mdpInfTipo:"",mdpInfEdit:"",mdpInfDraft:null,mdpForm:false,mdpDraft:null,mdpOpen:new Set()};
 let unsubCli=[],pendientes=0,dirty=false;
@@ -1835,7 +1904,7 @@ async function resolveNames(){
 /* ---------- Render ---------- */
 const view=$("#view");
 const dis=()=>canWrite&&db?"":" disabled";
-function routeOf(){const h=(location.hash||"#hoy").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["hoy","panel","cliente","calendario","linea","menciones","contenidos","equipo","tres-meses","reglas","opciones","mdp"].includes(h))return{v:h};return{v:"panel"}}
+function routeOf(){const h=(location.hash||"#hoy").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["hoy","poder","panel","cliente","calendario","linea","menciones","contenidos","equipo","tres-meses","reglas","opciones","mdp"].includes(h))return{v:h};return{v:"panel"}}
 /* Clientes ocultos solo en este navegador (los gestiona el módulo del mapa) */
 function ocultosLocales(){try{const l=JSON.parse(localStorage.getItem("cpo_clientes_ocultos_tablero")||"[]");return new Set((Array.isArray(l)?l:[]).map(o=>o&&o.id))}catch(e){return new Set()}}
 function drawTop(){
@@ -1869,6 +1938,7 @@ function render(){
   if(sesion.estado==="fuera"||sesion.estado==="sin-acceso"){h+=r.v==="opciones"?opciones():pantallaAcceso()}
   else if(!st.ok.clientes&&!connErr){h+=CARGA_HTML}
   else if(r.v==="hoy")h+=hoyVista();
+  else if(r.v==="poder")h+=poder();
   else if(r.v==="panel")h+=panel();
   else if(r.v==="equipo")h+=equipo();
   else if(r.v==="tres-meses")h+=tresMeses();
@@ -2470,6 +2540,7 @@ const SV=p=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-w
 const IC={
   news:SV('<rect x="3" y="4" width="14" height="12.5" rx="1.8"/><path d="M6 8h8M6 11h8M6 14h5"/>'),
   sun:SV('<circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3 6 14M14 6l1.3-1.3"/>'),
+  red:SV('<circle cx="10" cy="5" r="2.2"/><circle cx="4.5" cy="14.5" r="2.2"/><circle cx="15.5" cy="14.5" r="2.2"/><path d="M8.9 6.9 5.6 12.6M11.1 6.9l3.3 5.7M6.7 14.5h6.6"/>'),
   home:SV('<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-4.5h-5V17H4a1 1 0 0 1-1-1z"/>'),
   user:SV('<circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/>'),
   cal:SV('<rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4"/>'),
@@ -2481,13 +2552,13 @@ const IC={
   book:SV('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H16v12.5H5.5A1.5 1.5 0 0 0 4 17z"/><path d="M4 17a1.5 1.5 0 0 1 1.5-1.5H16V17"/>'),
   gear:SV('<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>')
 };
-const CRUMB={hoy:["Creativa Política","Hoy"],panel:["Creativa Política","Clientes"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],mdp:["Creativa Política","Agenda Mar del Plata"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"]};
+const CRUMB={hoy:["Creativa Política","Hoy"],poder:["Creativa Política","Mapa de poder"],panel:["Creativa Política","Clientes"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],mdp:["Creativa Política","Agenda Mar del Plata"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"]};
 function drawSide(id){
   const c=cli(),nav=$("#sidenav");if(!nav)return;
   const it=(r,label,icon,extra)=>`<a class="navi${r===id?" on":""}" href="#${r}"${r===id?' aria-current="page"':""} title="${esc(label)}">${icon}<span class="nl">${esc(label)}</span>${extra||""}</a>`;
   const acc=st.cid?menList().filter(pideAccion).length:0,mdpB=mdpInfList().filter(x=>x.estado==="borrador").length;
   const hc=hoyCuenta();
-  nav.innerHTML=`<div class="ng"><span class="nh">Monitoreo</span>${it("hoy","Hoy",IC.sun,hc?`<span class="nbadge urg" title="Pendientes con prioridad">${hc}</span>`:"")}${it("mdp","Agenda Mar del Plata",IC.news,mdpB?`<span class="nbadge" title="Informes para revisar">${mdpB}</span>`:"")}${it("panel","Clientes",IC.home)}</div>
+  nav.innerHTML=`<div class="ng"><span class="nh">Monitoreo</span>${it("hoy","Hoy",IC.sun,hc?`<span class="nbadge urg" title="Pendientes con prioridad">${hc}</span>`:"")}${it("mdp","Agenda Mar del Plata",IC.news,mdpB?`<span class="nbadge" title="Informes para revisar">${mdpB}</span>`:"")}${it("poder","Mapa de poder",IC.red,pdDetect().length?`<span class="nbadge" title="Actores para revisar">${pdDetect().length}</span>`:"")}${it("panel","Clientes",IC.home)}</div>
   <div class="ng"><span class="nh">${c?esc(c.nombre):"Sin cliente elegido"}</span>${it("cliente","Resumen",IC.user)}${it("calendario","Calendario",IC.cal)}${it("linea","Línea de tiempo",IC.line)}${it("menciones","Menciones",IC.men,acc?`<span class="nbadge" title="Menciones que piden acción">${acc}</span>`:"")}${it("contenidos","Contenidos",IC.cont,st.cid&&contAlertas()?`<span class="nbadge" title="Piezas atrasadas, sin aprobar o con cambios pedidos">${contAlertas()}</span>`:"")}</div>
   <div class="ng"><span class="nh">Fases</span>${F.map(f=>{const p=faseProg(f),cl=st.cid&&p.c===p.ct;return it("fase-"+f.n,SHORT[f.n],`<span class="nnum${cl?" done":""}" aria-hidden="true">${cl?"✓":f.n}</span>`,`<span class="nmini" aria-hidden="true"><span style="width:${st.cid?Math.round(p.h/p.ht*100):0}%"></span></span>`)}).join("")}</div>
   <div class="ng"><span class="nh">Método</span>${it("equipo","Equipo",IC.team)}${it("tres-meses","Campaña de tres meses",IC.clock)}${it("reglas","Reglas del equipo",IC.book)}</div>`;
@@ -2991,7 +3062,7 @@ function hoyDatos(vivo){
     if(r.bloq)pend.push({sev:0,k:"cli",cid:c.id,tit:`${r.bloq} tarea${r.bloq>1?"s":""} del método bloqueada${r.bloq>1?"s":""}`,det:"Revisá qué las traba",tipo:"Método"});
     if(v)pend.push({sev:0,k:"cli",cid:c.id,tit:`${v} tarea${v>1?"s":""} del método vencida${v>1?"s":""}`,det:"Pasó la fecha comprometida",tipo:"Método"})});
   mdpInfList().filter(x=>x.estado==="borrador").slice(0,4).forEach(x=>pend.push({sev:1,k:"inf",tit:`Informe ${x.tipo==="semanal"?"semanal":"diario"} para revisar`,det:mdpNom(x.cid)+" · "+fechaCorta(x.fecha),tipo:"Informe"}));
-  if(st.cid){const acc=menList().filter(pideAccion);if(acc.length)pend.push({sev:1,k:"men",cid:st.cid,tit:`${acc.length} mención${acc.length>1?"es piden":" pide"} respuesta`,det:acc[0].titulo||"",tipo:"Menciones"})}
+  if(st.cid){const acc=menList().filter(pideAccion);if(acc.length)pend.push({sev:1,k:"men",cid:st.cid,tit:`${acc.length} ${acc.length>1?"menciones piden":"mención pide"} respuesta`,det:acc[0].titulo||"",tipo:"Menciones"})}
   pend.forEach(x=>{x.cli=x.cid?nom(x.cid):"Agenda Mar del Plata"});
   pend.sort((a,b)=>a.sev-b.sev);
   const dia=[...ag.filter(a=>a.fecha===t&&!(a.tipo==="tarea"&&a.hecha)).map(a=>({k:"ag",id:a.id,cid:a.cid,hora:a.hora||"",tit:a.titulo||"Sin título",tipo:(TAG.find(x=>x[0]===a.tipo)||TAG[3])[1],ic:AG_IC[a.tipo]||AG_IC.otro})),
@@ -3028,9 +3099,10 @@ function hoyVista(){
 }
 /* Búsqueda rápida con Ctrl+K */
 function kItems(){
-  const out=[["hoy","Hoy","Pantalla"],["panel","Clientes","Pantalla"],["mdp","Agenda Mar del Plata","Pantalla"],["cliente","Resumen del cliente","Pantalla"],["calendario","Calendario","Pantalla"],["linea","Línea de tiempo","Pantalla"],["menciones","Menciones","Pantalla"],["contenidos","Contenidos","Pantalla"],["equipo","Equipo","Método"],["tres-meses","Campaña de tres meses","Método"],["reglas","Reglas del equipo","Método"],["opciones","Opciones","Configuración"]].map(x=>({h:"#"+x[0],t:x[1],s:x[2]}));
+  const out=[["hoy","Hoy","Pantalla"],["panel","Clientes","Pantalla"],["mdp","Agenda Mar del Plata","Pantalla"],["poder","Mapa de poder","Pantalla"],["cliente","Resumen del cliente","Pantalla"],["calendario","Calendario","Pantalla"],["linea","Línea de tiempo","Pantalla"],["menciones","Menciones","Pantalla"],["contenidos","Contenidos","Pantalla"],["equipo","Equipo","Método"],["tres-meses","Campaña de tres meses","Método"],["reglas","Reglas del equipo","Método"],["opciones","Opciones","Configuración"]].map(x=>({h:"#"+x[0],t:x[1],s:x[2]}));
   F.forEach(f=>out.push({h:"#fase-"+f.n,t:`Fase ${f.n} · ${SHORT[f.n]}`,s:"Fase"}));
   st.clientes.filter(c=>c.estado!=="archivado").forEach(c=>out.push({cli:c.id,t:c.nombre||"Sin nombre",s:"Cliente"}));
+  pdAprob().forEach(a=>out.push({pd:a.id,t:a.nombre,s:"Actor · "+lab(PD_TIPOS,a.tipo||"persona")}));
   mdpList().slice(0,60).forEach(a=>out.push({url:a.url||"",h:"#mdp",t:a.titulo,s:"Noticia · "+(a.medio||"")}));
   return out;
 }
@@ -3041,7 +3113,7 @@ function kAbrir(on){
     const q=document.getElementById("kq"),res=document.getElementById("kres");let sel=0,cur=[];
     const pinta=()=>{const s=q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");cur=kItems().filter(x=>!s||(x.t+" "+x.s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(s)).slice(0,12);sel=Math.min(sel,Math.max(0,cur.length-1));
       res.innerHTML=cur.length?cur.map((x,i)=>`<li role="option" aria-selected="${i===sel}" data-ki="${i}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></li>`).join(""):`<li class="kvac">Sin resultados</li>`};
-    const ir=i=>{const x=cur[i];if(!x)return;kAbrir(false);if(x.cli){selectCliente(x.cli);location.hash="#cliente"}else if(x.url)window.open(x.url,"_blank","noopener");else location.hash=x.h};
+    const ir=i=>{const x=cur[i];if(!x)return;kAbrir(false);if(x.pd){ui.pdSel=x.pd;if(ui.pdTab==="revisar")ui.pdTab="red";location.hash="#poder";render()}else if(x.cli){selectCliente(x.cli);location.hash="#cliente"}else if(x.url)window.open(x.url,"_blank","noopener");else location.hash=x.h};
     q.addEventListener("input",()=>{sel=0;pinta()});
     q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){sel=Math.min(cur.length-1,sel+1);pinta();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);pinta();e.preventDefault()}else if(e.key==="Enter"){ir(sel);e.preventDefault()}else if(e.key==="Escape")kAbrir(false)});
     res.addEventListener("click",e=>{const li=e.target.closest("[data-ki]");if(li)ir(+li.dataset.ki)});
@@ -3052,6 +3124,166 @@ function kAbrir(on){
 }
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#kbtn"))kAbrir(true)});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K")){e.preventDefault();const k=document.getElementById("kpal");kAbrir(!(k&&!k.hidden))}});
+/* ---------- Mapa de poder de Mar del Plata ----------
+   actores/{id} guarda cada actor (el robot los detecta en la agenda y el equipo los aprueba).
+   vinculos/{id} guarda alianzas y conflictos entre dos actores. */
+const PD_TIPOS=[["concejal","Concejal o bloque"],["funcionario","Funcionario"],["legislador","Legislador"],["partido","Partido o dirigente"],["gremio","Gremio"],["camara","Cámara empresaria"],["empresa","Empresa"],["club","Club"],["fomento","Sociedad de fomento"],["iglesia","Iglesia"],["justicia","Justicia"],["organizacion","Organización social"],["persona","Otro referente"]];
+const PD_REL=[["aliado","Aliado"],["neutral","Neutral"],["adversario","Adversario"]];
+const pdSlug=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+const pdIdActor=n=>"ac-"+pdSlug(n);
+const pdIdVinc=(a,b,t)=>"v-"+[a,b].sort().join("--")+"-"+t;
+const pdAct=()=>Object.entries(st.actores).map(([id,a])=>({...a,id})).filter(a=>a.nombre);
+const pdAprob=()=>pdAct().filter(a=>a.estado==="aprobado");
+const pdDetect=()=>pdAct().filter(a=>a.estado==="detectado").sort((a,b)=>(b.menciones||0)-(a.menciones||0));
+const pdVincs=()=>Object.entries(st.vinculos).map(([id,v])=>({...v,id})).filter(v=>v.a&&v.b&&v.estado!=="descartado");
+function pdRec(a,dd){const d=addD(hoy(),-(dd||7));return (a.fuentes||[]).filter(f=>f.fecha>=d).length}
+function pdLente(){const ok=st.clientes.filter(c=>c.estado!=="archivado");if(ui.pdCli&&ok.some(c=>c.id===ui.pdCli))return ui.pdCli;return st.cid&&ok.some(c=>c.id===st.cid)?st.cid:(ok[0]||{}).id||""}
+function pdRelDe(a,cid){return ((a.relaciones||{})[cid])||""}
+function pdNom(id){const a=st.actores[id];return a?a.nombre:"Actor"}
+function pdGuardar(id,cambios){const a=st.actores[id];if(!a||!db||!canWrite)return;const nx=stamp({...a,...cambios});st.actores={...st.actores,[id]:nx};put(`actores/${id}`,nx)}
+function pdGuardarV(id,v){if(!db||!canWrite)return;const nx=stamp(v);st.vinculos={...st.vinculos,[id]:nx};put(`vinculos/${id}`,nx)}
+/* Red. Distribución por fuerzas con semilla fija, para que el dibujo no salte entre pantallas */
+function pdLayout(nodos,aristas,W,H){
+  const key=nodos.map(n=>n.id).join(",")+"|"+aristas.map(e=>e.id).join(",");
+  if(ui.pdPosKey===key&&ui.pdPos)return ui.pdPos;
+  const tipos=PD_TIPOS.map(t=>t[0]),P={},n=nodos.length;
+  nodos.forEach((d,i)=>{const g=tipos.indexOf(d.tipo),ang=(g<0?0:g)/tipos.length*Math.PI*2+i*.37,r=Math.min(W,H)*.32*(0.55+0.45*((i*7919)%97)/97);P[d.id]={x:W/2+Math.cos(ang)*r,y:H/2+Math.sin(ang)*r}});
+  const k=Math.sqrt(W*H/Math.max(n,1))*.55;
+  for(let it=0;it<320;it++){
+    const temp=(1-it/320)*28+1,F={};nodos.forEach(d=>F[d.id]={x:0,y:0});
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=P[nodos[i].id],b=P[nodos[j].id];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||.01,d=Math.sqrt(d2),f=k*k/d;F[nodos[i].id].x+=dx/d*f;F[nodos[i].id].y+=dy/d*f;F[nodos[j].id].x-=dx/d*f;F[nodos[j].id].y-=dy/d*f}
+    aristas.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;let dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||.01,f=d*d/k*.9;F[e.a].x-=dx/d*f;F[e.a].y-=dy/d*f;F[e.b].x+=dx/d*f;F[e.b].y+=dy/d*f});
+    nodos.forEach(d=>{const p=P[d.id],f=F[d.id];f.x+=(W/2-p.x)*.09*k/10;f.y+=(H/2-p.y)*.12*k/10;const m=Math.sqrt(f.x*f.x+f.y*f.y)||1;p.x=Math.max(85,Math.min(W-85,p.x+f.x/m*Math.min(m,temp)));p.y=Math.max(30,Math.min(H-42,p.y+f.y/m*Math.min(m,temp)))});
+  }
+  ui.pdPosKey=key;ui.pdPos=P;return P;
+}
+function pdRed(lista,cid){
+  const W=820,H=540,ids=new Set(lista.map(a=>a.id));
+  const ar=pdVincs().filter(v=>ids.has(v.a)&&ids.has(v.b)&&(v.estado==="confirmado"||ui.pdSug));
+  if(!lista.length)return `<div class="pdvac"><b>Todavía no hay actores en el mapa</b><p>Aprobá los que detectó el robot en la solapa Por revisar o cargá uno a mano.</p></div>`;
+  const P=pdLayout(lista,ar,W,H),sel=ui.pdSel;
+  const vecinos=new Set();if(sel)ar.forEach(v=>{if(v.a===sel)vecinos.add(v.b);if(v.b===sel)vecinos.add(v.a)});
+  const lin=ar.map(v=>{const a=P[v.a],b=P[v.b],on=!sel||v.a===sel||v.b===sel;return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" class="pde ${v.tipo==="conflicto"?"conf":"ali"}${v.estado!=="confirmado"?" sug":""}${on?"":" apag"}"/>`}).join("");
+  const nod=lista.map(a=>{const p=P[a.id],r=Math.round(8+Math.min(13,Math.sqrt(a.menciones||1)*2.2)),rel=pdRelDe(a,cid)||"nd",on=!sel||a.id===sel||vecinos.has(a.id);
+    return `<g class="pdn rel-${rel}${a.id===sel?" sel":""}${on?"":" apag"}" data-pdsel="${esc(a.id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(a.nombre)}"><circle r="${r}"/><text y="${r+14}">${esc(cort(a.nombre,24))}</text></g>`}).join("");
+  return `<div class="pdsvg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Red de actores">${lin}${nod}</svg></div>
+   <div class="pdley"><span><i class="lg rel-aliado"></i>Aliado</span><span><i class="lg rel-neutral"></i>Neutral</span><span><i class="lg rel-adversario"></i>Adversario</span><span><i class="lg rel-nd"></i>Sin definir</span><span><i class="ll ali"></i>Alianza</span><span><i class="ll conf"></i>Conflicto</span><label class="pdchk"><input type="checkbox" data-pdsug${ui.pdSug?" checked":""}> Mostrar vínculos sugeridos por el robot</label></div>`;
+}
+function pdDecidir(cid){
+  if(!cid)return"";
+  const A=pdAprob(),V=pdVincs().filter(v=>v.estado==="confirmado"),aliados=new Set(A.filter(a=>pdRelDe(a,cid)==="aliado").map(a=>a.id));
+  const otro=(v,id)=>v.a===id?v.b:v.a,visitar=[],evitar=[];
+  A.forEach(a=>{const r=pdRelDe(a,cid);if(r==="aliado"||aliados.has(a.id))return;
+    const conf=V.filter(v=>v.tipo==="conflicto"&&(v.a===a.id||v.b===a.id)&&aliados.has(otro(v,a.id)));
+    const ali=V.filter(v=>v.tipo==="alianza"&&(v.a===a.id||v.b===a.id)&&aliados.has(otro(v,a.id)));
+    if(conf.length&&r!=="adversario")evitar.push({a,por:`Se enfrenta con ${conf.map(v=>pdNom(otro(v,a.id))).slice(0,2).join(" y ")}, que te apoya${conf.length>1?"n":""}`});
+    else if(ali.length&&r!=="adversario")visitar.push({a,por:`Es cercano a ${ali.map(v=>pdNom(otro(v,a.id))).slice(0,2).join(" y ")}. Puede ser un puente`});});
+  A.filter(a=>aliados.has(a.id)&&pdRec(a)>=1).sort((x,y)=>pdRec(y)-pdRec(x)).slice(0,3).forEach(a=>visitar.push({a,por:`Aliado que está en agenda, con ${pdRec(a)} ${pdRec(a)>1?"apariciones":"aparición"} esta semana`}));
+  A.filter(a=>pdRelDe(a,cid)==="adversario"&&pdRec(a)>=2).sort((x,y)=>pdRec(y)-pdRec(x)).slice(0,3).forEach(a=>evitar.push({a,por:`Adversario en alza, con ${pdRec(a)} apariciones esta semana`}));
+  const li=x=>`<li><button type="button" class="pdli" data-pdsel="${esc(x.a.id)}"><b>${esc(x.a.nombre)}</b><small>${esc(x.por)}</small></button></li>`;
+  const c=st.clientes.find(x=>x.id===cid);
+  return `<section class="pdbox pddec"><header><h3>Para decidir con ${esc(c?c.nombre:"el cliente")}</h3></header><div class="pddec-g">
+   <div><h4>A quién visitar</h4>${visitar.length?`<ul>${visitar.slice(0,6).map(li).join("")}</ul>`:`<p class="small">Marcá aliados y confirmá vínculos para ver sugerencias.</p>`}</div>
+   <div><h4>Con quién no aparecer</h4>${evitar.length?`<ul>${evitar.slice(0,6).map(li).join("")}</ul>`:`<p class="small">Por ahora no hay choques con tus aliados.</p>`}</div></div></section>`;
+}
+function pdFicha(cid){
+  const a=st.actores[ui.pdSel];if(!a)return `<aside class="pdbox pdficha pdvacia"><p>Tocá un actor en la red o en la lista para ver su ficha.</p></aside>`;
+  const id=ui.pdSel,ro=!(canWrite&&db),cs=st.clientes.filter(c=>c.estado!=="archivado");
+  const vs=pdVincs().filter(v=>v.a===id||v.b===id).sort((x,y)=>(x.estado==="confirmado"?0:1)-(y.estado==="confirmado"?0:1)||(y.cuenta||0)-(x.cuenta||0));
+  const otros=pdAprob().filter(x=>x.id!==id).sort((x,y)=>x.nombre.localeCompare(y.nombre));
+  if(ui.pdEdit)return `<aside class="pdbox pdficha"><form id="fpdedit" data-hold class="pdform"><h3>Editar actor</h3>
+    <label class="f"><span>Nombre</span><input class="in" name="nombre" maxlength="90" value="${esc(a.nombre)}" required></label>
+    <label class="f"><span>Tipo</span><select class="sel" name="tipo">${PD_TIPOS.map(t=>`<option value="${t[0]}"${t[0]===a.tipo?" selected":""}>${t[1]}</option>`).join("")}</select></label>
+    <label class="f"><span>Cargo</span><input class="in" name="cargo" maxlength="120" value="${esc(a.cargo||"")}"></label>
+    <label class="f"><span>Bloque, partido o institución</span><input class="in" name="organizacion" maxlength="120" value="${esc(a.organizacion||"")}"></label>
+    <label class="f"><span>Barrio o zona</span><input class="in" name="barrio" maxlength="80" value="${esc(a.barrio||"")}"></label>
+    <div class="confirm"><button class="btn" type="submit">Guardar</button><button class="btn grey" type="button" data-pdedit="0">Cancelar</button></div></form></aside>`;
+  return `<aside class="pdbox pdficha">
+   <div class="pdf-cab"><span class="pdtipo">${esc(lab(PD_TIPOS,a.tipo||"persona"))}</span><h3>${esc(a.nombre)}</h3><p class="small">${esc([a.cargo,a.organizacion,a.barrio].filter(Boolean).join(" · ")||"Sin cargo cargado")}</p>
+    <p class="small">${a.menciones?`${a.menciones} ${a.menciones>1?"apariciones":"aparición"} en la agenda${a.ultimaVez?", la última el "+esc(fechaCorta(a.ultimaVez)):""}`:"Cargado por el equipo"}</p>
+    ${ro?"":`<div class="confirm"><button class="btn grey sm" type="button" data-pdedit="1">Editar datos</button>${ui.confirm==="pdq-"+id?`<button class="btn sm danger" type="button" data-pdquitar="${esc(id)}">Sí, quitar del mapa</button><button class="btn grey sm" type="button" data-pdask="">Cancelar</button>`:`<button class="btn grey sm" type="button" data-pdask="pdq-${esc(id)}">Quitar del mapa</button>`}</div>`}</div>
+   <div class="pdf-sec"><h4>Relación con cada cliente</h4>${cs.length?cs.map(c=>{const r=pdRelDe(a,c.id);return `<div class="pdrel"><span>${esc(c.nombre)}</span><div class="seg pdseg" role="group" aria-label="Relación con ${esc(c.nombre)}">${PD_REL.map(x=>`<button type="button" class="r-${x[0]}" data-pdrel="${esc(c.id)}|${x[0]}" aria-pressed="${r===x[0]}"${ro?" disabled":""}>${x[1]}</button>`).join("")}</div></div>`}).join(""):`<p class="small">No hay clientes activos.</p>`}</div>
+   <div class="pdf-sec"><h4>Lo que sabe el equipo</h4><form id="fpdnota" data-hold><textarea class="in" name="notas" rows="3" maxlength="3000" placeholder="Historia, favores, peleas, cómo conviene hablarle"${ro?" disabled":""}>${esc(a.notas||"")}</textarea>${ro?"":`<div class="confirm"><button class="btn sm" type="submit">Guardar nota</button></div>`}</form></div>
+   <div class="pdf-sec"><h4>Vínculos</h4>${vs.length?`<ul class="pdvl">${vs.map(v=>{const o=v.a===id?v.b:v.a;return `<li class="${v.estado==="confirmado"?"":"sug"}"><span class="vt ${v.tipo==="conflicto"?"conf":"ali"}">${v.tipo==="conflicto"?"Conflicto":"Alianza"}</span><button type="button" class="link" data-pdsel="${esc(o)}">${esc(pdNom(o))}</button>${v.motivo?`<small>${esc(v.motivo)}</small>`:""}${v.estado!=="confirmado"?`<small>Sugerido por el robot${v.cuenta>1?", "+v.cuenta+" notas":""}</small>`:""}${ro?"":`<span class="vacc">${v.estado!=="confirmado"?`<button class="btn sm" type="button" data-pdvok="${esc(v.id)}">Confirmar</button>`:""}<button class="btn grey sm" type="button" data-pdvno="${esc(v.id)}">${v.estado==="confirmado"?"Quitar":"Descartar"}</button></span>`}</li>`}).join("")}</ul>`:`<p class="small">Sin vínculos cargados.</p>`}
+    ${ro||!otros.length?"":`<form id="fpdvinc" data-hold class="pdvform"><select class="sel" name="con" aria-label="Con quién">${otros.map(o=>`<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join("")}</select><select class="sel" name="tipo" aria-label="Tipo de vínculo"><option value="alianza">Alianza</option><option value="conflicto">Conflicto</option></select><input class="in" name="motivo" maxlength="160" placeholder="Por qué (opcional)"><button class="btn grey sm" type="submit">Sumar vínculo</button></form>`}</div>
+   ${(a.fuentes||[]).length?`<div class="pdf-sec"><h4>Dónde apareció</h4><ul class="pdfu">${(a.fuentes||[]).slice().sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha))).slice(0,8).map(f=>`<li><span class="small">${esc(fechaCorta(f.fecha))} · ${esc(f.medio||"")}</span>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo||"Nota")}</a>`:`<span>${esc(f.titulo||"Nota")}</span>`}</li>`).join("")}</ul></div>`:""}
+  </aside>`;
+}
+function pdRevisar(){
+  const D=pdDetect(),ro=!(canWrite&&db),ap=pdAprob().sort((x,y)=>x.nombre.localeCompare(y.nombre)),V=pdVincs().filter(v=>v.estado==="sugerido"&&st.actores[v.a]&&st.actores[v.b]&&st.actores[v.a].estado==="aprobado"&&st.actores[v.b].estado==="aprobado").sort((x,y)=>(y.cuenta||0)-(x.cuenta||0));
+  const masDe2=D.filter(a=>(a.menciones||0)>=3).length;
+  return `<section class="pdbox"><header><h3>Actores detectados por el robot</h3>${!ro&&masDe2?`<button class="btn sm" type="button" data-pdaprobmuchos>${masDe2>1?`Aprobar los ${masDe2} que aparecen 3 veces o más`:"Aprobar el que aparece 3 veces o más"}</button>`:""}</header>
+   ${D.length?`<ul class="pdrev">${D.slice(0,ui.pdRevTodo?400:40).map(a=>{const f=(a.fuentes||[]).slice(-1)[0];return `<li><div class="pdrv-t"><b>${esc(a.nombre)}</b><small>${esc(lab(PD_TIPOS,a.tipo||"persona"))}${a.cargo?" · "+esc(a.cargo):""}${a.organizacion?" · "+esc(a.organizacion):""}</small><small>${a.menciones||1} ${(a.menciones||1)>1?"apariciones":"aparición"}${f&&f.url?` · <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(cort(f.titulo||"última nota",70))}</a>`:""}</small></div>${ro?"":`<div class="pdrv-a"><button class="btn sm" type="button" data-pdaprob="${esc(a.id)}">Aprobar</button><button class="btn grey sm" type="button" data-pddesc="${esc(a.id)}">Descartar</button>${ap.length?`<select class="sel" data-pdfus="${esc(a.id)}" aria-label="Es el mismo que otro actor"><option value="">Es el mismo que…</option>${ap.map(o=>`<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join("")}</select>`:""}</div>`}</li>`}).join("")}</ul>${D.length>40&&!ui.pdRevTodo?`<button class="link pdmas" type="button" data-pdrevtodo>Ver los ${D.length}</button>`:""}`:`<p class="pdvac-p">No hay actores nuevos para revisar.</p>`}</section>
+   <section class="pdbox"><header><h3>Vínculos que sugiere el robot</h3></header>${V.length?`<ul class="pdrev">${V.slice(0,40).map(v=>`<li><div class="pdrv-t"><b>${esc(pdNom(v.a))} <span class="vt ${v.tipo==="conflicto"?"conf":"ali"}">${v.tipo==="conflicto"?"conflicto":"alianza"}</span> ${esc(pdNom(v.b))}</b><small>${esc(v.motivo||"")}${v.cuenta>1?" · "+v.cuenta+" notas":""}</small></div>${ro?"":`<div class="pdrv-a"><button class="btn sm" type="button" data-pdvok="${esc(v.id)}">Confirmar</button><button class="btn grey sm" type="button" data-pdvno="${esc(v.id)}">Descartar</button></div>`}</li>`).join("")}</ul>`:`<p class="pdvac-p">Cuando los dos actores de un vínculo estén aprobados, la sugerencia aparece acá.</p>`}</section>`;
+}
+function pdNuevoForm(){
+  return `<form class="pdbox pdform" id="fpdnuevo" data-hold><h3>Sumar un actor a mano</h3><div class="pdfg">
+   <label class="f"><span>Nombre</span><input class="in" name="nombre" maxlength="90" required placeholder="Nombre y apellido o nombre de la institución"></label>
+   <label class="f"><span>Tipo</span><select class="sel" name="tipo">${PD_TIPOS.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("")}</select></label>
+   <label class="f"><span>Cargo</span><input class="in" name="cargo" maxlength="120"></label>
+   <label class="f"><span>Bloque, partido o institución</span><input class="in" name="organizacion" maxlength="120"></label></div>
+   <div class="confirm"><button class="btn" type="submit">Guardar</button><button class="btn grey" type="button" data-pdnuevo="0">Cancelar</button></div></form>`;
+}
+function pdRobotTxt(){const r=st.pdRobot;if(!r||!r.at)return "El robot todavía no buscó actores. En Apps Script ejecutá sembrarPoder.";
+  const h=Math.round((Date.now()-r.at)/36e5);return `Última búsqueda del robot ${h<1?"hace menos de una hora":h<48?"hace "+h+" hora"+(h>1?"s":""):"hace "+Math.round(h/24)+" días"} · ${r.notas||0} notas leídas · ${r.nuevos||0} actores nuevos${r.pendientes?" · faltan "+r.pendientes+" notas":""}${r.error?" · "+r.error:""}`}
+function poder(){
+  const tab=ui.pdTab||"red",cid=pdLente(),cs=st.clientes.filter(c=>c.estado!=="archivado"),nd=pdDetect().length,ro=!(canWrite&&db);
+  const q=(ui.pdQ||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  let lista=pdAprob().filter(a=>(!ui.pdTipo||a.tipo===ui.pdTipo)&&(!ui.pdRelF||(pdRelDe(a,cid)||"nd")===ui.pdRelF)&&(!q||(a.nombre+" "+(a.cargo||"")+" "+(a.organizacion||"")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
+  lista.sort((x,y)=>(y.menciones||0)-(x.menciones||0));
+  const enRed=lista.slice(0,90);
+  let h=`<div class="head"><div><span class="eyebrow">Monitoreo local · General Pueyrredon</span><h1 class="sectitle" style="margin-top:6px">Mapa de poder</h1><p>Quién es quién en la ciudad, qué relación tiene con cada cliente y con quién se lleva bien o mal. El robot detecta a los actores en las noticias y el equipo pone el criterio.</p></div>
+   <div class="confirm">${ro?"":`<button class="btn" type="button" data-pdnuevo="1">Sumar actor</button>`}</div></div>
+   <p class="small pdrob">${esc(pdRobotTxt())}</p>`;
+  if(ui.pdNuevo)h+=pdNuevoForm();
+  h+=`<div class="seg pdtabs" role="tablist">${[["red","Red"],["lista","Lista"],["revisar","Por revisar"]].map(t=>`<button type="button" role="tab" data-pdtab="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}${t[0]==="revisar"&&nd?` <span class="nbadge">${nd}</span>`:""}</button>`).join("")}</div>`;
+  if(tab==="revisar")return h+pdRevisar();
+  h+=`<div class="pdbox pdfil"><label class="f"><span>Ver relaciones de</span><select class="sel" data-pdcli>${cs.map(c=>`<option value="${esc(c.id)}"${c.id===cid?" selected":""}>${esc(c.nombre)}</option>`).join("")||`<option value="">Sin clientes</option>`}</select></label>
+   <label class="f"><span>Tipo</span><select class="sel" data-pdtipo><option value="">Todos</option>${PD_TIPOS.map(t=>`<option value="${t[0]}"${ui.pdTipo===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>
+   <label class="f"><span>Relación</span><select class="sel" data-pdrelf><option value="">Todas</option>${[...PD_REL,["nd","Sin definir"]].map(t=>`<option value="${t[0]}"${ui.pdRelF===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select></label>
+   <form class="f" id="fpdq"><span>Buscar</span><input class="in" name="q" value="${esc(ui.pdQ||"")}" placeholder="Nombre, cargo o bloque y Enter"></form></div>`;
+  const cuerpo=tab==="red"?`<section class="pdbox pdredbox">${pdRed(enRed,cid)}${lista.length>90?`<p class="small" style="padding:0 16px 12px">Se muestran los 90 actores con más apariciones. Usá los filtros para ver el resto.</p>`:""}</section>`
+   :`<section class="pdbox"><div class="tw"><table class="htab pdtab"><thead><tr><th>Actor</th><th>Tipo</th><th>Relación</th><th class="n">Esta semana</th><th class="n">En total</th><th>Última vez</th></tr></thead><tbody>${lista.map(a=>{const r=pdRelDe(a,cid);return `<tr data-pdsel="${esc(a.id)}" class="${a.id===ui.pdSel?"on":""}" tabindex="0"><td><b>${esc(a.nombre)}</b><small>${esc([a.cargo,a.organizacion].filter(Boolean).join(" · "))}</small></td><td>${esc(lab(PD_TIPOS,a.tipo||"persona"))}</td><td>${r?`<span class="pdr r-${r}">${esc(lab(PD_REL,r))}</span>`:`<span class="small">Sin definir</span>`}</td><td class="n">${pdRec(a)||"—"}</td><td class="n">${a.menciones||"—"}</td><td>${a.ultimaVez?esc(fechaCorta(a.ultimaVez)):"—"}</td></tr>`}).join("")||`<tr><td colspan="6" class="small">No hay actores con esos filtros.</td></tr>`}</tbody></table></div></section>`;
+  return h+`<div class="pdgrid"><div class="pdmain">${cuerpo}${pdDecidir(cid)}</div>${pdFicha(cid)}</div>`;
+}
+view.addEventListener("click",e=>{
+  const g=s=>e.target.closest&&e.target.closest(s);let el;
+  if(routeOf().v!=="poder")return;
+  if(el=g("[data-pdtab]")){ui.pdTab=el.dataset.pdtab;render();return}
+  if(el=g("[data-pdsug]")){ui.pdSug=el.checked;render();return}
+  if(el=g("[data-pdnuevo]")){ui.pdNuevo=el.dataset.pdnuevo==="1";render();return}
+  if(el=g("[data-pdedit]")){ui.pdEdit=el.dataset.pdedit==="1";render();return}
+  if(el=g("[data-pdask]")){ui.confirm=el.dataset.pdask;render();return}
+  if(el=g("[data-pdquitar]")){pdGuardar(el.dataset.pdquitar,{estado:"descartado"});ui.pdSel="";ui.confirm="";render();return}
+  if(el=g("[data-pdrevtodo]")){ui.pdRevTodo=true;render();return}
+  if(el=g("[data-pdrel]")){const[c,v]=el.dataset.pdrel.split("|"),a=st.actores[ui.pdSel];if(!a)return;const rel={...(a.relaciones||{})};if(rel[c]===v)delete rel[c];else rel[c]=v;pdGuardar(ui.pdSel,{relaciones:rel});render();return}
+  if(el=g("[data-pdaprob]")){pdGuardar(el.dataset.pdaprob,{estado:"aprobado"});render();return}
+  if(el=g("[data-pdaprobmuchos]")){pdDetect().filter(a=>(a.menciones||0)>=3).forEach(a=>pdGuardar(a.id,{estado:"aprobado"}));toast("Actores aprobados");render();return}
+  if(el=g("[data-pddesc]")){pdGuardar(el.dataset.pddesc,{estado:"descartado"});render();return}
+  if(el=g("[data-pdvok]")){const v=st.vinculos[el.dataset.pdvok];if(v)pdGuardarV(el.dataset.pdvok,{...v,estado:"confirmado"});render();return}
+  if(el=g("[data-pdvno]")){const v=st.vinculos[el.dataset.pdvno];if(v)pdGuardarV(el.dataset.pdvno,{...v,estado:"descartado"});render();return}
+  if(el=g("[data-pdsel]")){const id=el.dataset.pdsel;ui.pdSel=ui.pdSel===id&&el.matches(".pdn")?"":id;ui.pdEdit=false;ui.confirm="";render();
+    if(ui.pdSel&&innerWidth<1100)setTimeout(()=>{const f=document.querySelector(".pdficha");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},60);return}
+});
+view.addEventListener("keydown",e=>{const n=e.target.closest&&e.target.closest("[data-pdsel]");if(n&&(e.key==="Enter"||e.key===" ")&&!n.matches("button")){e.preventDefault();n.click()}});
+view.addEventListener("change",e=>{const t=e.target;
+  if(t.matches("[data-pdcli]")){ui.pdCli=t.value;render()}
+  else if(t.matches("[data-pdtipo]")){ui.pdTipo=t.value;render()}
+  else if(t.matches("[data-pdrelf]")){ui.pdRelF=t.value;render()}
+  else if(t.matches("[data-pdfus]")&&t.value){const de=t.dataset.pdfus,en=t.value,a=st.actores[de],b=st.actores[en];if(!a||!b)return;
+    const fu=[...(b.fuentes||[]),...(a.fuentes||[]).filter(f=>!(b.fuentes||[]).some(x=>x.url===f.url))].slice(-12);
+    pdGuardar(en,{menciones:(b.menciones||0)+(a.menciones||0),fuentes:fu,ultimaVez:[b.ultimaVez||"",a.ultimaVez||""].sort().pop()});
+    pdGuardar(de,{estado:"fusionado",en});toast(`${a.nombre} quedó unido a ${b.nombre}`);render()}
+});
+view.addEventListener("submit",e=>{const fm=e.target,fd=Object.fromEntries(new FormData(fm).entries()),bl=()=>{if(document.activeElement)document.activeElement.blur()};
+  if(fm.id==="fpdq"){ui.pdQ=(fd.q||"").trim();bl();render()}
+  else if(fm.id==="fpdnota"){pdGuardar(ui.pdSel,{notas:(fd.notas||"").trim()});bl();toast("Nota guardada");render()}
+  else if(fm.id==="fpdedit"){const n=(fd.nombre||"").trim();if(!n)return;pdGuardar(ui.pdSel,{nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),barrio:(fd.barrio||"").trim()});ui.pdEdit=false;bl();render()}
+  else if(fm.id==="fpdvinc"){if(!ui.pdSel||!fd.con||fd.con===ui.pdSel)return;const id=pdIdVinc(ui.pdSel,fd.con,fd.tipo),old=st.vinculos[id]||{};pdGuardarV(id,{...old,a:[ui.pdSel,fd.con].sort()[0],b:[ui.pdSel,fd.con].sort()[1],tipo:fd.tipo,motivo:(fd.motivo||"").trim().slice(0,160)||old.motivo||"",estado:"confirmado",origen:old.origen||"equipo",cuenta:old.cuenta||0});bl();render()}
+  else if(fm.id==="fpdnuevo"){if(!db||!canWrite)return;const n=(fd.nombre||"").trim();if(!n)return;const id=pdIdActor(n),old=st.actores[id];
+    const nx=stamp({...(old||{menciones:0,fuentes:[],relaciones:{},notas:""}),nombre:n,tipo:fd.tipo,cargo:(fd.cargo||"").trim(),organizacion:(fd.organizacion||"").trim(),estado:"aprobado",origen:old?old.origen:"equipo"});
+    st.actores={...st.actores,[id]:nx};put(`actores/${id}`,nx);ui.pdNuevo=false;ui.pdSel=id;ui.pdTab="red";bl();toast("Actor cargado");render()}
+});
 /* ---------- Tareas y grabaciones del equipo de contenidos ---------- */
 const TAG=[["tarea","Tarea"],["grabacion","Grabación"],["reunion","Salida o reunión"],["otro","Otro"]];
 const AG_IC={tarea:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5.2 8.2 2 2 3.8-4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -3951,7 +4183,7 @@ function desconectar(){
   unsubCli.forEach(u=>{try{u()}catch(e){}});unsubCli=[];
   syncContAll(false);
   db=null;user=null;myId=null;canWrite=true;writeErr="";connErr="";pendientes=0;
-  st.clientes=[];st.equipo=[];st.names={};st.mdpAg={};st.mdpInf={};st.mdpErr="";st.mdpRobot=null;st.ok.clientes=false;
+  st.clientes=[];st.equipo=[];st.names={};st.mdpAg={};st.mdpInf={};st.mdpErr="";st.mdpRobot=null;st.actores={};st.vinculos={};st.pdRobot=null;st.ok.clientes=false;
   subscribeCliente();
 }
 window.cpoConectar=async function(api){
@@ -3975,6 +4207,9 @@ window.cpoConectar=async function(api){
   unsubBase.push(db.collection("mdpAgenda").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpAg=o;st.mdpErr="";render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
   unsubBase.push(db.collection("mdpInformes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.mdpInf=o;render()},e=>{console.error(e);st.mdpErr=(e&&e.code)||"error";render()}));
   unsubBase.push(db.doc("config/agendaMdp").onSnapshot(d=>{st.mdpRobot=d.exists?d.data():null;render()},()=>{}));
+  unsubBase.push(db.collection("actores").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.actores=o;render()},e=>console.error(e)));
+  unsubBase.push(db.collection("vinculos").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.vinculos=o;render()},e=>console.error(e)));
+  unsubBase.push(db.doc("config/mapaPoder").onSnapshot(d=>{st.pdRobot=d.exists?d.data():null;render()},()=>{}));
   unsubBase.push(db.doc("config/agendaFuentes").onSnapshot(d=>{st.mdpFtes=d.exists?(d.data().lista||[]):[];render()},()=>{}));
 };
 window.cpoSinSesion=function(){clearTimeout(connTimer);desconectar();sesion={estado:"fuera",correo:"",nombre:""};st.ok.clientes=true;setSave("err","Sin sesión");render()};

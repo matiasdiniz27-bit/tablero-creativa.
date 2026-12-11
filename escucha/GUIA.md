@@ -123,6 +123,18 @@ Nada llega al cliente sin pasar por el equipo. Cada informe se revisa en el tabl
 
 ---
 
+## Parte 6 · Mapa de poder (gratis)
+
+El robot lee las notas que ya analizó la Agenda Mar del Plata y saca los actores de la ciudad que aparecen (concejales, funcionarios, gremios, cámaras, clubes, sociedades de fomento, iglesias). También propone alianzas y conflictos entre ellos. Todo lo que encuentra queda como sugerencia hasta que el equipo lo aprueba en el tablero.
+
+1. Pegá la versión nueva de `robot.gs` en Código.gs y guardá.
+2. En el menú de funciones elegí `instalarPoder` y tocá Ejecutar. Crea solo la tarea del mapa de poder, que corre todos los días cerca de las 9.10. Las demás tareas quedan como están.
+3. Elegí `sembrarPoder` y tocá Ejecutar. Lee las notas de los últimos 30 días. Si el registro dice que quedaron notas sin leer, ejecutala otra vez y sigue desde donde quedó.
+4. En el tablero entrá a Mapa de poder, solapa Por revisar. Aprobá los actores que sirven, descartá los que no y uní los repetidos con "Es el mismo que…".
+5. En la ficha de cada actor marcá si es aliado, neutral o adversario de cada cliente y confirmá los vínculos que sugiere el robot.
+
+El robot nunca cambia lo que carga el equipo. No toca relaciones, notas ni datos editados, no vuelve a crear un actor descartado y respeta las uniones.
+
 ## Si aparece un error de Gemini
 
 El robot ya no se frena cuando Gemini falla. Guarda las menciones que encontró, las marca como **Sin valorar todavía** y las valora solo en la corrida siguiente. El tablero muestra un aviso amarillo con el motivo.

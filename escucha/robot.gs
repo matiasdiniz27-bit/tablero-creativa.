@@ -535,8 +535,11 @@ function fromFs(v) {
    día y también se puede ejecutar a mano. El tablero tiene el botón
    "Poner todo al día ahora" que hace lo mismo desde el navegador.
    ========================================================================= */
-const SCN_MAX_POR_CORRIDA = 8;   // escenarios por corrida, para no pasar los 6 minutos de Apps Script
+const SCN_MAX_POR_CORRIDA = 5;   // escenarios por corrida. Los análisis son largos y Apps Script corta a los 6 minutos
 const SCN_NIVELES = ['Nación', 'Provincia de Buenos Aires', 'Quinta sección electoral', 'General Pueyrredon'];
+/** Forma del análisis. Es el mismo texto que usa el tablero. */
+const SCN_FORMA = "{\"titulo\":\"nombre corto del escenario\",\"resumen\":\"qué pasa en este escenario, de 4 a 6 frases\",\"probabilidad\":\"baja|media|alta\",\"porQue\":\"por qué esa probabilidad, en 2 frases\",\"claves\":[\"conclusión que el cliente tiene que llevarse, una frase\"],\"niveles\":[{\"nivel\":\"uno de Nación, Provincia de Buenos Aires, Quinta sección electoral, General Pueyrredon\",\"lectura\":\"qué cambia en este nivel, de 3 a 4 frases\",\"mirar\":\"lo que define este nivel, una frase\",\"ganan\":[{\"quien\":\"espacio o dirigente\",\"por\":\"frase corta\"}],\"pierden\":[{\"quien\":\"\",\"por\":\"\"}]}],\"clientes\":[{\"id\":\"id del cliente\",\"efecto\":\"conviene|neutro|perjudica\",\"por\":\"por qué, de 2 a 3 frases\",\"estrategia\":\"la jugada que le conviene, de 3 a 4 frases\",\"mensaje\":\"eje de comunicación sugerido, una frase\",\"acercarse\":[\"con quién conviene acercarse y para qué\"],\"evitar\":[\"lo que no conviene hacer\"],\"decisiones\":[\"decisión concreta que conviene anticipar, con verbo\"],\"cuando\":\"hasta cuándo hay tiempo para decidir\"}],\"calendario\":[{\"fecha\":\"AAAA-MM-DD o AAAA-MM\",\"hito\":\"qué pasa o qué se define\",\"tipo\":\"dato|proyeccion\"}],\"variantes\":[{\"si\":\"condición extra que empieza con Si\",\"entonces\":\"cómo cambia el escenario y para quién, 1 o 2 frases\"}],\"senales\":[\"hecho observable que avisaría que este escenario se está dando\"],\"riesgos\":[\"riesgo o cosa que puede salir mal\"],\"datos\":[{\"texto\":\"afirmación en la que se apoya el análisis\",\"tipo\":\"dato|proyeccion\",\"fuente\":\"medio si es dato, vacío si es proyección\",\"fecha\":\"AAAA-MM-DD de publicación si es dato\"}]}\nIncluí los cuatro niveles en ese orden, de 2 a 5 ganan y pierden por nivel, todos los clientes, de 3 a 5 decisiones por cliente, de 1 a 3 en acercarse y en evitar, de 3 a 5 claves, de 4 a 8 hitos de calendario ordenados por fecha, de 2 a 4 variantes, de 4 a 6 señales, de 3 a 5 riesgos y de 6 a 10 datos.\nCada frase tiene que aportar algo concreto, un nombre, un plazo, un dato con fuente o una consecuencia. Separá siempre el dato con fuente de la proyección. Pensá como estratega que tiene que aconsejar al cliente qué hacer y cuándo.";
+const SCN_PROP_FIN = "Devolvé solo un JSON válido con esta forma {\"propuestos\":[{\"titulo\":\"nombre corto\",\"porQue\":\"qué novedad lo hace posible y por qué importa, 2 frases\",\"probabilidad\":\"baja|media|alta\",\"elecciones\":{\"id de la palanca\":\"id de la opción\"},\"otro\":\"supuesto que las palancas no cubren, o vacío\"}]}\nProponé de 6 a 8 escenarios distintos entre sí. Cada uno mueve entre 2 y 5 palancas. Incluí al menos uno de baja probabilidad y mucho impacto y al menos uno que use otro para algo que las palancas no cubren. Usá solo ids de la lista.";
 const SCN_REGLAS = 'Reglas de escritura obligatorias. Español rioplatense, tono humano y directo, frases cortas. Prohibido usar dos puntos en los textos. Nada de muletillas ni relleno. Evitá estructuras del tipo no es X sino Y. No inventes cifras, fechas, encuestas, cargos ni citas. Si algo no está en los datos o en una fuente que encontraste, marcalo como proyección.';
 
 /** Instala solo la tarea de escenarios, sin tocar las demás. Corre a las 9.30 y a las 17.30. */
@@ -570,12 +573,21 @@ function escenariosAlDia() {
       Logger.log('Situación de hoy actualizada · ' + P.base.length + ' hechos de los últimos ' + SCN_DIAS + ' días · ' + P.base.filter(b => b.nuevo).length + ' nuevos · ' + P.hist.length + ' viejos pasaron a antecedentes');
     } else Logger.log('Gemini trajo solo hechos viejos. La situación de hoy quedó como estaba.');
   } catch (e) { estado.error = 'Situación de hoy · ' + e.message.slice(0, 160); Logger.log(estado.error); }
-  // 2. Escenarios guardados, primero los que hace más que no se actualizan
+  // 2. Escenarios posibles según las novedades, para que el tablero los ofrezca
+  const ctx = scnContexto(base, historia, hoyS, corte, notas), pals = scnPalancas(cfg);
+  estado.propuestos = 0;
+  if (!geminiCaido) {
+    try {
+      const r = scnBuscar(scnPromptProp(ctx, pals)), L = scnLimpiarProp(r.j, pals);
+      if (L.length) { fsUpdate('config/escenarios', { propuestos: { lista: L, at: Date.now(), por: 'robot' } }); estado.propuestos = L.length; Logger.log('Escenarios posibles · Gemini propuso ' + L.length); }
+    } catch (e) { estado.error = (estado.error ? estado.error + ' · ' : '') + 'Escenarios posibles · ' + e.message.slice(0, 120); Logger.log(estado.error); }
+    Utilities.sleep(PAUSA_GEMINI_MS);
+  }
+  // 3. Escenarios guardados, primero los que hace más que no se actualizan
   const lista = fsList('escenarios').filter(d => d.data && d.data.analisis).sort((a, b) => (a.data.actualizado || a.data.at || 0) - (b.data.actualizado || b.data.at || 0));
   if (lista.length && !geminiCaido) {
-    const ctx = scnContexto(base, historia, hoyS, corte, notas), pals = scnPalancas(cfg);
     for (let i = 0; i < lista.length && i < SCN_MAX_POR_CORRIDA; i++) {
-      if (Date.now() - t0 > 4.3 * 60e3) break;
+      if (Date.now() - t0 > 3.8 * 60e3) break;   // cada análisis largo tarda hasta un minuto y medio
       const e = lista[i].data;
       try {
         const r = scnBuscar(scnPrompt(ctx, pals, e.elecciones || {}, e.otro || ''));
@@ -588,7 +600,7 @@ function escenariosAlDia() {
     estado.pendientes = Math.max(0, lista.length - estado.analizados);
   }
   try { fsUpdate('config/escenarios', { robot: estado }); } catch (e) { try { fsSet('config/escenarios', { robot: estado }); } catch (e2) { } }
-  Logger.log('Escenarios · situación ' + (estado.base ? 'actualizada' : 'sin cambios') + ' · ' + estado.analizados + ' escenarios analizados de ' + lista.length + (estado.error ? ' · ' + estado.error : ''));
+  Logger.log('Escenarios · situación ' + (estado.base ? 'actualizada' : 'sin cambios') + ' · ' + estado.propuestos + ' escenarios posibles · ' + estado.analizados + ' escenarios analizados de ' + lista.length + (estado.error ? ' · ' + estado.error : ''));
   if (estado.pendientes) Logger.log('Quedaron ' + estado.pendientes + ' escenarios para la próxima corrida. Si los querés ya, ejecutá probarEscenarios otra vez.');
 }
 
@@ -624,14 +636,26 @@ function scnLimpiarBase(l) {
 function scnPalancas(cfg) {
   const fijas = [
     ['nacion', 'Nación', 'Imagen del gobierno de Milei en 2027', [['sube', 'Llega en alza'], ['baja', 'Llega en caída']]],
+    ['economia', 'Nación', 'Economía al llegar a la elección', [['estable', 'Inflación baja y salarios que repuntan'], ['rebrota', 'Inflación en alza o recesión']]],
+    ['presiPj', 'Nación', 'Candidatura presidencial del peronismo', [['kicillof', 'Kicillof es el candidato'], ['otro', 'Va otro dirigente'], ['interna', 'Se define en una interna']]],
+    ['terceraVia', 'Nación', 'Frente de gobernadores y tercera vía', [['fuerte', 'Compite con candidato propio y crece'], ['debil', 'Se diluye o se suma a otro frente']]],
     ['pasoPba', 'Provincia de Buenos Aires', 'PASO bonaerenses', [['si', 'Se hacen el 8 de agosto'], ['no', 'Se suspenden']]],
     ['desdoble', 'Provincia de Buenos Aires', 'Calendario bonaerense', [['unif', 'Unificado con Nación el 24 de octubre'], ['desd', 'Desdoblado y adelantado']]],
     ['llaPro', 'Provincia de Buenos Aires', 'Alianza La Libertad Avanza y PRO', [['unida', 'Van juntos'], ['rota', 'Van separados']]],
+    ['santilli', 'Provincia de Buenos Aires', 'Candidatura de la alianza a gobernador', [['santilli', 'Santilli se confirma'], ['cambia', 'La alianza cambia de candidato']]],
     ['ucr', 'Provincia de Buenos Aires', 'Radicalismo', [['dentro', 'Entra a la alianza'], ['fuera', 'Va por afuera o se divide']]],
     ['peronismo', 'Provincia de Buenos Aires', 'Peronismo bonaerense', [['unido', 'Unido en un frente'], ['partido', 'Partido entre Kicillof y el kirchnerismo']]],
+    ['gobPj', 'Provincia de Buenos Aires', 'Candidatura peronista a gobernador', [['kicillof', 'La elige Kicillof'], ['cfk', 'La impone el kirchnerismo'], ['interna', 'Se define en PASO']]],
     ['reeleccion', 'Provincia de Buenos Aires', 'Reelección indefinida de intendentes', [['deroga', 'Se habilita'], ['sigue', 'Sigue el límite']]],
+    ['lista5', 'Quinta sección electoral', 'Cabeza de la lista seccional de la alianza', [['mdp', 'Un dirigente de Mar del Plata'], ['otro', 'Alguien de otro distrito de la sección']]],
+    ['lista5pj', 'Quinta sección electoral', 'Cabeza de la lista seccional del peronismo', [['mdp', 'Un dirigente de Mar del Plata'], ['otro', 'Alguien de otro distrito de la sección']]],
+    ['intend5', 'Quinta sección electoral', 'Intendentes de la sección en la campaña', [['juegan', 'Se ponen al frente'], ['cuidan', 'Cuidan su distrito y no se mojan']]],
     ['candMdp', 'General Pueyrredon', 'Candidatura a intendente de la alianza en Mar del Plata', [['paso', 'Se define en PASO'], ['dedo', 'Se define por acuerdo de cúpula']]],
-    ['montenegro', 'General Pueyrredon', 'Montenegro en el armado local', [['bendice', 'Bendice a un candidato'], ['prescinde', 'Queda al margen o enfrentado']]]
+    ['montenegro', 'General Pueyrredon', 'Montenegro en el armado local', [['bendice', 'Bendice a un candidato'], ['prescinde', 'Queda al margen o enfrentado']]],
+    ['pjMdp', 'General Pueyrredon', 'Candidatura peronista a intendente', [['unidad', 'Lista de unidad'], ['interna', 'Interna en PASO'], ['dividido', 'Van divididos']]],
+    ['gestion', 'General Pueyrredon', 'Gestión municipal al llegar a 2027', [['bien', 'Llega bien valorada'], ['mal', 'Llega mal valorada']]],
+    ['vecinal', 'General Pueyrredon', 'Opción vecinal o tercera lista local', [['fuerte', 'Aparece una opción fuerte'], ['no', 'No aparece']]],
+    ['concejo', 'General Pueyrredon', 'Concejo Deliberante después de 2027', [['retiene', 'El oficialismo retiene la mayoría'], ['pierde', 'El oficialismo la pierde']]]
   ].map(x => ({ id: x[0], nivel: x[1], q: x[2], op: x[3] }));
   return fijas.concat((cfg && cfg.palancas) || []);
 }
@@ -663,13 +687,23 @@ function scnPrompt(C, pals, el, otro) {
     'Clientes de la consultora (analizá a cada uno por su id)\n' + JSON.stringify(C.clientes) + '\n\n' +
     'Actores locales con más peso según el mapa del equipo\n' + JSON.stringify(C.actores) + '\n\n' +
     'Noticias políticas de los últimos 30 días leídas por el robot de la Agenda Mar del Plata. Son la fuente más fresca y tienen prioridad sobre lo que encuentres en Google\n' + JSON.stringify(C.notas) + '\n\n' +
-    'Devolvé solo un JSON válido, sin texto antes ni después, con esta forma\n' +
-    '{"titulo":"nombre corto del escenario","resumen":"qué pasa en este escenario en 3 o 4 frases","probabilidad":"baja|media|alta","porQue":"por qué esa probabilidad, en una frase",' +
-    '"niveles":[{"nivel":"uno de ' + SCN_NIVELES.join(', ') + '","lectura":"qué cambia en este nivel, 2 frases","ganan":[{"quien":"espacio o dirigente","por":"frase corta"}],"pierden":[{"quien":"","por":""}]}],' +
-    '"clientes":[{"id":"id del cliente","efecto":"conviene|neutro|perjudica","por":"por qué, 1 o 2 frases","decisiones":["decisión concreta que conviene anticipar, con verbo"],"cuando":"hasta cuándo hay tiempo para decidir"}],' +
-    '"senales":["hecho observable que avisaría que este escenario se está dando"],"riesgos":["riesgo o cosa que puede salir mal"],' +
-    '"datos":[{"texto":"afirmación en la que se apoya el análisis","tipo":"dato|proyeccion","fuente":"medio si es dato, vacío si es proyección","fecha":"AAAA-MM-DD de publicación si es dato"}]}\n' +
-    'Incluí los cuatro niveles en ese orden, de 1 a 4 ganan y pierden por nivel, todos los clientes, de 2 a 4 decisiones por cliente, de 3 a 5 señales, de 2 a 4 riesgos y de 4 a 8 datos.';
+    'Devolvé solo un JSON válido, sin texto antes ni después, con esta forma\n' + SCN_FORMA;
+}
+/** Pide a Gemini de 6 a 8 escenarios que valga la pena mirar según las novedades. */
+function scnPromptProp(C, pals) {
+  const lista = pals.map(p => ({ id: p.id, nivel: p.nivel, pregunta: p.q, opciones: (p.op || []).map(o => ({ id: o[0], texto: o[1] })) }));
+  return 'Sos el analista político senior de Creativa Política, consultora de comunicación política de Mar del Plata (quinta sección electoral de la provincia de Buenos Aires). ' + scnFechaTxt(C.hoy, C.corte) +
+    'Con la situación de hoy y las noticias proponé los escenarios para 2027 que el equipo tendría que analizar para anticipar decisiones. Pensá como estratega y cubrí también lo menos obvio. Buscá en Google las últimas novedades si hace falta.\n' + SCN_REGLAS + '\n\n' +
+    'Palancas del simulador, cada una con sus opciones\n' + JSON.stringify(lista) + '\n\n' +
+    'Situación de hoy según el equipo\n' + JSON.stringify(C.base) + '\n\n' +
+    'Noticias políticas de los últimos 30 días de la Agenda Mar del Plata\n' + JSON.stringify((C.notas || []).slice(0, 40)) + '\n\n' + SCN_PROP_FIN;
+}
+function scnLimpiarProp(j, pals) {
+  return ((j && j.propuestos) || []).filter(p => p && p.titulo).slice(0, 8).map(p => {
+    const el = {};
+    Object.keys(p.elecciones || {}).forEach(k => { const v = p.elecciones[k], q = pals.filter(x => x.id === k)[0]; if (q && (q.op || []).some(o => o[0] === v)) el[k] = v; });
+    return { titulo: String(p.titulo).slice(0, 120), porQue: String(p.porQue || '').slice(0, 400), probabilidad: ['baja', 'media', 'alta'].indexOf(p.probabilidad) >= 0 ? p.probabilidad : 'media', elecciones: el, otro: String(p.otro || '').slice(0, 400) };
+  }).filter(p => Object.keys(p.elecciones).length || p.otro);
 }
 function scnPromptBase(base, hoyS, corte, notas) {
   return 'Sos analista político de Creativa Política en Mar del Plata. ' + scnFechaTxt(hoyS, corte) +
@@ -688,7 +722,7 @@ function scnBuscar(prompt) {
   for (const modelo of modelos) {
     const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', {
       method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
-      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3 } })
+      payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3, maxOutputTokens: 16384 } })
     });
     if (res.getResponseCode() !== 200) { if (res.getResponseCode() === 429 || res.getResponseCode() >= 500) Utilities.sleep(10000); continue; }
     const d = JSON.parse(res.getContentText()), c = (d.candidates || [])[0] || {};

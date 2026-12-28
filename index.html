@@ -1541,6 +1541,58 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 @media (max-width:720px){.pdmz-h,.pdmz-r{grid-template-columns:64px repeat(3,minmax(0,1fr));gap:5px}.pdmz{padding:10px}.pdmz-cel>small{display:none}.pdmz-f{font-size:.68rem}.pdchip{border-radius:8px;font-size:.72rem;padding:3px 7px}}
 @media (max-width:1100px){.pdgrid{grid-template-columns:minmax(0,1fr)}.pdficha{position:static;max-height:none}}
 @media (max-width:720px){.pdfil,.pdfg,.pddec-g{grid-template-columns:minmax(0,1fr)}.pdsvg{overflow-x:auto;-webkit-overflow-scrolling:touch}.pdsvg svg{min-width:760px}.pdchk{margin-left:0}.pdtab th:nth-child(2),.pdtab td:nth-child(2),.pdtab th:nth-child(7),.pdtab td:nth-child(7){display:none}}
+/* Protocolo de crisis */
+.crbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:16px;min-width:0}
+.crbox>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.crbox h3{font-size:1rem;font-weight:650;font-family:var(--f-body)}
+.crbox h4{font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-family:var(--f-body)}
+.crpad{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.crform{border-color:var(--crit)}
+.crfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crqs{display:flex;flex-direction:column;gap:8px}
+.crq{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md,10px);cursor:pointer}
+.crq input{margin-top:3px;accent-color:var(--crit)}.crq b{display:block;font-weight:600}.crq small,.crpaso small,.crrol small{display:block;color:var(--muted);font-size:.8rem;line-height:1.4}
+.crseg button.nv1[aria-pressed="true"]{background:var(--warn-soft);color:var(--warn)}
+.crseg button.nv2[aria-pressed="true"],.crseg button.nv3[aria-pressed="true"]{background:var(--crit-soft);color:var(--crit)}
+.crgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.crban{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;padding:18px 20px;border-radius:var(--r-lg);margin-bottom:16px;border:1px solid var(--crit);background:var(--crit-soft)}
+.crban.nv1{border-color:var(--warn);background:var(--warn-soft)}
+.crban h2{font-size:1.35rem;margin:6px 0 4px;font-family:var(--f-body);font-weight:700;color:var(--fg)}
+.crban p{margin:0;color:var(--fg-2);font-size:.9rem}.crban .crque{margin-top:8px;max-width:80ch;color:var(--fg)}
+.crban-a{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.crnv{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--crit);color:#fff}
+.crban.nv1 .crnv,.crnv.nv1{background:var(--warn)}
+.crnv.sm{font-size:.62rem;padding:2px 8px;margin-right:6px}
+.crks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.crk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px}
+.crk b{display:block;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}.crk span{font-size:.8rem;color:var(--muted)}
+.crk.crit b{color:var(--crit)}.crk.warn b{color:var(--warn)}
+.crfases{display:flex;flex-direction:column}
+.crfase{padding:12px 16px;border-bottom:1px solid var(--line)}.crfase:last-child{border-bottom:0}
+.crfase>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.crfase h3{font-size:1rem;margin:0}.crft{font-size:.68rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.crfe{font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--fg-2)}
+.crfase.atr .crfe{background:var(--crit-soft);color:var(--crit)}.crfase.lista .crfe{background:var(--ok-soft);color:var(--ok)}
+.crfase ul{list-style:none;margin:0;padding:0}.crfase>ul>li{padding:6px 0}
+.crpaso{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.crpaso input{margin-top:4px;width:17px;height:17px;accent-color:var(--ok);flex:none}
+.crpaso b{font-weight:600}.crfase li.ok .crpaso b{text-decoration:line-through;color:var(--muted)}
+.crpaso .crquien{color:var(--ok)}
+.crsub,.crfase ul.crsub{list-style:none;margin:6px 0 0 27px;padding:0;display:flex;flex-direction:column;gap:4px}.crsub li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.crsub small{color:var(--muted)}
+.craviso .crsub{margin-left:0}
+.crsubp{margin:4px 0 0 27px}
+.crdh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.crdh h4{margin:0}
+.crdst button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.crmk{margin-bottom:8px}
+.crqa{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:10px}.crqa li{display:flex;flex-direction:column;gap:6px}
+.crroles{display:flex;flex-direction:column;gap:10px}
+.crrol{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.crlogf{display:flex;gap:8px}.crlogf .in{flex:1;min-width:0}
+.crlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.crlog li{border-left:2px solid var(--line);padding-left:10px}.crlog p{margin:2px 0 0;font-size:.9rem}
+.craviso{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:12px 16px;border-color:var(--crit);background:var(--crit-soft)}
+.crcomo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.crcomo b{display:block;font-size:1rem;margin:2px 0}.crcomo small{color:var(--muted);font-size:.82rem;line-height:1.45}
+.crhist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.crhist small{display:block;color:var(--muted);margin-top:3px}.crhist p{margin:4px 0 0}
+@media (max-width:1100px){.crgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.crfg,.crcomo{grid-template-columns:minmax(0,1fr)}.crks{grid-template-columns:repeat(2,minmax(0,1fr))}.crban-a{align-items:flex-start}.crrol{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="bgfx" aria-hidden="true"><canvas id="bgfx"></canvas></div>
@@ -1852,7 +1904,7 @@ const resolved=x=>x&&(x.estado==="hecha"||x.estado==="no-aplica");
    de esta pantalla (cliente elegido, quién trabaja, tema y efectos). */
 let db=null,user=null,myId=null,canWrite=true,connErr="",writeErr="";
 let sesion={estado:"cargando",correo:"",nombre:""},unsubBase=[],connTimer=0;
-const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,mdpFtes:[],actores:{},vinculos:{},pdRobot:null,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
+const st={clientes:[],cid:ls.get("cpo:cid",""),equipo:[],tareas:{},fichas:{},cierre:{},entreg:{},eventos:{},plan:{},conf:{},men:{},menLoaded:false,menAt:0,mdpAg:{},mdpInf:{},mdpErr:"",mdpRobot:null,mdpFtes:[],actores:{},vinculos:{},pdRobot:null,bita:[],inf:[],cont:{},contAll:{},agenda:{},agAll:{},crAll:{},ideas:{},cuentas:{},ok:{clientes:false,cliente:false},names:{}};
 let como=ls.get("cpo:como","");
 const ui={sub:{},open:new Set(),filtro:{},verArch:false,nuevo:false,editCli:false,confirm:"",mes:"",dia:"",calModo:"mes",calFiltro:"todo",evEdit:"",evDraft:null,planMsg:"",menEdit:"",menDraft:null,menWarn:"",menF:"todas",menQ:"",radEdit:false,radDraft:null,tlSel:null,tlDraft:null,tlWarn:"",tlZoom:"meses",tlCenter:false,justDragged:false,menNew:new Set(),menAcc:false,menAlc:"",menPlat:"",menTag:"",menDesde:"",menHasta:"",menLim:60,menImp:null,menPer:"dia",menResDia:"",bustT0:0,mdpTab:"hoy",mdpDia:"",mdpAmb:"",mdpCli:"",mdpInf:"",mdpInfTipo:"",mdpInfEdit:"",mdpInfDraft:null,mdpForm:false,mdpDraft:null,mdpOpen:new Set()};
 let unsubCli=[],pendientes=0,dirty=false;
@@ -1933,7 +1985,7 @@ async function resolveNames(){
 /* ---------- Render ---------- */
 const view=$("#view");
 const dis=()=>canWrite&&db?"":" disabled";
-function routeOf(){const h=(location.hash||"#hoy").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["hoy","poder","panel","cliente","calendario","linea","menciones","contenidos","equipo","tres-meses","reglas","opciones","mdp"].includes(h))return{v:h};return{v:"panel"}}
+function routeOf(){const h=(location.hash||"#hoy").slice(1);if(/^fase-[1-6]$/.test(h))return{v:"fase",n:+h.slice(5)};if(["hoy","poder","panel","cliente","calendario","linea","menciones","crisis","contenidos","equipo","tres-meses","reglas","opciones","mdp"].includes(h))return{v:h};return{v:"panel"}}
 /* Clientes ocultos solo en este navegador (los gestiona el módulo del mapa) */
 function ocultosLocales(){try{const l=JSON.parse(localStorage.getItem("cpo_clientes_ocultos_tablero")||"[]");return new Set((Array.isArray(l)?l:[]).map(o=>o&&o.id))}catch(e){return new Set()}}
 function drawTop(){
@@ -1979,6 +2031,7 @@ function render(){
   else if(r.v==="calendario")h+=calendario();
   else if(r.v==="linea")h+=linea();
   else if(r.v==="menciones")h+=menciones();
+  else if(r.v==="crisis")h+=crisis();
   else if(r.v==="contenidos")h+=contenidos();
   else if(r.v==="cliente")h+=cliente();
   else h+=fase(F[r.n-1]);
@@ -2580,16 +2633,17 @@ const IC={
   team:SV('<circle cx="7.5" cy="7.5" r="2.5"/><circle cx="14" cy="8.5" r="2"/><path d="M2.8 16c.6-2.6 2.5-4 4.7-4s4.1 1.4 4.7 4M12.5 12.3c2.2-.4 4 .8 4.7 3.2"/>'),
   clock:SV('<circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.8 1.8"/>'),
   book:SV('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H16v12.5H5.5A1.5 1.5 0 0 0 4 17z"/><path d="M4 17a1.5 1.5 0 0 1 1.5-1.5H16V17"/>'),
+  alerta:SV('<path d="M10 3 17.5 16.5h-15z"/><path d="M10 8.5v3.5M10 14.3v.2"/>'),
   gear:SV('<circle cx="10" cy="10" r="2.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/>')
 };
-const CRUMB={hoy:["Creativa Política","Hoy"],poder:["Creativa Política","Mapa de poder"],panel:["Creativa Política","Clientes"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],mdp:["Creativa Política","Agenda Mar del Plata"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"]};
+const CRUMB={hoy:["Creativa Política","Hoy"],poder:["Creativa Política","Mapa de poder"],panel:["Creativa Política","Clientes"],equipo:["Método","Equipo"],"tres-meses":["Método","Campaña de tres meses"],reglas:["Método","Reglas del equipo"],opciones:["Configuración","Opciones"],mdp:["Creativa Política","Agenda Mar del Plata"],cliente:[null,"Resumen del cliente"],calendario:[null,"Calendario"],contenidos:[null,"Contenidos"],linea:[null,"Línea de tiempo"],menciones:[null,"Menciones"],crisis:[null,"Protocolo de crisis"]};
 function drawSide(id){
   const c=cli(),nav=$("#sidenav");if(!nav)return;
   const it=(r,label,icon,extra)=>`<a class="navi${r===id?" on":""}" href="#${r}"${r===id?' aria-current="page"':""} title="${esc(label)}">${icon}<span class="nl">${esc(label)}</span>${extra||""}</a>`;
   const acc=st.cid?menList().filter(pideAccion).length:0,mdpB=mdpInfList().filter(x=>x.estado==="borrador").length;
   const hc=hoyCuenta();
   nav.innerHTML=`<div class="ng"><span class="nh">Monitoreo</span>${it("hoy","Hoy",IC.sun,hc?`<span class="nbadge urg" title="Pendientes con prioridad">${hc}</span>`:"")}${it("mdp","Agenda Mar del Plata",IC.news,mdpB?`<span class="nbadge" title="Informes para revisar">${mdpB}</span>`:"")}${it("poder","Mapa de poder",IC.red,pdDetect().length?`<span class="nbadge" title="Actores para revisar">${pdDetect().length}</span>`:"")}${it("panel","Clientes",IC.home)}</div>
-  <div class="ng"><span class="nh">${c?esc(c.nombre):"Sin cliente elegido"}</span>${it("cliente","Resumen",IC.user)}${it("calendario","Calendario",IC.cal)}${it("linea","Línea de tiempo",IC.line)}${it("menciones","Menciones",IC.men,acc?`<span class="nbadge" title="Menciones que piden acción">${acc}</span>`:"")}${it("contenidos","Contenidos",IC.cont,st.cid&&contAlertas()?`<span class="nbadge" title="Piezas atrasadas, sin aprobar o con cambios pedidos">${contAlertas()}</span>`:"")}</div>
+  <div class="ng"><span class="nh">${c?esc(c.nombre):"Sin cliente elegido"}</span>${it("cliente","Resumen",IC.user)}${it("calendario","Calendario",IC.cal)}${it("linea","Línea de tiempo",IC.line)}${it("menciones","Menciones",IC.men,acc?`<span class="nbadge" title="Menciones que piden acción">${acc}</span>`:"")}${it("crisis","Crisis",IC.alerta,st.cid&&crActiva(st.cid)?`<span class="nbadge urg" title="Crisis en curso">!</span>`:"")}${it("contenidos","Contenidos",IC.cont,st.cid&&contAlertas()?`<span class="nbadge" title="Piezas atrasadas, sin aprobar o con cambios pedidos">${contAlertas()}</span>`:"")}</div>
   <div class="ng"><span class="nh">Fases</span>${F.map(f=>{const p=faseProg(f),cl=st.cid&&p.c===p.ct;return it("fase-"+f.n,SHORT[f.n],`<span class="nnum${cl?" done":""}" aria-hidden="true">${cl?"✓":f.n}</span>`,`<span class="nmini" aria-hidden="true"><span style="width:${st.cid?Math.round(p.h/p.ht*100):0}%"></span></span>`)}).join("")}</div>
   <div class="ng"><span class="nh">Método</span>${it("equipo","Equipo",IC.team)}${it("tres-meses","Campaña de tres meses",IC.clock)}${it("reglas","Reglas del equipo",IC.book)}</div>`;
   const o=$("#nav-opciones");if(o){o.classList.toggle("on",id==="opciones");if(id==="opciones")o.setAttribute("aria-current","page");else o.removeAttribute("aria-current")}
@@ -3070,13 +3124,204 @@ function agTodos(){
 function syncContAll(on){
   const key=on?st.clientes.filter(c=>c.estado!=="archivado").map(c=>c.id).join(","):"";
   if(on===contAllOn&&key===contAllKey)return;contAllOn=on;contAllKey=key;
-  unsubContAll.forEach(u=>{try{u()}catch(e){}});unsubContAll=[];st.contAll={};st.agAll={};
+  unsubContAll.forEach(u=>{try{u()}catch(e){}});unsubContAll=[];st.contAll={};st.agAll={};st.crAll={};
   if(!on||!db)return;
   st.clientes.filter(c=>c.estado!=="archivado").forEach(c=>{
     unsubContAll.push(db.collection(`clientes/${c.id}/contenidos`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.contAll={...st.contAll,[c.id]:o};render()},e=>console.error(e)));
     unsubContAll.push(db.collection(`clientes/${c.id}/agenda`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.agAll={...st.agAll,[c.id]:o};render()},e=>console.error(e)));
+    unsubContAll.push(db.collection(`clientes/${c.id}/crisis`).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());st.crAll={...st.crAll,[c.id]:o};render()},e=>console.error(e)));
   });
 }
+/* ---------- Protocolo de crisis ----------
+   Cada crisis vive en clientes/{id}/crisis/{crisisId} y el comité fijo de cada
+   cliente en clientes/{id}/config/crisis. No depende del Mapa de poder. */
+const CR_NIV=[[1,"Alerta","Tema chico o que recién arranca. Se vigila y se deja lista la respuesta."],[2,"Crisis","Lo levantan medios locales o crece en redes. El comité responde en el día."],[3,"Crisis grave","Medios nacionales, causa judicial o riesgo para la candidatura o la gestión. Todo el equipo en esto."]];
+const CR_ORI=[["prensa","Nota de prensa"],["redes","Redes sociales"],["judicial","Denuncia o causa judicial"],["filtracion","Filtración, audio o chat"],["propio","Dicho del cliente o del equipo"],["gestion","Hecho de gestión"],["otro","Otro"]];
+const CR_ROL=[["decide","Decide","Tiene la última palabra sobre qué se dice"],["vocero","Vocero","La única voz pública mientras dure"],["redaccion","Redacción","Escribe la declaración y las respuestas"],["monitoreo","Monitoreo","Sigue medios y redes y avisa cada cambio"],["legal","Abogado","Lee todo antes de publicar si hay causa o denuncia"]];
+const CR_DEC=[["borrador","Borrador"],["revision","Para aprobar"],["aprobada","Aprobada"],["publicada","Publicada"]];
+const CR_RES=[["contenida","Se contuvo sin daño"],["menor","Daño menor"],["serio","Daño serio"]];
+/* [clave, paso, cómo, nivel mínimo en el que aplica] */
+const CR_FASES=[
+ {k:"contener",t:"Primera hora",s:"Contener",meta:60,pasos:[
+  ["hechos","Confirmar qué pasó","Quién, qué, cuándo y qué está documentado. Separar los hechos de las versiones.",1],
+  ["cliente","Hablar con el cliente","Contarle lo que se sabe y pedirle que no declare ni publique hasta tener la posición.",1],
+  ["comite","Convocar al comité","Avisar a cada rol del comité y fijar la próxima reunión.",2],
+  ["pausa","Frenar publicaciones programadas","Revisar lo que sale en los próximos 3 días y frenar todo lo que pueda leerse mal.",1],
+  ["monitor","Activar el monitoreo","Seguir medios, redes y grupos cada hora y cargar cada mención en el tablero.",1]]},
+ {k:"responder",t:"Primeras 6 horas",s:"Responder",meta:360,pasos:[
+  ["posicion","Definir la posición","Reconocer, explicar, desmentir o no responder. Una sola línea para todo el espacio.",1],
+  ["legal","Revisión legal","Si hay denuncia, causa o datos de terceros, el abogado lee todo antes de publicar.",2],
+  ["espera","Publicar la declaración","Breve y sin especular. Qué se sabe, qué se está haciendo y cuándo habrá más.",1],
+  ["preguntas","Preparar las preguntas difíciles","Las que haría el periodista más duro, cada una con respuesta corta.",2],
+  ["internos","Avisar a aliados y al equipo propio","Que nadie del espacio hable por su cuenta. Mandarles la línea acordada.",2]]},
+ {k:"gestionar",t:"Primeros 3 días",s:"Gestionar",meta:4320,pasos:[
+  ["medios","Vocero en medios","Entrevista o conferencia según el nivel, con los mensajes clave ensayados.",2],
+  ["falsas","Corregir información falsa","Responder con prueba cada dato equivocado que circule.",1],
+  ["parte","Parte diario al cliente","Qué se dijo, cómo evoluciona y qué sigue.",3],
+  ["agenda","Volver a la agenda propia","Retomar la gestión con contenido positivo cuando baje la ola.",1]]},
+ {k:"cerrar",t:"Al cerrar",s:"Aprender",meta:0,pasos:[
+  ["balance","Balance con el cliente","Qué funcionó, qué no y qué daño quedó.",1],
+  ["lecciones","Anotar lecciones","Ajustar el comité y las respuestas para la próxima.",1]]}
+];
+function crLista(cid){return Object.entries((st.crAll||{})[cid]||{}).map(([id,x])=>({id,cid,...x}))}
+function crActiva(cid){return crLista(cid).filter(x=>x.estado==="activa").sort((a,b)=>(b.inicio||0)-(a.inicio||0))[0]||null}
+function crPasos(x){const n=x.nivel||2,out=[];CR_FASES.forEach(f=>f.pasos.forEach(p=>{if(p[3]<=n)out.push({f,k:p[0]})}));return out}
+function crHechos(x){const P=crPasos(x),ok=x.pasos||{};return{h:P.filter(p=>ok[p.k]).length,t:P.length}}
+function crDur(ms){const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+" min";const h=Math.floor(m/60);if(h<48)return h+" h"+(h<10&&m%60?" "+(m%60)+" min":"");return Math.round(h/24)+" días"}
+function crHora(ms){if(!ms)return"";try{return new Date(ms).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function crNiv(n){return CR_NIV.find(x=>x[0]===n)||CR_NIV[1]}
+function crPrep(){return (st.conf&&st.conf.crisis)||{}}
+function crNombre(k){const p=persona(k);return p?p.nombre:""}
+function crGuardar(cid,id,cambios,nota){
+  if(!db||!canWrite||!cid||!id)return;
+  const prev=((st.crAll||{})[cid]||{})[id]||{},nx=stamp({...prev,...cambios});delete nx.id;delete nx.cid;
+  if(nota)nx.bita=[...(prev.bita||[]),{at:Date.now(),autor:como||"",txt:String(nota).slice(0,600)}].slice(-300);
+  st.crAll={...st.crAll,[cid]:{...((st.crAll||{})[cid]||{}),[id]:nx}};put(`clientes/${cid}/crisis/${id}`,nx);
+}
+/* Señal temprana: menciones negativas del cliente elegido en las últimas 48 horas */
+function crSenal(){if(!st.cid)return[];const d=addD(hoy(),-2);return menList().filter(m=>m.tono==="negativo"&&m.fecha>=d)}
+function crMenDesde(x){const d=new Date(x.inicio||Date.now()),f=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");return menList().filter(m=>m.fecha>=f)}
+function crAlertasHoy(act){const out=[];
+  act.forEach(c=>{const x=crActiva(c.id);if(!x)return;const dec=(x.decl||{}).estado||"borrador",{h,t}=crHechos(x);
+    out.push({sev:0,k:"crisis",cid:c.id,id:x.id,tit:"Crisis en curso · "+(x.titulo||"sin título"),det:`${crNiv(x.nivel)[1]} · hace ${crDur(Date.now()-(x.inicio||Date.now()))} · ${dec==="publicada"?"declaración publicada":"falta publicar la declaración"} · ${h} de ${t} pasos`,tipo:"Crisis"})});
+  if(st.cid&&!crActiva(st.cid)){const s=crSenal();if(s.length>=3)out.push({sev:1,k:"crisis",cid:st.cid,tit:`Posible crisis · ${s.length} menciones negativas en 48 horas`,det:s[0].titulo||"Revisalas y decidí si activar el protocolo",tipo:"Crisis"})}
+  return out}
+function crDeclBase(c,x){const n=(c&&c.nombre)||"El cliente";
+  return `${n} tomó conocimiento de lo que se publicó en las últimas horas. Estamos reuniendo todos los datos para dar una respuesta completa y seria. Mientras tanto ${x.nivel>=2?"pusimos a disposición toda la información que nos pidan":"seguimos trabajando con normalidad"}. Vamos a informar novedades antes de las 20 horas.`}
+function crClasif(){const q=ui.crQ||{};let n=1;const s=(q.medios?1:0)+(q.redes?1:0)+(q.grave?1:0);if(s>=2)n=2;if(q.grave&&(q.medios||q.redes))n=3;if(q.grave&&n<2)n=2;if(s===3)n=3;return n}
+function crBorrador(){const fm=document.getElementById("fcrnueva");if(fm)ui.crDr={titulo:fm.titulo.value,link:fm.link.value,que:fm.que.value,origen:fm.origen.value}}
+function crForm(){
+  const dr=ui.crDr||{};
+  const sen=crSenal(),q=ui.crQ||{},n=ui.crNivel||crClasif();
+  const ck=(k,t,d)=>`<label class="crq"><input type="checkbox" data-crq="${k}"${q[k]?" checked":""}><span><b>${t}</b><small>${d}</small></span></label>`;
+  return `<form class="crbox crform" id="fcrnueva" data-hold><header><h3>Activar el protocolo</h3></header><div class="crpad">
+   <label class="f"><span>Qué pasó, en una línea</span><input class="in" name="titulo" maxlength="140" required placeholder="Ej. Denuncia por contratos en la Secretaría de Obras" value="${esc(dr.titulo||"")}"></label>
+   <div class="crfg"><label class="f"><span>Dónde empezó</span><select class="sel" name="origen">${CR_ORI.map(o=>`<option value="${o[0]}"${dr.origen===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label>
+   <label class="f"><span>Link a la nota o al posteo (opcional)</span><input class="in" name="link" type="url" maxlength="500" placeholder="https://" value="${esc(dr.link||"")}"></label></div>
+   <label class="f"><span>Lo que se sabe hasta ahora</span><textarea class="in" name="que" rows="3" maxlength="3000" placeholder="Hechos confirmados, quién lo publicó, qué dicen">${esc(dr.que||"")}</textarea></label>
+   <div><h4>Tres preguntas para medir la gravedad</h4><div class="crqs">${ck("medios","¿Lo levantó algún medio?","Diario, radio, tele o un portal con llegada")}${ck("redes","¿Crece en redes o lo toman otros políticos?","Se comparte, hay cuentas que lo empujan")}${ck("grave","¿Hay causa judicial o pone en duda la honestidad del cliente?","Denuncia, corrupción, violencia, datos falsos")}</div></div>
+   <div><h4>Nivel</h4><div class="seg crseg" role="group" aria-label="Nivel">${CR_NIV.map(v=>`<button type="button" class="nv${v[0]}" data-crnivel="${v[0]}" aria-pressed="${n===v[0]}">${v[1]}</button>`).join("")}</div><p class="small" style="margin-top:6px">${esc(crNiv(n)[2])}${ui.crNivel?"":" Lo sugiere el tablero según las respuestas, lo podés cambiar."}</p></div>
+   ${sen.length?`<p class="small">Se van a vincular las ${sen.length} menciones negativas de las últimas 48 horas.</p>`:""}
+   <div class="confirm"><button class="btn danger" type="submit">Activar protocolo</button><button class="btn grey" type="button" data-crnueva="0">Cancelar</button></div></div></form>`;
+}
+function crComite(roles,dest){
+  const ro=!(canWrite&&db),eq=st.equipo;
+  return `<div class="crroles">${CR_ROL.map(r=>{const v=(roles||{})[r[0]]||"";
+    const campo=r[0]==="legal"?`<input class="in" data-crrol="${dest}|${r[0]}" value="${esc(v)}" maxlength="80" placeholder="Nombre y teléfono"${ro?" disabled":""}>`
+     :`<select class="sel" data-crrol="${dest}|${r[0]}"${ro?" disabled":""}><option value="">Sin asignar</option>${eq.map(m=>`<option value="${esc(m.k)}"${m.k===v?" selected":""}>${esc(m.nombre)}</option>`).join("")}</select>`;
+    return `<label class="crrol"><span><b>${r[1]}</b><small>${r[2]}</small></span>${campo}</label>`}).join("")}</div>`;
+}
+function crPiezasProx(){const t=hoy(),t3=addD(t,3);return contLista().filter(p=>p.fecha&&p.fecha>=t&&p.fecha<=t3&&p.estado!=="publicado").sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))}
+function crSala(x){
+  const c=cli(),ro=!(canWrite&&db),ok=x.pasos||{},n=x.nivel||2,ahora=Date.now(),pas=ahora-(x.inicio||ahora),{h,t}=crHechos(x);
+  const d=x.decl||{},dest=d.estado||"borrador",pub=x.primeraResp,neg=crMenDesde(x).filter(m=>m.tono==="negativo").length,tot=crMenDesde(x).length;
+  const kp=(v,l,cl)=>`<div class="crk${cl?" "+cl:""}"><b>${v}</b><span>${l}</span></div>`;
+  const fases=CR_FASES.map(f=>{const P=f.pasos.filter(p=>p[3]<=n);if(!P.length)return"";const hh=P.filter(p=>ok[p[0]]).length,atr=f.meta&&pas>f.meta*6e4&&hh<P.length;
+    return `<section class="crfase${atr?" atr":""}${hh===P.length?" lista":""}"><header><div><span class="crft">${f.t}</span><h3>${f.s}</h3></div><span class="crfe">${hh===P.length?"Completa":atr?"Atrasada":hh+" de "+P.length}</span></header><ul>${P.map(p=>{const o=ok[p[0]];
+     let extra="";
+     if(p[0]==="pausa"&&!o){const L=crPiezasProx();extra=L.length?`<ul class="crsub">${L.slice(0,8).map(q=>`<li><button type="button" class="link" data-hoy="cont" data-hcid="${esc(st.cid)}" data-hid="${esc(q.id)}">${esc(q.titulo||"Pieza sin título")}</button><small>${esc(fechaCorta(q.fecha))}${q.hora?" · "+esc(q.hora):""}</small></li>`).join("")}</ul>`:`<p class="small crsubp">No hay publicaciones programadas para los próximos 3 días.</p>`}
+     if(p[0]==="monitor")extra=`<p class="small crsubp">${tot} ${tot===1?"mención cargada":"menciones cargadas"} desde que arrancó, ${neg} negativa${neg===1?"":"s"}. <a class="link" href="#menciones">Abrir Menciones</a></p>`;
+     return `<li class="${o?"ok":""}"><label class="crpaso"><input type="checkbox" data-crpaso="${p[0]}"${o?" checked":""}${ro?" disabled":""}><span><b>${p[1]}</b><small>${p[2]}</small>${o?`<small class="crquien">Hecho por ${esc(crNombre(o.autor)||"el equipo")} · ${esc(crHora(o.at))}</small>`:""}</span></label>${extra}</li>`}).join("")}</ul></section>`}).join("");
+  const qa=(x.qa&&x.qa.length?x.qa:[{p:"",r:""}]);
+  const msg=`<form class="crbox" id="fcrmsg" data-hold><header><h3>Qué decimos</h3><div class="confirm">${ro?"":`<button class="btn grey sm" type="button" data-crgemini${ui.crGem?" disabled":""}>${ui.crGem?"Redactando…":"Redactar con Gemini"}</button>`}<button class="btn grey sm" type="button" data-crcopiar>Copiar declaración</button></div></header><div class="crpad">
+    ${ui.crGemErr?`<p class="banner err">${esc(ui.crGemErr)}</p>`:""}
+    <div class="crdecl"><div class="crdh"><h4>Declaración</h4><div class="seg crseg crdst" role="group" aria-label="Estado de la declaración">${CR_DEC.map(e=>`<button type="button" data-crdec="${e[0]}" aria-pressed="${dest===e[0]}"${ro?" disabled":""}>${e[1]}</button>`).join("")}</div></div>
+     <textarea class="in" name="decl" id="crdecl" rows="5" maxlength="4000"${ro?" disabled":""}>${esc(d.texto!=null?d.texto:crDeclBase(c,x))}</textarea>
+     <p class="small">${dest==="aprobada"||dest==="publicada"?`Aprobada por ${esc(crNombre(d.aprobo)||"el equipo")} ${esc(crHora(d.aprobAt))}.`:"La aprueba quien decide en el comité, con el cliente, antes de publicarla."}${pub?` Publicada a las ${esc(crDur(pub-(x.inicio||pub)))} de arrancar.`:""}</p></div>
+    <div class="crfg"><div><h4>Mensajes clave</h4>${[0,1,2].map(i=>`<input class="in crmk" name="clave${i}" maxlength="220" placeholder="Mensaje ${i+1}" value="${esc((x.claves||[])[i]||"")}"${ro?" disabled":""}>`).join("")}</div>
+     <div><h4>Lo que no se dice</h4><textarea class="in" name="noDecir" rows="4" maxlength="1500" placeholder="Temas, nombres o palabras que el vocero evita"${ro?" disabled":""}>${esc(x.noDecir||"")}</textarea></div></div>
+    <div><h4>Preguntas difíciles</h4><ol class="crqa">${qa.map((q,i)=>`<li><input class="in" name="p${i}" maxlength="300" placeholder="Pregunta" value="${esc(q.p||"")}"${ro?" disabled":""}><textarea class="in" name="r${i}" rows="2" maxlength="800" placeholder="Respuesta corta"${ro?" disabled":""}>${esc(q.r||"")}</textarea></li>`).join("")}</ol>${ro?"":`<button class="btn grey sm" type="button" data-crqamas>Sumar pregunta</button>`}</div>
+    ${ro?"":`<div class="confirm"><button class="btn" type="submit">Guardar lo que decimos</button></div>`}</div></form>`;
+  const bita=(x.bita||[]).slice().reverse();
+  const lado=`<section class="crbox"><header><h3>Comité de esta crisis</h3></header><div class="crpad">${crComite(x.roles,"x")}</div></section>
+   <section class="crbox"><header><h3>Bitácora</h3><span class="small">Lo que se decidió y cuándo</span></header><div class="crpad">${ro?"":`<form id="fcrlog" data-hold class="crlogf"><input class="in" name="txt" maxlength="600" placeholder="Ej. El cliente aprobó desmentir. Llamó La Capital" required><button class="btn sm" type="submit">Anotar</button></form>`}
+    <ul class="crlog">${bita.slice(0,ui.crLogTodo?300:12).map(b=>`<li><span class="small">${esc(crHora(b.at))}${b.autor&&crNombre(b.autor)?" · "+esc(crNombre(b.autor)):""}</span><p>${esc(b.txt)}</p></li>`).join("")}</ul>${bita.length>12&&!ui.crLogTodo?`<button class="link" type="button" data-crlogtodo>Ver toda la bitácora</button>`:""}</div></section>`;
+  const cierre=ui.crCerrar?`<form class="crbox crform" id="fcrcerrar" data-hold><header><h3>Cerrar la crisis</h3></header><div class="crpad">
+    <label class="f"><span>Cómo terminó</span><select class="sel" name="resultado">${CR_RES.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("")}</select></label>
+    <label class="f"><span>Lecciones para la próxima</span><textarea class="in" name="lecciones" rows="3" maxlength="3000" placeholder="Qué haríamos distinto, qué funcionó">${esc(x.lecciones||"")}</textarea></label>
+    <div class="confirm"><button class="btn" type="submit">Cerrar y guardar en el historial</button><button class="btn grey" type="button" data-crcerrar="0">Seguir con la crisis</button></div></div></form>`:"";
+  return `<section class="crban nv${n}"><div class="crban-t"><span class="crnv">Nivel ${n} · ${esc(crNiv(n)[1])}</span><h2>${esc(x.titulo||"Crisis sin título")}</h2><p>${esc(lab(CR_ORI,x.origen||"otro"))} · activada ${esc(crHora(x.inicio))}${x.autor&&crNombre(x.autor)?" por "+esc(crNombre(x.autor)):""}${x.link?` · <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">ver dónde empezó ↗</a>`:""}</p>${x.que?`<p class="crque">${esc(x.que)}</p>`:""}</div>
+    ${ro?"":`<div class="crban-a"><div class="seg crseg" role="group" aria-label="Cambiar nivel">${CR_NIV.map(v=>`<button type="button" data-crsubir="${v[0]}" aria-pressed="${n===v[0]}">${v[1]}</button>`).join("")}</div><button class="btn grey sm" type="button" data-crcerrar="1">Cerrar la crisis</button></div>`}</section>
+   ${cierre}
+   <div class="crks">${kp(crDur(pas),"desde que arrancó")}${kp(pub?crDur(pub-(x.inicio||pub)):"Pendiente",pub?"hasta la primera respuesta":"primera respuesta, meta 6 h",pub?"":pas>6*36e5?"crit":"warn")}${kp(h+" de "+t,"pasos hechos")}${kp(neg,"menciones negativas desde el inicio",neg?"crit":"")}</div>
+   <div class="crgrid"><div class="crmain"><section class="crbox"><header><h3>Pasos del protocolo</h3><span class="small">${n===3?"Nivel 3, con todos los pasos":"Según el nivel "+n+". Si sube el nivel aparecen más pasos"}</span></header><div class="crfases">${fases}</div></section>${msg}</div><div class="crlado">${lado}</div></div>`;
+}
+function crisis(){
+  const c=cli(),cid=st.cid,ro=!(canWrite&&db),A=crActiva(cid);
+  const H=crLista(cid).filter(x=>x.estado==="cerrada").sort((a,b)=>(b.inicio||0)-(a.inicio||0));
+  let h=`<div class="head"><div><span class="eyebrow">Protocolo de crisis · ${esc(c.nombre||"")}</span><h1 class="sectitle" style="margin-top:6px">${A?"Crisis en curso":"Crisis"}</h1><p>${A?"Seguí los pasos en orden. Cada tilde queda firmada con tu nombre y la hora.":"Qué hacer, quién lo hace y qué se dice cuando el cliente queda en el centro de una mala noticia. El comité se arma antes, para no improvisar."}</p></div>
+   ${!A&&!ro&&!ui.crNueva?`<div class="confirm"><button class="btn danger" type="button" data-crnueva="1">Activar protocolo</button></div>`:""}</div>`;
+  if(A)return h+crSala(A);
+  if(ui.crNueva)h+=crForm();
+  const sen=crSenal();
+  if(sen.length>=3&&!ui.crNueva)h+=`<section class="crbox craviso"><div><b>${sen.length} menciones negativas en las últimas 48 horas</b><ul class="crsub">${sen.slice(0,4).map(m=>`<li>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(cort(m.titulo||"Mención",90))}</a>`:esc(cort(m.titulo||"Mención",90))}<small>${esc(m.medio||m.fuente||"")} · ${esc(fechaCorta(m.fecha))}</small></li>`).join("")}</ul></div>${ro?"":`<button class="btn danger sm" type="button" data-crnueva="1">Activar protocolo</button>`}</section>`;
+  const P=crPrep();
+  h+=`<div class="crgrid"><div class="crmain"><section class="crbox"><header><h3>Comité de crisis de ${esc(c.nombre||"este cliente")}</h3><span class="small">Se copia a cada crisis nueva</span></header><div class="crpad">${crComite(P.roles,"prep")}
+    <form id="fcrprep" data-hold><label class="f"><span>Datos de guardia</span><textarea class="in" name="notas" rows="3" maxlength="2000" placeholder="Teléfonos, horarios, quién reemplaza a quién, cuentas con contraseña de emergencia"${ro?" disabled":""}>${esc(P.notas||"")}</textarea></label>${ro?"":`<div class="confirm"><button class="btn sm" type="submit">Guardar</button></div>`}</form></div></section>
+   <section class="crbox"><header><h3>Cómo funciona</h3></header><div class="crpad crcomo">${CR_FASES.map(f=>`<div><span class="crft">${f.t}</span><b>${f.s}</b><small>${f.pasos.map(p=>p[1]).join(" · ")}</small></div>`).join("")}</div></section></div>
+   <div class="crlado"><section class="crbox"><header><h3>Historial</h3></header><div class="crpad">${H.length?`<ul class="crhist">${H.map(x=>`<li><div><span class="crnv sm nv${x.nivel||2}">${esc(crNiv(x.nivel)[1])}</span><b>${esc(x.titulo||"Sin título")}</b></div><small>${esc(crHora(x.inicio))} · duró ${esc(crDur((x.fin||x.inicio)-(x.inicio||0)))}${x.primeraResp?" · respuesta a las "+esc(crDur(x.primeraResp-x.inicio)):""} · ${esc(lab(CR_RES,x.resultado||"contenida"))}</small>${x.lecciones?`<p class="small">${esc(x.lecciones)}</p>`:""}</li>`).join("")}</ul>`:`<p class="small">Todavía no hubo crisis con este cliente.</p>`}</div></section></div></div>`;
+  return h;
+}
+function crValoresMsg(){const fm=document.getElementById("fcrmsg");if(!fm)return null;const fd=Object.fromEntries(new FormData(fm).entries());
+  const qa=[];for(let i=0;i<40;i++){if(!(("p"+i) in fd))break;const p=(fd["p"+i]||"").trim(),r=(fd["r"+i]||"").trim();if(p||r)qa.push({p,r})}
+  return{texto:(fd.decl||"").trim(),claves:[0,1,2].map(i=>(fd["clave"+i]||"").trim()),noDecir:(fd.noDecir||"").trim(),qa}}
+function crGuardarMsg(x,extra,nota){const v=crValoresMsg();if(!v)return;const d={...(x.decl||{}),texto:v.texto,...(extra||{})};crGuardar(st.cid,x.id,{decl:d,claves:v.claves,noDecir:v.noDecir,qa:v.qa},nota)}
+async function crGemini(x){
+  const c=cli()||{};ui.crGem=true;ui.crGemErr="";render();
+  const pr=`Sos asesor de comunicación de crisis de un político argentino. Escribí en español rioplatense, tono serio y humano, sin usar dos puntos ni frases hechas.
+Cliente ${c.nombre||""}${c.cargo?", "+c.cargo:""}${c.espacio?", "+c.espacio:""}${c.territorio?", "+c.territorio:""}.
+Crisis "${x.titulo||""}". Origen ${lab(CR_ORI,x.origen||"otro")}. Nivel ${x.nivel} de 3.
+Lo que se sabe ${x.que||"sin más datos"}.
+Devolvé solo JSON con esta forma {"declaracion":"texto de 60 a 110 palabras, sin admitir lo que no está confirmado, con qué se sabe, qué se está haciendo y cuándo habrá novedades","claves":["mensaje 1","mensaje 2","mensaje 3"],"preguntas":[{"p":"pregunta dura de un periodista","r":"respuesta corta y verdadera"}],"noDecir":"lo que el vocero debe evitar"}. Entre 5 y 7 preguntas.`;
+  try{const r=await geminiPedir([{text:pr}],true);if(!r||!r.declaracion)throw new Error("Gemini no devolvió una declaración. Probá de nuevo.");
+    const y=crActiva(st.cid)||x;crGuardar(st.cid,y.id,{decl:{...(y.decl||{}),texto:String(r.declaracion).slice(0,4000),estado:"borrador"},claves:(r.claves||[]).slice(0,3).map(s=>String(s).slice(0,220)),qa:(r.preguntas||[]).slice(0,12).map(q=>({p:String(q.p||"").slice(0,300),r:String(q.r||"").slice(0,800)})),noDecir:String(r.noDecir||"").slice(0,1500)},"Gemini redactó un borrador de declaración y preguntas");toast("Borrador listo para revisar")}
+  catch(e){ui.crGemErr=e.message||String(e)}
+  ui.crGem=false;render();
+}
+view.addEventListener("click",e=>{
+  if(routeOf().v!=="crisis")return;
+  const g=s=>e.target.closest&&e.target.closest(s);let el;const x=crActiva(st.cid);
+  if(el=g("[data-crnueva]")){ui.crNueva=el.dataset.crnueva==="1";ui.crQ={};ui.crNivel=0;ui.crDr=null;render();return}
+  if(el=g("[data-crnivel]")){crBorrador();ui.crNivel=+el.dataset.crnivel;render();return}
+  if(el=g("[data-crcerrar]")){ui.crCerrar=el.dataset.crcerrar==="1";render();return}
+  if(el=g("[data-crlogtodo]")){ui.crLogTodo=true;render();return}
+  if(!x)return;
+  if(el=g("[data-crsubir]")){const nv=+el.dataset.crsubir;if(nv!==x.nivel)crGuardar(st.cid,x.id,{nivel:nv},`Nivel cambiado a ${crNiv(nv)[1]}`);render();return}
+  if(el=g("[data-crdec]")){const es=el.dataset.crdec,ex={estado:es};if((es==="aprobada"||es==="publicada")&&!(x.decl||{}).aprobAt){ex.aprobo=como;ex.aprobAt=Date.now()}
+    const cb={};if(es==="publicada"&&!x.primeraResp)cb.primeraResp=Date.now();
+    crGuardarMsg(x,ex,"Declaración "+lab(CR_DEC,es).toLowerCase());if(cb.primeraResp){const ok={...(x.pasos||{}),espera:(x.pasos||{}).espera||{at:Date.now(),autor:como}};crGuardar(st.cid,x.id,{...cb,pasos:ok})}render();return}
+  if(el=g("[data-crqamas]")){crGuardarMsg(x);const y=crActiva(st.cid);crGuardar(st.cid,y.id,{qa:[...(y.qa||[]),{p:"",r:""}]});render();return}
+  if(el=g("[data-crcopiar]")){const t=(document.getElementById("crdecl")||{}).value||"";navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Declaración copiada"),()=>toast("No se pudo copiar"));return}
+  if(el=g("[data-crgemini]")){crGuardarMsg(x);crGemini(crActiva(st.cid));return}
+});
+view.addEventListener("change",e=>{
+  if(routeOf().v!=="crisis")return;const t=e.target;
+  if(t.dataset.crq){ui.crQ={...(ui.crQ||{}),[t.dataset.crq]:t.checked};t.blur();crBorrador();ui.crNivel=0;render();return}
+  if(t.dataset.crpaso){const x=crActiva(st.cid);if(!x)return;const k=t.dataset.crpaso,ok={...(x.pasos||{})};let nm="";CR_FASES.forEach(f=>f.pasos.forEach(p=>{if(p[0]===k)nm=p[1]}));
+    if(t.checked)ok[k]={at:Date.now(),autor:como};else delete ok[k];crGuardar(st.cid,x.id,{pasos:ok},(t.checked?"Hecho · ":"Desmarcado · ")+nm);render();return}
+  if(t.dataset.crrol){const[dest,r]=t.dataset.crrol.split("|"),v=t.value.trim();
+    if(dest==="prep"){const P=crPrep(),nx=stamp({...P,roles:{...(P.roles||{}),[r]:v}});st.conf={...st.conf,crisis:nx};put(`${base()}/config/crisis`,nx)}
+    else{const x=crActiva(st.cid);if(x)crGuardar(st.cid,x.id,{roles:{...(x.roles||{}),[r]:v}},`${lab(CR_ROL,r)} · ${r==="legal"?v||"sin asignar":crNombre(v)||"sin asignar"}`)}
+    render();return}
+});
+view.addEventListener("submit",e=>{
+  if(routeOf().v!=="crisis")return;const fm=e.target;
+  if(!["fcrnueva","fcrmsg","fcrlog","fcrprep","fcrcerrar"].includes(fm.id))return;e.preventDefault();
+  const fd=Object.fromEntries(new FormData(fm).entries());if(document.activeElement)document.activeElement.blur();
+  if(fm.id==="fcrnueva"){if(!db||!canWrite)return;const id=db.collection(`clientes/${st.cid}/crisis`).doc().id,n=ui.crNivel||crClasif(),ahora=Date.now();
+    const sen=crSenal().map(m=>m.id);
+    crGuardar(st.cid,id,{titulo:(fd.titulo||"").trim().slice(0,140),origen:fd.origen||"otro",link:(fd.link||"").trim(),que:(fd.que||"").trim(),nivel:n,estado:"activa",inicio:ahora,pasos:{},roles:{...(crPrep().roles||{})},menciones:sen,decl:{estado:"borrador"}},`Protocolo activado en nivel ${crNiv(n)[1]}`);
+    ui.crNueva=false;ui.crQ={};ui.crNivel=0;ui.crDr=null;toast("Protocolo activado");render();return}
+  if(fm.id==="fcrprep"){const P=crPrep(),nx=stamp({...P,notas:(fd.notas||"").trim()});st.conf={...st.conf,crisis:nx};put(`${base()}/config/crisis`,nx);toast("Datos de guardia guardados");render();return}
+  const x=crActiva(st.cid);if(!x)return;
+  if(fm.id==="fcrmsg"){crGuardarMsg(x,null,"Se actualizó lo que decimos");toast("Guardado");render();return}
+  if(fm.id==="fcrlog"){const tx=(fd.txt||"").trim();if(tx)crGuardar(st.cid,x.id,{},tx);render();return}
+  if(fm.id==="fcrcerrar"){const ok={...(x.pasos||{})};["balance","lecciones"].forEach(k=>{if(!ok[k]&&(k==="balance"||(fd.lecciones||"").trim()))ok[k]={at:Date.now(),autor:como}});
+    crGuardar(st.cid,x.id,{estado:"cerrada",fin:Date.now(),resultado:fd.resultado||"contenida",lecciones:(fd.lecciones||"").trim(),pasos:ok},"Crisis cerrada · "+lab(CR_RES,fd.resultado||"contenida"));ui.crCerrar=false;toast("Crisis cerrada y guardada en el historial");render();return}
+});
+/* El reloj de la crisis se actualiza cada minuto */
+setInterval(()=>{if(routeOf().v==="crisis"&&st.cid&&crActiva(st.cid))render()},60000);
+
 /* ---------- Hoy: lo urgente de todos los clientes en una sola pantalla ---------- */
 function hoyDatos(vivo){
   const t=hoy(),t7=addD(t,7),act=st.clientes.filter(c=>c.estado!=="archivado"),nom=id=>{const c=st.clientes.find(x=>x.id===id);return c?c.nombre:"Cliente"};
@@ -3093,6 +3338,7 @@ function hoyDatos(vivo){
     if(v)pend.push({sev:0,k:"cli",cid:c.id,tit:`${v} tarea${v>1?"s":""} del método vencida${v>1?"s":""}`,det:"Pasó la fecha comprometida",tipo:"Método"})});
   mdpInfList().filter(x=>x.estado==="borrador").slice(0,4).forEach(x=>pend.push({sev:1,k:"inf",tit:`Informe ${x.tipo==="semanal"?"semanal":"diario"} para revisar`,det:mdpNom(x.cid)+" · "+fechaCorta(x.fecha),tipo:"Informe"}));
   try{pdAlertas(act).forEach(x=>pend.push(x))}catch(e){console.error(e)}
+  try{crAlertasHoy(act).reverse().forEach(x=>pend.unshift(x))}catch(e){console.error(e)}
   if(st.cid){const acc=menList().filter(pideAccion);if(acc.length)pend.push({sev:1,k:"men",cid:st.cid,tit:`${acc.length} ${acc.length>1?"menciones piden":"mención pide"} respuesta`,det:acc[0].titulo||"",tipo:"Menciones"})}
   pend.forEach(x=>{x.cli=x.cid?nom(x.cid):x.k==="pd"?"Todos los clientes":"Agenda Mar del Plata"});
   pend.sort((a,b)=>a.sev-b.sev);
@@ -3130,7 +3376,7 @@ function hoyVista(){
 }
 /* Búsqueda rápida con Ctrl+K */
 function kItems(){
-  const out=[["hoy","Hoy","Pantalla"],["panel","Clientes","Pantalla"],["mdp","Agenda Mar del Plata","Pantalla"],["poder","Mapa de poder","Pantalla"],["cliente","Resumen del cliente","Pantalla"],["calendario","Calendario","Pantalla"],["linea","Línea de tiempo","Pantalla"],["menciones","Menciones","Pantalla"],["contenidos","Contenidos","Pantalla"],["equipo","Equipo","Método"],["tres-meses","Campaña de tres meses","Método"],["reglas","Reglas del equipo","Método"],["opciones","Opciones","Configuración"]].map(x=>({h:"#"+x[0],t:x[1],s:x[2]}));
+  const out=[["hoy","Hoy","Pantalla"],["panel","Clientes","Pantalla"],["mdp","Agenda Mar del Plata","Pantalla"],["poder","Mapa de poder","Pantalla"],["cliente","Resumen del cliente","Pantalla"],["calendario","Calendario","Pantalla"],["linea","Línea de tiempo","Pantalla"],["menciones","Menciones","Pantalla"],["crisis","Protocolo de crisis","Pantalla"],["contenidos","Contenidos","Pantalla"],["equipo","Equipo","Método"],["tres-meses","Campaña de tres meses","Método"],["reglas","Reglas del equipo","Método"],["opciones","Opciones","Configuración"]].map(x=>({h:"#"+x[0],t:x[1],s:x[2]}));
   F.forEach(f=>out.push({h:"#fase-"+f.n,t:`Fase ${f.n} · ${SHORT[f.n]}`,s:"Fase"}));
   st.clientes.filter(c=>c.estado!=="archivado").forEach(c=>out.push({cli:c.id,t:c.nombre||"Sin nombre",s:"Cliente"}));
   pdAprob().forEach(a=>out.push({pd:a.id,t:a.nombre,s:"Actor · "+lab(PD_TIPOS,a.tipo||"persona")}));
@@ -4037,7 +4283,7 @@ view.addEventListener("click",e=>{
   const g=e.target.closest.bind(e.target);let el;
   if(el=g("[data-abrir]")){const b=document.getElementById(el.dataset.abrir==="mapa"?"cpo-btn-abrir-mapa":"cpo-btn-abrir-redaccion");if(b)b.click();return}
   if(el=g("[data-hoymas]")){ui.hoyTodo=true;render();return}
-  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="pd"){if(cid)ui.pdCli=cid;ui.pdSel=id||"";ui.pdTab=id?"red":"revisar";ui.pdEdit=false;ui.pdTipo="";ui.pdRelF="";ui.pdQ="";location.hash="#poder";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
+  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="crisis"){if(cid)selectCliente(cid);location.hash="#crisis";render();return}if(k==="pd"){if(cid)ui.pdCli=cid;ui.pdSel=id||"";ui.pdTab=id?"red":"revisar";ui.pdEdit=false;ui.pdTipo="";ui.pdRelF="";ui.pdQ="";location.hash="#poder";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
   if(el=g("[data-cli]")){selectCliente(el.dataset.cli);location.hash="#cliente";return}
   if(ui.cMenuDia&&!g(".cmenu")&&!g("[data-cmenu]")){ui.cMenuDia="";if(!g("[data-cnew],[data-agnew],[data-cont],[data-ag]")){render();return}}
   if(el=g("[data-cmenu]")){ui.cMenuDia=ui.cMenuDia===el.dataset.cmenu?"":el.dataset.cmenu;render();return}

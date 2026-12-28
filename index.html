@@ -1352,6 +1352,12 @@ html.fx-fuera .bgfx{opacity:.7}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .esqueleto{grid-template-columns:repeat(2,1fr)}
 }
+/* Celular angosto. El título ya está en la barra de abajo y en la página, así el cliente elegido se lee entero */
+@media (max-width:480px){
+  .toprow .crumbs{display:none}
+  .toprow .ctl{flex:1 1 auto;min-width:0}
+  #cli{max-width:none;width:100%;min-width:0}
+}
 
 
 /* ===== Rediseño 2026. Tipografía sobria, superficies planas y pantalla Hoy ===== */
@@ -1443,6 +1449,13 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .htab td{min-width:0}.htab td:first-child{min-width:9rem}
 @media (max-width:980px){.hoy-grid{grid-template-columns:minmax(0,1fr)}.hk-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.hoyi{grid-template-columns:10px minmax(0,1fr) auto}.htipo{display:none}.hcli{max-width:110px}.hoye{grid-template-columns:52px minmax(0,1fr) auto}.hoye .hic{display:none}.htab th:nth-child(2),.htab td:nth-child(2),.htab th:nth-child(3),.htab td:nth-child(3),.htab th:nth-child(7),.htab td:nth-child(7){display:none}.htab td,.htab th{padding:10px 8px}.hpend>header .small{display:none}.htab th{letter-spacing:.02em;font-size:.6rem}.htab td:first-child{min-width:0}.hbox>header{padding:12px 14px 10px}}
+@media (max-width:480px){
+  /* Pendientes de Hoy. El título baja de renglón en vez de cortarse y el cliente va debajo */
+  .hoyi{grid-template-columns:10px minmax(0,1fr);align-items:start;row-gap:5px}
+  .hoyi .hdot{margin-top:6px}
+  .htx b,.htx small{white-space:normal}
+  .hoyi .hcli{grid-column:2;justify-self:start;max-width:100%}
+}
 /* Mapa de poder */
 .pdrob{margin:6px 0 0}
 .pdtabs{margin:16px 0 14px}
@@ -1949,6 +1962,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.matches&&(a.matches("textarea.live,input.live[type=text],input.live[type=url]")||(a.matches("input,textarea,select")&&a.closest("[data-hold]")))&&view.contains(a)){dirty=true;return}
   if(drag){dirty=true;return}
+  if(db&&sesion.estado==="dentro"&&st.ok.clientes)syncContAll(true);
   const y=scrollY;drawTop();const _tls=document.getElementById("tlscroll"),_sl=_tls?_tls.scrollLeft:null;
   const r=routeOf();let h=banners();
   if(sesion.estado==="fuera"||sesion.estado==="sin-acceso"){h+=r.v==="opciones"?opciones():pantallaAcceso()}
@@ -3212,7 +3226,7 @@ function pdMatriz(lista,cid){
   return h}
 /* Red. Distribución por fuerzas con semilla fija, para que el dibujo no salte entre pantallas */
 function pdLayout(nodos,aristas,W,H){
-  const key=nodos.map(n=>n.id).join(",")+"|"+aristas.map(e=>e.id).join(",");
+  const key=W+"x"+H+"|"+nodos.map(n=>n.id+(n.influencia||"")).join(",")+"|"+aristas.map(e=>e.id).join(",");
   if(ui.pdPosKey===key&&ui.pdPos)return ui.pdPos;
   const tipos=PD_TIPOS.map(t=>t[0]),P={},n=nodos.length;
   nodos.forEach((d,i)=>{const g=tipos.indexOf(d.tipo),ang=(g<0?0:g)/tipos.length*Math.PI*2+i*.37,r=Math.min(W,H)*.32*(0.55+0.45*((i*7919)%97)/97);P[d.id]={x:W/2+Math.cos(ang)*r,y:H/2+Math.sin(ang)*r}});
@@ -3223,10 +3237,20 @@ function pdLayout(nodos,aristas,W,H){
     aristas.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;let dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||.01,f=d*d/k*.9;F[e.a].x-=dx/d*f;F[e.a].y-=dy/d*f;F[e.b].x+=dx/d*f;F[e.b].y+=dy/d*f});
     nodos.forEach(d=>{const p=P[d.id],f=F[d.id];f.x+=(W/2-p.x)*.09*k/10;f.y+=(H/2-p.y)*.12*k/10;const m=Math.sqrt(f.x*f.x+f.y*f.y)||1;p.x=Math.max(85,Math.min(W-85,p.x+f.x/m*Math.min(m,temp)));p.y=Math.max(30,Math.min(H-42,p.y+f.y/m*Math.min(m,temp)))});
   }
+  /* Separa círculos y nombres que quedaron encimados. Cada actor ocupa una caja con su círculo y su etiqueta debajo */
+  const caja=d=>{const r=pdRadio(d),w=Math.max(r*2,Math.min(24,d.nombre.length)*6.6)+10;return{r,w,arr:r+4,ab:r+20}};
+  const C={};nodos.forEach(d=>C[d.id]=caja(d));
+  for(let it=0;it<160;it++){let mov=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=nodos[i].id,B=nodos[j].id,a=P[A],b=P[B],ca=C[A],cb=C[B];
+      const ox=(ca.w+cb.w)/2-Math.abs(a.x-b.x),oy=(a.y<b.y?ca.ab+cb.arr:cb.ab+ca.arr)-Math.abs(a.y-b.y);
+      if(ox<=0||oy<=0)continue;mov++;
+      if(ox<oy*1.4){const s=(a.x<b.x?-1:1)*ox/2;a.x+=s;b.x-=s}else{const s=(a.y<b.y?-1:1)*oy/2;a.y+=s;b.y-=s}}
+    nodos.forEach(d=>{const p=P[d.id],c=C[d.id];p.x=Math.max(c.w/2+4,Math.min(W-c.w/2-4,p.x));p.y=Math.max(c.arr+4,Math.min(H-c.ab-4,p.y))});
+    if(!mov)break}
   ui.pdPosKey=key;ui.pdPos=P;return P;
 }
 function pdRed(lista,cid){
-  const W=820,H=540,ids=new Set(lista.map(a=>a.id));
+  const W=820,H=Math.max(540,Math.min(980,Math.round(lista.length*11))),ids=new Set(lista.map(a=>a.id));
   const ar=pdVincs().filter(v=>ids.has(v.a)&&ids.has(v.b)&&(v.estado==="confirmado"||ui.pdSug));
   if(!lista.length)return `<div class="pdvac"><b>Todavía no hay actores en el mapa</b><p>Aprobá los que detectó el robot en la solapa Por revisar o cargá uno a mano.</p></div>`;
   const P=pdLayout(lista,ar,W,H),sel=ui.pdSel;
@@ -3508,7 +3532,7 @@ function ideasPanel(){
 }
 function contenidos(){
   const c=cli(),t=hoy(),todos=ui.cAlcance==="todos",nucleo=ui.cNucleo||"pub";
-  syncContAll(todos);
+  syncContAll(true);
   if(ui.cAbrirLuego&&st.cont[ui.cAbrirLuego]){ui.cNucleo="pub";ui.cEdit=ui.cAbrirLuego;ui.cDraft=null;ui.cAbrirLuego="";setTimeout(()=>{const f=document.getElementById("fcont");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},60)}
   if(ui.agAbrirLuego&&st.agenda[ui.agAbrirLuego]){ui.cNucleo="agenda";ui.agEdit=ui.agAbrirLuego;ui.agDraft=null;ui.agAbrirLuego="";setTimeout(()=>{const f=document.getElementById("fagenda");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})},60)}
   if(!ui.cMes)ui.cMes=t.slice(0,7);

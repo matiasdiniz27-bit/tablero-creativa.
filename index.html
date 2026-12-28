@@ -1497,6 +1497,23 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .scncmp td small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}.scnef{font-size:.76rem;font-weight:700}.scnef.e-conviene{color:var(--ok)}.scnef.e-perjudica{color:var(--crit)}
 @media (max-width:1100px){.scngrid{grid-template-columns:minmax(0,1fr)}.scnside{position:static}}
 @media (max-width:620px){.scnpal{grid-template-columns:minmax(0,1fr)}.scngp,.scndos{grid-template-columns:minmax(0,1fr)}.scnres>header{flex-direction:column}}
+.scntabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 6px;scrollbar-width:thin}
+.scntabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:9px 10px;font:inherit;font-size:.84rem;font-weight:600;color:var(--fg-2);cursor:pointer;margin-bottom:-1px}
+.scntabs button:hover{color:var(--fg)}.scntabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}.scntabs small{color:var(--muted);font-weight:500;margin-left:5px;font-size:.74rem}
+.scnpanel{min-height:120px}.scnres .scnpanel>.scnh:first-child,.scnpanel>.scndos .scnh{margin-top:12px}
+.scnclaves{margin:0;padding-left:22px;font-size:.92rem;line-height:1.5}.scnclaves li{margin-bottom:6px}
+.scnefl{list-style:none;margin:0;padding:0}.scnefl li{padding:7px 0;border-top:1px solid var(--line);font-size:.86rem;line-height:1.45}.scnefl li:first-child{border-top:0}.scnefl span:last-child{color:var(--fg-2)}
+.scnvar{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.scnvar>div{border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:10px 12px;font-size:.88rem}.scnvar p{margin:4px 0 0;font-size:.85rem;line-height:1.45;color:var(--fg-2)}
+.scncal{list-style:none;margin:8px 0 0 6px;padding:0;border-left:2px solid var(--line-2)}.scncal li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0 8px 16px;position:relative}
+.scncal li:before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--accent)}.scncal time{font-weight:700;font-size:.82rem}.scncal p{margin:0 0 4px;font-size:.88rem;line-height:1.45}
+.scnmsg{font-style:italic}.scnmirar{font-size:.82rem;margin:0 0 8px;padding:6px 10px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.scnres .scncli{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.scnnk{display:inline-block;min-width:18px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:.68rem;letter-spacing:0;text-align:center;margin-left:4px}
+.scnpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:4px 16px 16px}
+.scnpc{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}.scnpc header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.scnpc p{margin:0;font-size:.85rem;line-height:1.45;color:var(--fg-2)}.scnpc .scnsup{margin-top:0}.scnpc .pdchip{font-size:.72rem}.scnpc .confirm{margin-top:auto}.scnpc .scnprob{font-size:.7rem;padding:2px 8px}
+.scnpanel+.confirm{margin-top:14px}
+@media (max-width:620px){.scntabs{flex-wrap:nowrap;overflow-x:auto}.scnres .scncli{grid-template-columns:minmax(0,1fr)}.scncal li{grid-template-columns:minmax(0,1fr);gap:2px}}
 /* Mapa de poder */
 .pdrob{margin:6px 0 0}
 .pdtabs{margin:16px 0 14px}
@@ -3457,17 +3474,29 @@ const SCN_BASE=[
   {t:"La derogación del límite a la reelección indefinida de intendentes se discute en la Legislatura con el radicalismo",estado:"discusion",fecha:"2026-12-18",fuente:"La Nación",url:"https://www.lanacion.com.ar/politica/axel-kicillof-piensa-mantener-las-paso-bonaerenses-y-unificar-con-la-nacion-el-calendario-electoral-nid18122026/"}
 ];
 const SCN_PAL=[
-  {id:"nacion",nivel:"Nación",q:"Imagen del gobierno de Milei en 2027",op:[["sube","Llega en alza"],["baja","Llega en caída"]]},
-  {id:"pasoPba",nivel:"Provincia de Buenos Aires",q:"PASO bonaerenses",op:[["si","Se hacen el 8 de agosto"],["no","Se suspenden"]]},
-  {id:"desdoble",nivel:"Provincia de Buenos Aires",q:"Calendario bonaerense",op:[["unif","Unificado con Nación el 24 de octubre"],["desd","Desdoblado y adelantado"]]},
-  {id:"llaPro",nivel:"Provincia de Buenos Aires",q:"Alianza La Libertad Avanza y PRO",op:[["unida","Van juntos"],["rota","Van separados"]]},
-  {id:"ucr",nivel:"Provincia de Buenos Aires",q:"Radicalismo",op:[["dentro","Entra a la alianza"],["fuera","Va por afuera o se divide"]]},
-  {id:"peronismo",nivel:"Provincia de Buenos Aires",q:"Peronismo bonaerense",op:[["unido","Unido en un frente"],["partido","Partido entre Kicillof y el kirchnerismo"]]},
-  {id:"reeleccion",nivel:"Provincia de Buenos Aires",q:"Reelección indefinida de intendentes",op:[["deroga","Se habilita"],["sigue","Sigue el límite"]]},
-  {id:"candMdp",nivel:"General Pueyrredon",q:"Candidatura a intendente de la alianza en Mar del Plata",op:[["paso","Se define en PASO"],["dedo","Se define por acuerdo de cúpula"]]},
-  {id:"montenegro",nivel:"General Pueyrredon",q:"Montenegro en el armado local",op:[["bendice","Bendice a un candidato"],["prescinde","Queda al margen o enfrentado"]]}
+  {"id":"nacion","nivel":"Nación","q":"Imagen del gobierno de Milei en 2027","op":[["sube","Llega en alza"],["baja","Llega en caída"]]},
+  {"id":"economia","nivel":"Nación","q":"Economía al llegar a la elección","op":[["estable","Inflación baja y salarios que repuntan"],["rebrota","Inflación en alza o recesión"]]},
+  {"id":"presiPj","nivel":"Nación","q":"Candidatura presidencial del peronismo","op":[["kicillof","Kicillof es el candidato"],["otro","Va otro dirigente"],["interna","Se define en una interna"]]},
+  {"id":"terceraVia","nivel":"Nación","q":"Frente de gobernadores y tercera vía","op":[["fuerte","Compite con candidato propio y crece"],["debil","Se diluye o se suma a otro frente"]]},
+  {"id":"pasoPba","nivel":"Provincia de Buenos Aires","q":"PASO bonaerenses","op":[["si","Se hacen el 8 de agosto"],["no","Se suspenden"]]},
+  {"id":"desdoble","nivel":"Provincia de Buenos Aires","q":"Calendario bonaerense","op":[["unif","Unificado con Nación el 24 de octubre"],["desd","Desdoblado y adelantado"]]},
+  {"id":"llaPro","nivel":"Provincia de Buenos Aires","q":"Alianza La Libertad Avanza y PRO","op":[["unida","Van juntos"],["rota","Van separados"]]},
+  {"id":"santilli","nivel":"Provincia de Buenos Aires","q":"Candidatura de la alianza a gobernador","op":[["santilli","Santilli se confirma"],["cambia","La alianza cambia de candidato"]]},
+  {"id":"ucr","nivel":"Provincia de Buenos Aires","q":"Radicalismo","op":[["dentro","Entra a la alianza"],["fuera","Va por afuera o se divide"]]},
+  {"id":"peronismo","nivel":"Provincia de Buenos Aires","q":"Peronismo bonaerense","op":[["unido","Unido en un frente"],["partido","Partido entre Kicillof y el kirchnerismo"]]},
+  {"id":"gobPj","nivel":"Provincia de Buenos Aires","q":"Candidatura peronista a gobernador","op":[["kicillof","La elige Kicillof"],["cfk","La impone el kirchnerismo"],["interna","Se define en PASO"]]},
+  {"id":"reeleccion","nivel":"Provincia de Buenos Aires","q":"Reelección indefinida de intendentes","op":[["deroga","Se habilita"],["sigue","Sigue el límite"]]},
+  {"id":"lista5","nivel":"Quinta sección electoral","q":"Cabeza de la lista seccional de la alianza","op":[["mdp","Un dirigente de Mar del Plata"],["otro","Alguien de otro distrito de la sección"]]},
+  {"id":"lista5pj","nivel":"Quinta sección electoral","q":"Cabeza de la lista seccional del peronismo","op":[["mdp","Un dirigente de Mar del Plata"],["otro","Alguien de otro distrito de la sección"]]},
+  {"id":"intend5","nivel":"Quinta sección electoral","q":"Intendentes de la sección en la campaña","op":[["juegan","Se ponen al frente"],["cuidan","Cuidan su distrito y no se mojan"]]},
+  {"id":"candMdp","nivel":"General Pueyrredon","q":"Candidatura a intendente de la alianza en Mar del Plata","op":[["paso","Se define en PASO"],["dedo","Se define por acuerdo de cúpula"]]},
+  {"id":"montenegro","nivel":"General Pueyrredon","q":"Montenegro en el armado local","op":[["bendice","Bendice a un candidato"],["prescinde","Queda al margen o enfrentado"]]},
+  {"id":"pjMdp","nivel":"General Pueyrredon","q":"Candidatura peronista a intendente","op":[["unidad","Lista de unidad"],["interna","Interna en PASO"],["dividido","Van divididos"]]},
+  {"id":"gestion","nivel":"General Pueyrredon","q":"Gestión municipal al llegar a 2027","op":[["bien","Llega bien valorada"],["mal","Llega mal valorada"]]},
+  {"id":"vecinal","nivel":"General Pueyrredon","q":"Opción vecinal o tercera lista local","op":[["fuerte","Aparece una opción fuerte"],["no","No aparece"]]},
+  {"id":"concejo","nivel":"General Pueyrredon","q":"Concejo Deliberante después de 2027","op":[["retiene","El oficialismo retiene la mayoría"],["pierde","El oficialismo la pierde"]]}
 ];
-const SCN_PLANT=[["Todo como hoy",{}],["Alianza rota en la provincia",{llaPro:"rota",ucr:"fuera"}],["Peronismo partido",{peronismo:"partido",pasoPba:"no"}],["Desdoblamiento sorpresa",{desdoble:"desd",pasoPba:"no"}],["Interna abierta en Mar del Plata",{candMdp:"paso",pasoPba:"si",montenegro:"prescinde"}]];
+const SCN_PLANT=[["Todo como hoy",{}],["Alianza rota en la provincia",{"llaPro":"rota","ucr":"fuera"}],["Peronismo partido",{"peronismo":"partido","pasoPba":"no"}],["Desdoblamiento sorpresa",{"desdoble":"desd","pasoPba":"no"}],["Interna abierta en Mar del Plata",{"candMdp":"paso","pasoPba":"si","montenegro":"prescinde"}],["Milei en caída",{"nacion":"baja","economia":"rebrota","terceraVia":"fuerte"}],["Milei en alza",{"nacion":"sube","economia":"estable","llaPro":"unida","ucr":"dentro"}],["Kicillof presidenciable",{"presiPj":"kicillof","peronismo":"unido","gobPj":"kicillof"}],["Kirchnerismo impone candidatos",{"peronismo":"partido","gobPj":"cfk","pjMdp":"dividido"}],["Sorpresa vecinal en Mar del Plata",{"vecinal":"fuerte","gestion":"mal","concejo":"pierde"}],["Mar del Plata encabeza la sección",{"lista5":"mdp","lista5pj":"mdp","intend5":"juegan"}]];
 const SCN_EF=[["conviene","Le conviene"],["neutro","Neutro"],["perjudica","Lo perjudica"]];
 const scnCfg=()=>st.scnCfg||{};
 /* Vigencia controlada en el código, sin depender de lo que diga Gemini.
@@ -3491,7 +3520,7 @@ async function scnGemini(prompt){
   const key=geminiClave();if(!key)throw new Error("Falta la clave de Gemini. Cargala en Análisis y redacción › Motor IA (es gratis).");
   let ultimo="";
   for(const conBusqueda of [true,false])for(const m of [...new Set([geminiModelo(),"gemini-flash-latest","gemini-flash-lite-latest"])]){
-    const body={contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.3}};if(conBusqueda)body.tools=[{google_search:{}}];else body.generationConfig.responseMimeType="application/json";
+    const body={contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:16384}};if(conBusqueda)body.tools=[{google_search:{}}];else body.generationConfig.responseMimeType="application/json";
     let r,d;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});d=await r.json().catch(()=>({}))}catch(e){ultimo=e.message;continue}
     if(r.ok){const c=(d.candidates||[])[0]||{},tx=((c.content||{}).parts||[]).map(p=>p.text||"").join(""),j=scnJSON(tx);
       const fu=(((c.groundingMetadata||{}).groundingChunks)||[]).map(g=>g.web).filter(w=>w&&w.uri).map(w=>({t:w.title||w.uri,url:w.uri}));
@@ -3510,6 +3539,11 @@ function scnContexto(){
   return{hoy:t,corte:scnCorte(),base:scnBase(),historia:scnHist().map(b=>({t:b.t,fecha:b.fecha||"",fuente:b.fuente||""})),notas,actores,clientes};
 }
 const SCN_REGLAS="Reglas de escritura obligatorias. Español rioplatense, tono humano y directo, frases cortas. Prohibido usar dos puntos en los textos. Nada de muletillas ni relleno. Evitá estructuras del tipo no es X sino Y. No inventes cifras, fechas, encuestas, cargos ni citas. Si algo no está en los datos o en una fuente que encontraste, marcalo como proyección.";
+/* Forma del análisis. El robot usa el mismo texto */
+const SCN_FORMA="{\"titulo\":\"nombre corto del escenario\",\"resumen\":\"qué pasa en este escenario, de 4 a 6 frases\",\"probabilidad\":\"baja|media|alta\",\"porQue\":\"por qué esa probabilidad, en 2 frases\",\"claves\":[\"conclusión que el cliente tiene que llevarse, una frase\"],\"niveles\":[{\"nivel\":\"uno de Nación, Provincia de Buenos Aires, Quinta sección electoral, General Pueyrredon\",\"lectura\":\"qué cambia en este nivel, de 3 a 4 frases\",\"mirar\":\"lo que define este nivel, una frase\",\"ganan\":[{\"quien\":\"espacio o dirigente\",\"por\":\"frase corta\"}],\"pierden\":[{\"quien\":\"\",\"por\":\"\"}]}],\"clientes\":[{\"id\":\"id del cliente\",\"efecto\":\"conviene|neutro|perjudica\",\"por\":\"por qué, de 2 a 3 frases\",\"estrategia\":\"la jugada que le conviene, de 3 a 4 frases\",\"mensaje\":\"eje de comunicación sugerido, una frase\",\"acercarse\":[\"con quién conviene acercarse y para qué\"],\"evitar\":[\"lo que no conviene hacer\"],\"decisiones\":[\"decisión concreta que conviene anticipar, con verbo\"],\"cuando\":\"hasta cuándo hay tiempo para decidir\"}],\"calendario\":[{\"fecha\":\"AAAA-MM-DD o AAAA-MM\",\"hito\":\"qué pasa o qué se define\",\"tipo\":\"dato|proyeccion\"}],\"variantes\":[{\"si\":\"condición extra que empieza con Si\",\"entonces\":\"cómo cambia el escenario y para quién, 1 o 2 frases\"}],\"senales\":[\"hecho observable que avisaría que este escenario se está dando\"],\"riesgos\":[\"riesgo o cosa que puede salir mal\"],\"datos\":[{\"texto\":\"afirmación en la que se apoya el análisis\",\"tipo\":\"dato|proyeccion\",\"fuente\":\"medio si es dato, vacío si es proyección\",\"fecha\":\"AAAA-MM-DD de publicación si es dato\"}]}\nIncluí los cuatro niveles en ese orden, de 2 a 5 ganan y pierden por nivel, todos los clientes, de 3 a 5 decisiones por cliente, de 1 a 3 en acercarse y en evitar, de 3 a 5 claves, de 4 a 8 hitos de calendario ordenados por fecha, de 2 a 4 variantes, de 4 a 6 señales, de 3 a 5 riesgos y de 6 a 10 datos.\nCada frase tiene que aportar algo concreto, un nombre, un plazo, un dato con fuente o una consecuencia. Separá siempre el dato con fuente de la proyección. Pensá como estratega que tiene que aconsejar al cliente qué hacer y cuándo.";
+const SCN_PROP_FIN="Devolvé solo un JSON válido con esta forma {\"propuestos\":[{\"titulo\":\"nombre corto\",\"porQue\":\"qué novedad lo hace posible y por qué importa, 2 frases\",\"probabilidad\":\"baja|media|alta\",\"elecciones\":{\"id de la palanca\":\"id de la opción\"},\"otro\":\"supuesto que las palancas no cubren, o vacío\"}]}\nProponé de 6 a 8 escenarios distintos entre sí. Cada uno mueve entre 2 y 5 palancas. Incluí al menos uno de baja probabilidad y mucho impacto y al menos uno que use otro para algo que las palancas no cubren. Usá solo ids de la lista.";
+const scnFechaTxt=C=>`Hoy es ${C.hoy}. Estamos a fines de 2026 y las próximas elecciones son en 2027. Las elecciones de 2023 y de 2025 ya pasaron y son historia.
+Al buscar en Google sumá el mes y el año actual a cada búsqueda y usá solo notas publicadas entre ${C.corte} y ${C.hoy}. No tomes como novedad nada anterior a ${C.corte}, aunque Google lo muestre primero.`;
 function scnPrompt(el,otro){
   const C=scnContexto(),sup=scnSup(el);
   return `Sos el analista político senior de Creativa Política, consultora de comunicación política de Mar del Plata (partido de General Pueyrredon, quinta sección electoral de la provincia de Buenos Aires). Hoy es ${C.hoy}. Estamos a fines de 2026 y las próximas elecciones son en 2027. Las elecciones de 2023 y de 2025 ya pasaron y son historia.
@@ -3538,13 +3572,7 @@ Noticias políticas de los últimos 30 días leídas por el robot de la Agenda M
 ${JSON.stringify(C.notas)}
 
 Devolvé solo un JSON válido, sin texto antes ni después, con esta forma
-{"titulo":"nombre corto del escenario","resumen":"qué pasa en este escenario en 3 o 4 frases","probabilidad":"baja|media|alta","porQue":"por qué esa probabilidad, en una frase",
-"niveles":[{"nivel":"uno de ${SCN_NIVELES.join(", ")}","lectura":"qué cambia en este nivel, 2 frases","ganan":[{"quien":"espacio o dirigente","por":"frase corta"}],"pierden":[{"quien":"","por":""}]}],
-"clientes":[{"id":"id del cliente","efecto":"conviene|neutro|perjudica","por":"por qué, 1 o 2 frases","decisiones":["decisión concreta que conviene anticipar, con verbo"],"cuando":"hasta cuándo hay tiempo para decidir"}],
-"senales":["hecho observable que avisaría que este escenario se está dando"],
-"riesgos":["riesgo o cosa que puede salir mal"],
-"datos":[{"texto":"afirmación en la que se apoya el análisis","tipo":"dato|proyeccion","fuente":"medio si es dato, vacío si es proyección","fecha":"AAAA-MM-DD de publicación si es dato"}]}
-Incluí los cuatro niveles en ese orden, de 1 a 4 ganan y pierden por nivel, todos los clientes, de 2 a 4 decisiones por cliente, de 3 a 5 señales, de 2 a 4 riesgos y de 4 a 8 datos.`;
+${SCN_FORMA}`;
 }
 function scnPromptBase(){
   const C=scnContexto();
@@ -3559,6 +3587,37 @@ ${JSON.stringify(C.notas.slice(0,40))}
 Devolvé solo un JSON válido con esta forma {"base":[{"t":"el hecho en una o dos frases","estado":"confirmado|discusion","fecha":"AAAA-MM-DD de publicación de la nota","fuente":"nombre del medio","url":"link a la nota","nuevo":true}],"historia":[{"t":"antecedente útil","fecha":"AAAA-MM-DD","fuente":"","url":""}]}.
 En base van solo hechos con fecha de publicación entre ${C.corte} y ${C.hoy}. Si no podés confirmar la fecha, no lo pongas en base. Resultados de elecciones pasadas y otros datos viejos que sirvan de contexto van en historia, como máximo 6.
 Confirmado es solo lo que ya es ley, decreto o anuncio oficial. Lo demás es discusión. Mantené los hechos que siguen vigentes, corregí los que cambiaron y sumá los nuevos marcándolos con nuevo true (los demás con nuevo false). Entre 5 y 12 hechos en base.`;
+}
+function scnPromptProp(){
+  const C=scnContexto(),pals=scnPals().map(p=>({id:p.id,nivel:p.nivel,pregunta:p.q,opciones:p.op.map(o=>({id:o[0],texto:o[1]}))}));
+  return `Sos el analista político senior de Creativa Política, consultora de comunicación política de Mar del Plata (quinta sección electoral de la provincia de Buenos Aires). ${scnFechaTxt(C)}
+Con la situación de hoy y las noticias proponé los escenarios para 2027 que el equipo tendría que analizar para anticipar decisiones. Pensá como estratega y cubrí también lo menos obvio. Buscá en Google las últimas novedades si hace falta.
+${SCN_REGLAS}
+
+Palancas del simulador, cada una con sus opciones
+${JSON.stringify(pals)}
+
+Situación de hoy según el equipo
+${JSON.stringify(C.base)}
+
+Noticias políticas de los últimos 30 días de la Agenda Mar del Plata
+${JSON.stringify(C.notas.slice(0,40))}
+
+${SCN_PROP_FIN}`;
+}
+function scnLimpiarProp(j){const pals=scnPals();return(((j&&j.propuestos)||[]).filter(p=>p&&p.titulo).slice(0,8).map(p=>{const el={};Object.entries(p.elecciones||{}).forEach(([k,v])=>{const q=pals.find(x=>x.id===k);if(q&&q.op.some(o=>o[0]===v))el[k]=v});
+  return{titulo:String(p.titulo).slice(0,120),porQue:String(p.porQue||"").slice(0,400),probabilidad:["baja","media","alta"].includes(p.probabilidad)?p.probabilidad:"media",elecciones:el,otro:String(p.otro||"").slice(0,400)}}).filter(p=>Object.keys(p.elecciones).length||p.otro))}
+async function scnProponer(){
+  if(ui.scnBusy)return;ui.scnBusy="Gemini está leyendo las novedades para proponer escenarios";ui.scnErr="";render();
+  try{const r=await scnGemini(scnPromptProp()),L=scnLimpiarProp(r.j);if(!L.length)throw new Error("Gemini no propuso escenarios. Probá de nuevo");
+    const v={lista:L,at:Date.now(),por:"tablero"};if(db&&canWrite){const nx=stamp({...scnCfg(),propuestos:v});st.scnCfg=nx;put("config/escenarios",nx)}else st.scnCfg={...scnCfg(),propuestos:v};
+  }catch(e){ui.scnErr=e.message}
+  ui.scnBusy="";render();
+}
+function scnPropBox(ro){
+  const P=scnCfg().propuestos||{},L=P.lista||[];
+  return `<section class="pdbox scnpropu"><header><h3>Escenarios posibles según las novedades</h3><div class="confirm">${ro?"":`<button class="btn grey sm" type="button" data-scnpropgen${ui.scnBusy?" disabled":""}>${L.length?"Buscar otros":"Proponer escenarios con Gemini"}</button>`}</div></header>
+   ${L.length?`<p class="small scnnota">Los propuso Gemini${P.por==="robot"?" en la corrida del robot":""}${P.at?" "+esc(hace(P.at)):""}, con la situación de hoy y la Agenda. Analizar lo estudia completo y Cargar lo deja armado abajo para retocarlo.</p><div class="scnpgrid">${L.map((p,i)=>`<div class="scnpc"><header><b>${esc(p.titulo)}</b><span class="scnprob p-${esc(p.probabilidad)}">${esc(p.probabilidad)}</span></header><p>${esc(p.porQue)}</p><div class="scnsup">${scnSup(p.elecciones).map(x=>`<span class="pdchip">${esc(x)}</span>`).join("")}${p.otro?`<span class="pdchip">${esc(cort(p.otro,90))}</span>`:""}</div><div class="confirm"><button class="btn sm" type="button" data-scnpropuse="${i}|1"${ui.scnBusy?" disabled":""}>Analizar</button><button class="btn grey sm" type="button" data-scnpropuse="${i}|0">Cargar</button></div></div>`).join("")}</div>`:`<p class="small scnnota">Gemini lee las novedades y propone de 6 a 8 escenarios que vale la pena mirar, además de los que armes a mano. El robot también los renueva en cada corrida.</p>`}</section>`;
 }
 async function scnAnalizar(){
   if(ui.scnBusy)return;ui.scnBusy="Analizando el escenario con Gemini. Tarda menos de un minuto";ui.scnErr="";render();
@@ -3596,8 +3655,11 @@ async function scnPonerAlDia(){
     if(P.base.length){const nx=stamp({...scnCfg(),base:P.base,historia:scnHistNueva(P.hist),baseAnterior:scnBaseTodo(),baseAt:Date.now(),basePor:"tablero",baseFuentes:r.fuentes||[]});st.scnCfg=nx;put("config/escenarios",nx)}
     else fallas.push("Gemini trajo solo hechos viejos, así que la situación de hoy quedó como estaba");
   }catch(e){fallas.push("Situación de hoy · "+e.message)}
+  ui.scnBusy="Paso 2 · Buscando escenarios posibles con las novedades";render();
+  try{const r=await scnGemini(scnPromptProp()),L=scnLimpiarProp(r.j);if(L.length){const nx=stamp({...scnCfg(),propuestos:{lista:L,at:Date.now(),por:"tablero"}});st.scnCfg=nx;put("config/escenarios",nx)}}catch(e){fallas.push("Escenarios posibles · "+e.message)}
+  await scnPausa(4000);
   const L=scnList().sort((a,b)=>(a.actualizado||a.at||0)-(b.actualizado||b.at||0)).slice(0,8);let ok=0;
-  for(let i=0;i<L.length;i++){const e=L[i];ui.scnBusy=`Paso 2 · Analizando escenario ${i+1} de ${L.length}, ${(e.analisis||{}).titulo||scnNombre(e.elecciones,e.otro)}`;render();
+  for(let i=0;i<L.length;i++){const e=L[i];ui.scnBusy=`Paso 3 · Analizando escenario ${i+1} de ${L.length}, ${(e.analisis||{}).titulo||scnNombre(e.elecciones,e.otro)}`;render();
     try{const r=await scnGemini(scnPrompt(e.elecciones||{},e.otro||""));if(!r.j||!Array.isArray(r.j.niveles))throw new Error("análisis incompleto");
       const{id,...viejo}=e,nx={...viejo,analisis:scnFechar(r.j),fuentes:r.fuentes||[],modelo:r.modelo||"",busqueda:!!r.busqueda,anterior:scnResumen(e.analisis,e.actualizado||e.at),actualizado:Date.now(),actualizadoPor:"tablero"};
       st.scnen={...st.scnen,[e.id]:nx};put(`escenarios/${e.id}`,nx);ok++}catch(err){fallas.push("Escenario "+(i+1)+" · "+err.message)}
@@ -3622,27 +3684,39 @@ function scnBaseBox(ro){
 }
 function scnArmar(ro){
   const el=ui.scnSel||{};
-  return `<section class="pdbox scnarm"><header><h3>Armá el escenario</h3><span class="small">Tocá una opción para suponerla. Lo que no toques queda como hoy</span></header>
+  return `<section class="pdbox scnarm" id="scnarm"><header><h3>Armá el escenario</h3><span class="small">${Object.keys(el).length?`${Object.keys(el).length} supuesto${Object.keys(el).length>1?"s":""} elegido${Object.keys(el).length>1?"s":""} · <button class="link" type="button" data-scnlimpiar>Volver todo a como hoy</button>`:`${scnPals().length} palancas en cuatro niveles. Tocá una opción para suponerla y lo que no toques queda como hoy`}</span></header>
    <div class="scnplant"><span class="small">Atajos</span>${SCN_PLANT.map((p,i)=>`<button type="button" class="pdchip" data-scnplant="${i}">${esc(p[0])}</button>`).join("")}</div>
-   <div class="scnpals">${SCN_NIVELES.filter(n=>scnPals().some(p=>p.nivel===n)).map(n=>`<div class="scnniv"><h4>${esc(n)}</h4>${scnPals().filter(p=>p.nivel===n).map(p=>`<div class="scnpal"><span>${esc(p.q)}</span><div class="seg pdseg" role="group" aria-label="${esc(p.q)}"><button type="button" data-scnpal="${esc(p.id)}|" aria-pressed="${!el[p.id]}">Como hoy</button>${p.op.map(o=>`<button type="button" data-scnpal="${esc(p.id)}|${esc(o[0])}" aria-pressed="${el[p.id]===o[0]}">${esc(o[1])}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
+   <div class="scnpals">${SCN_NIVELES.filter(n=>scnPals().some(p=>p.nivel===n)).map(n=>`<div class="scnniv"><h4>${esc(n)}${(()=>{const k=scnPals().filter(p=>p.nivel===n&&el[p.id]).length;return k?` <span class="scnnk">${k}</span>`:""})()}</h4>${scnPals().filter(p=>p.nivel===n).map(p=>`<div class="scnpal"><span>${esc(p.q)}</span><div class="seg pdseg" role="group" aria-label="${esc(p.q)}"><button type="button" data-scnpal="${esc(p.id)}|" aria-pressed="${!el[p.id]}">Como hoy</button>${p.op.map(o=>`<button type="button" data-scnpal="${esc(p.id)}|${esc(o[0])}" aria-pressed="${el[p.id]===o[0]}">${esc(o[1])}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
    <label class="f scnotro"><span>Otro supuesto (opcional)</span><textarea class="in live" id="scnotro" rows="2" maxlength="600" placeholder="Por ejemplo, Neme rompe con el PRO y arma lista propia">${esc(ui.scnOtro||"")}</textarea></label>
    <div class="confirm"><button class="btn" type="button" data-scnanalizar${ui.scnBusy?" disabled":""}>${ui.scnBusy?"Analizando…":"Analizar escenario"}</button>${geminiClave()?"":`<span class="small">Necesita la clave gratuita de Gemini. Cargala en Análisis y redacción › Motor IA.</span>`}</div>
    ${ro?"":`<details class="scnmas"><summary>Sumar una palanca propia</summary><form id="fscnpal" data-hold class="scnbform"><div class="scnbf"><select class="sel" name="nivel" aria-label="Nivel">${SCN_NIVELES.map(n=>`<option>${esc(n)}</option>`).join("")}</select><input class="in" name="q" maxlength="90" placeholder="Pregunta, por ejemplo Candidatura de Raverta" required><input class="in" name="a" maxlength="60" placeholder="Opción 1" required><input class="in" name="b" maxlength="60" placeholder="Opción 2" required><button class="btn sm" type="submit">Sumar</button></div></form>${(scnCfg().palancas||[]).length?`<ul class="scnpropias">${scnCfg().palancas.map(p=>`<li>${esc(p.q)} <button class="link" type="button" data-scnpaldel="${esc(p.id)}">quitar</button></li>`).join("")}</ul>`:""}</details>`}
   </section>`;
 }
-function scnAnalisis(x,guardado){
+const SCN_TABS=[["resumen","Resumen"],["clientes","Clientes"],["niveles","Quién gana y quién pierde"],["calendario","Calendario"],["vigilar","Señales y riesgos"],["base","En qué se apoya"]];
+function scnAnalisis(x,guardado,todo){
   const A=x.analisis||{},cs=scnCli(),nom=id=>{const c=st.clientes.find(c=>c.id===id);return c?c.nombre:"Cliente"};
-  const li=g=>`<li><b>${esc(g.quien||"")}</b>${g.por?`<small>${esc(g.por)}</small>`:""}</li>`;
-  const sup=scnSup(x.elecciones);
+  const li=g=>`<li><b>${esc(g.quien||"")}</b>${g.por?`<small>${esc(g.por)}</small>`:""}</li>`,ul=(a,c)=>(a||[]).length?`<ul${c?` class="${c}"`:""}>${a.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"";
+  const sup=scnSup(x.elecciones),key=guardado?x.id:"res",cli=(A.clientes||[]).filter(c=>cs.some(k=>k.id===c.id)),cal=(A.calendario||[]).filter(h=>h&&h.hito).sort((a,b)=>String(a.fecha||"").localeCompare(String(b.fecha||"")));
+  const cuenta={resumen:1,clientes:cli.length,niveles:(A.niveles||[]).length,calendario:cal.length,vigilar:(A.senales||[]).length+(A.riesgos||[]).length,base:(A.datos||[]).length+(x.fuentes||[]).length};
+  const tabs=SCN_TABS.filter(t=>cuenta[t[0]]),pedida=(ui.scnTab||{})[key],tab=tabs.some(t=>t[0]===pedida)?pedida:"resumen";
+  const tag=t=>t==="dato"?`<span class="scnt ok">Dato</span>`:t==="antecedente"?`<span class="scnt">Antecedente</span>`:`<span class="scnt pr">Proyección</span>`;
+  const S={
+   resumen:()=>`${guardado&&scnCambios(x).length?`<div class="scncambios"><b>Qué cambió desde el análisis anterior${x.anterior&&x.anterior.at?" ("+esc(new Date(x.anterior.at).toLocaleDateString("es-AR"))+")":""}</b><ul>${scnCambios(x).map(c=>`<li>${esc(c.txt)}</li>`).join("")}</ul></div>`:""}
+     <p class="scnlede">${esc(A.resumen||"")}</p>${A.porQue?`<p class="small">${esc(A.porQue)} <i>(proyección)</i></p>`:""}
+     ${(A.claves||[]).length?`<h4 class="scnh">Lo que hay que llevarse</h4><ol class="scnclaves">${A.claves.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}
+     ${cli.length?`<h4 class="scnh">Cada cliente en una línea</h4><ul class="scnefl">${cli.map(c=>`<li><span class="scnef e-${esc(c.efecto||"neutro")}">${esc(lab(SCN_EF,c.efecto||"neutro"))}</span> <b>${esc(nom(c.id))}</b> <span>${esc(cort(c.por||"",170))}</span></li>`).join("")}</ul>`:""}
+     ${(A.variantes||[]).length?`<h4 class="scnh">Variantes del escenario</h4><div class="scnvar">${A.variantes.map(v=>`<div><b>${esc(v.si||"")}</b><p>${esc(v.entonces||"")}</p></div>`).join("")}</div>`:""}`,
+   clientes:()=>`<div class="scncli">${cli.map(c=>`<div class="scncl e-${esc(c.efecto||"neutro")}"><header><b>${esc(nom(c.id))}</b><span>${esc(lab(SCN_EF,c.efecto||"neutro"))}</span></header><p>${esc(c.por||"")}</p>${c.estrategia?`<h5>La jugada que conviene</h5><p>${esc(c.estrategia)}</p>`:""}${c.mensaje?`<h5>Eje de comunicación</h5><p class="scnmsg">${esc(c.mensaje)}</p>`:""}${(c.decisiones||[]).length?`<h5>Decisiones para anticipar</h5>${ul(c.decisiones)}`:""}${(c.acercarse||[]).length?`<h5>Con quién acercarse</h5>${ul(c.acercarse)}`:""}${(c.evitar||[]).length?`<h5>Qué evitar</h5>${ul(c.evitar)}`:""}${c.cuando?`<small>Hasta cuándo, ${esc(c.cuando)}</small>`:""}</div>`).join("")||`<p class="small">Sin análisis por cliente.</p>`}</div>`,
+   niveles:()=>`<div class="scnniveles">${(A.niveles||[]).map(n=>`<section class="scnnv"><h5>${esc(n.nivel||"")}</h5><p class="small">${esc(n.lectura||"")}</p>${n.mirar?`<p class="scnmirar">${esc(n.mirar)}</p>`:""}<div class="scngp"><div><span class="scng">Ganan</span><ul>${(n.ganan||[]).map(li).join("")}</ul></div><div><span class="scnp">Pierden</span><ul>${(n.pierden||[]).map(li).join("")}</ul></div></div></section>`).join("")}</div>`,
+   calendario:()=>`<ol class="scncal">${cal.map(h=>`<li><time>${esc(h.fecha||"")}</time><div><p>${esc(h.hito)}</p>${tag(h.tipo)}</div></li>`).join("")}</ol>`,
+   vigilar:()=>`<div class="scndos"><section><h4 class="scnh">Señales para vigilar</h4>${ul(A.senales,"scnul")}</section><section><h4 class="scnh">Riesgos</h4>${ul(A.riesgos,"scnul")}</section></div>`,
+   base:()=>`<ul class="scndatos chico">${(A.datos||[]).map(d=>`<li>${tag(d.tipo)}<div><p>${esc(d.texto||"")}</p>${d.fuente||d.fecha?`<small>${esc([d.fuente,d.fecha].filter(Boolean).join(" · "))}</small>`:""}</div></li>`).join("")}</ul>
+     ${(x.fuentes||[]).length?`<details class="scnmas"${todo?" open":""}><summary>Fuentes que consultó Gemini (${x.fuentes.length})</summary><ul class="pdfu">${x.fuentes.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></li>`).join("")}</ul></details>`:`<p class="small">${x.busqueda===false?"Gemini no pudo buscar en Google esta vez. El análisis usa solo la situación de hoy y la Agenda.":""}</p>`}`
+  };
+  const cuerpo=todo?tabs.map(t=>`<h4 class="scnh scnsec">${t[1]}</h4>${S[t[0]]()}`).join(""):`<div class="scntabs" role="tablist" aria-label="Partes del análisis">${tabs.map(t=>`<button type="button" role="tab" data-scntab="${esc(key)}|${t[0]}" aria-selected="${t[0]===tab}">${t[1]}${t[0]!=="resumen"?`<small>${cuenta[t[0]]}</small>`:""}</button>`).join("")}</div><div class="scnpanel" role="tabpanel">${S[tab]()}</div>`;
   return `<article class="pdbox scnres" id="${guardado?"":"scnres"}"><header><div><span class="eyebrow">${guardado?"Escenario guardado":"Resultado"}${x.actualizado||x.at?" · analizado el "+esc(new Date(x.actualizado||x.at).toLocaleDateString("es-AR")):""}</span><h3>${esc(A.titulo||scnNombre(x.elecciones,x.otro))}</h3></div><span class="scnprob p-${esc(A.probabilidad||"media")}">Probabilidad ${esc(A.probabilidad||"media")}</span></header><div class="scnbody">
    <div class="scnsup">${sup.length?sup.map(s=>`<span class="pdchip">${esc(s)}</span>`).join(""):`<span class="pdchip">Todo como hoy</span>`}${x.otro?`<span class="pdchip">${esc(cort(x.otro,80))}</span>`:""}</div>
-   ${guardado&&scnCambios(x).length?`<div class="scncambios"><b>Qué cambió desde el análisis anterior${x.anterior&&x.anterior.at?" ("+esc(new Date(x.anterior.at).toLocaleDateString("es-AR"))+")":""}</b><ul>${scnCambios(x).map(c=>`<li>${esc(c.txt)}</li>`).join("")}</ul></div>`:""}
-   <p class="scnlede">${esc(A.resumen||"")}</p>${A.porQue?`<p class="small">${esc(A.porQue)} <i>(proyección)</i></p>`:""}
-   <h4 class="scnh">Para cada cliente</h4><div class="scncli">${(A.clientes||[]).filter(c=>cs.some(k=>k.id===c.id)).map(c=>`<div class="scncl e-${esc(c.efecto||"neutro")}"><header><b>${esc(nom(c.id))}</b><span>${esc(lab(SCN_EF,c.efecto||"neutro"))}</span></header><p>${esc(c.por||"")}</p>${(c.decisiones||[]).length?`<h5>Decisiones para anticipar</h5><ul>${c.decisiones.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}${c.cuando?`<small>Hasta cuándo, ${esc(c.cuando)}</small>`:""}</div>`).join("")||`<p class="small">Sin análisis por cliente.</p>`}</div>
-   <h4 class="scnh">Quién gana y quién pierde</h4><div class="scnniveles">${(A.niveles||[]).map(n=>`<section class="scnnv"><h5>${esc(n.nivel||"")}</h5><p class="small">${esc(n.lectura||"")}</p><div class="scngp"><div><span class="scng">Ganan</span><ul>${(n.ganan||[]).map(li).join("")}</ul></div><div><span class="scnp">Pierden</span><ul>${(n.pierden||[]).map(li).join("")}</ul></div></div></section>`).join("")}</div>
-   <div class="scndos"><section><h4 class="scnh">Señales para vigilar</h4><ul class="scnul">${(A.senales||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section><section><h4 class="scnh">Riesgos</h4><ul class="scnul">${(A.riesgos||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section></div>
-   <h4 class="scnh">En qué se apoya</h4><ul class="scndatos chico">${(A.datos||[]).map(d=>`<li>${d.tipo==="dato"?`<span class="scnt ok">Dato</span>`:d.tipo==="antecedente"?`<span class="scnt">Antecedente</span>`:`<span class="scnt pr">Proyección</span>`}<div><p>${esc(d.texto||"")}</p>${d.fuente||d.fecha?`<small>${esc([d.fuente,d.fecha].filter(Boolean).join(" · "))}</small>`:""}</div></li>`).join("")}</ul>
-   ${(x.fuentes||[]).length?`<details class="scnmas"><summary>Fuentes que consultó Gemini (${x.fuentes.length})</summary><ul class="pdfu">${x.fuentes.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></li>`).join("")}</ul></details>`:`<p class="small">${x.busqueda===false?"Gemini no pudo buscar en Google esta vez. El análisis usa solo la situación de hoy y la Agenda.":""}</p>`}
+   ${cuerpo}
    <div class="confirm">${guardado?`<button class="btn grey sm" type="button" data-scnimp="${esc(x.id)}">Imprimir o guardar PDF</button>${ui.confirm==="scndel-"+x.id?`<button class="btn sm danger" type="button" data-scndel="${esc(x.id)}">Sí, borrar</button><button class="btn grey sm" type="button" data-scnask="">Cancelar</button>`:`<button class="btn grey sm" type="button" data-scnask="scndel-${esc(x.id)}">Borrar</button>`}`:`${canWrite&&db?`<button class="btn sm" type="button" data-scnsave>Guardar escenario</button>`:""}<button class="btn grey sm" type="button" data-scnimp="">Imprimir o guardar PDF</button>`}</div>
   </div></article>`;
 }
@@ -3663,18 +3737,22 @@ function scnPantalla(){
   const ro=!(canWrite&&db);
   let h=`<div class="head"><div><span class="eyebrow">Estrategia · Argentina, provincia y Mar del Plata</span><h1 class="sectitle" style="margin-top:6px">Simulador de escenarios</h1><p>Elegí qué pasa con las PASO, el calendario, las alianzas y las candidaturas, y Gemini analiza a quién le conviene y a quién no en cada nivel, con las decisiones que conviene anticipar para cada cliente. Usa la situación de hoy, la Agenda Mar del Plata y búsquedas en Google.</p></div></div>`;
   const R=(scnCfg().robot)||null,nL=scnList().length;
-  h+=`<div class="pdbox scnaldia"><div><b>Poner todo al día</b><p class="small">Busca novedades, actualiza la situación de hoy y vuelve a analizar ${nL===1?"el escenario guardado":nL?`los ${Math.min(nL,8)} escenarios guardados`:"los escenarios que guardes"}. ${R&&R.at?`El robot lo hizo solo ${esc(hace(R.at))}${R.analizados?`, con ${R.analizados} escenario${R.analizados>1?"s":""}`:""}${R.error?" y tuvo un problema, "+esc(cort(R.error,120)):""}. `:"El robot lo hace solo cerca de las 9.30 y de las 17.30. "}${scnCfg().baseAt?`Última actualización de la situación ${esc(hace(scnCfg().baseAt))}.`:""}</p></div>${ro?"":`<button class="btn" type="button" data-scnaldia${ui.scnBusy?" disabled":""}>${ui.scnBusy?"Trabajando…":"Poner todo al día ahora"}</button>`}</div>`;
+  h+=`<div class="pdbox scnaldia"><div><b>Poner todo al día</b><p class="small">Busca novedades, actualiza la situación de hoy, propone escenarios posibles y vuelve a analizar ${nL===1?"el escenario guardado":nL?`los ${Math.min(nL,8)} escenarios guardados`:"los escenarios que guardes"}. ${R&&R.at?`El robot lo hizo solo ${esc(hace(R.at))}${R.analizados?`, con ${R.analizados} escenario${R.analizados>1?"s":""}`:""}${R.error?" y tuvo un problema, "+esc(cort(R.error,120)):""}. `:"El robot lo hace solo cerca de las 9.30 y de las 17.30. "}${scnCfg().baseAt?`Última actualización de la situación ${esc(hace(scnCfg().baseAt))}.`:""}</p></div>${ro?"":`<button class="btn" type="button" data-scnaldia${ui.scnBusy?" disabled":""}>${ui.scnBusy?"Trabajando…":"Poner todo al día ahora"}</button>`}</div>`;
   if(ui.scnErr)h+=`<div class="banner err" role="alert">${esc(ui.scnErr)}</div>`;
   if(ui.scnBusy)h+=`<div class="banner" role="status">${esc(ui.scnBusy)}</div>`;
-  h+=`<div class="scngrid"><div class="scnmain">${scnArmar(ro)}${ui.scnRes?scnAnalisis(ui.scnRes,false):""}${scnGuardados()}</div><aside class="scnside">${scnBaseBox(ro)}</aside></div>`;
+  h+=`<div class="scngrid"><div class="scnmain">${scnPropBox(ro)}${scnArmar(ro)}${ui.scnRes?scnAnalisis(ui.scnRes,false):""}${scnGuardados()}</div><aside class="scnside">${scnBaseBox(ro)}</aside></div>`;
   return h;
 }
-function scnImprimir(x){const v=document.createElement("div");v.innerHTML=scnAnalisis(x,!!x.id);const w=window.open("","_blank");if(!w){toast("El navegador bloqueó la ventana para imprimir");return}
+function scnImprimir(x){const v=document.createElement("div");v.innerHTML=scnAnalisis(x,!!x.id,true);const w=window.open("","_blank");if(!w){toast("El navegador bloqueó la ventana para imprimir");return}
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc((x.analisis||{}).titulo||"Escenario")}</title><style>body{font:13.5px/1.55 "Instrument Sans",system-ui,sans-serif;color:#0E1419;max-width:820px;margin:28px auto;padding:0 20px}h3{font:700 24px/1.2 system-ui;margin:4px 0 10px}h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5B6673;margin:22px 0 8px}h5{margin:0 0 4px;font-size:14px}.confirm,button,details{display:none!important}ul{padding-left:18px;margin:4px 0}small{display:block;color:#5B6673;font-size:12px}.pdchip,.scnt,.scnprob,.scnef{display:inline-block;border:1px solid #ccd;border-radius:99px;padding:1px 8px;margin:0 4px 4px 0;font-size:11.5px}.scncl,.scnnv{border:1px solid #dde;border-radius:8px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}.scncl header{display:flex;justify-content:space-between}.e-conviene{border-left:4px solid #037A57}.e-perjudica{border-left:4px solid #B3261E}.scngp,.scndos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scndatos{list-style:none;padding:0}.scndatos li{display:flex;gap:8px;margin-bottom:6px}.scndatos p{margin:0}</style></head><body><p style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#037A57">Creativa Política · Simulador de escenarios</p>${v.innerHTML}<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
 view.addEventListener("click",e=>{
   const g=s=>e.target.closest&&e.target.closest(s);let el;
   if(routeOf().v!=="escenarios")return;
   if(el=g("[data-scnpal]")){const[k,v]=el.dataset.scnpal.split("|"),s={...(ui.scnSel||{})};if(v)s[k]=v;else delete s[k];ui.scnSel=s;render();return}
+  if(el=g("[data-scntab]")){const[k,t]=el.dataset.scntab.split("|");ui.scnTab={...(ui.scnTab||{}),[k]:t};render();return}
+  if(el=g("[data-scnlimpiar]")){ui.scnSel={};ui.scnOtro="";render();return}
+  if(el=g("[data-scnpropgen]")){scnProponer();return}
+  if(el=g("[data-scnpropuse]")){const[i,a]=el.dataset.scnpropuse.split("|"),p=((scnCfg().propuestos||{}).lista||[])[+i];if(!p)return;ui.scnSel={...p.elecciones};ui.scnOtro=p.otro||"";if(a==="1"){scnAnalizar();return}render();setTimeout(()=>{const n=document.getElementById("scnarm");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},60);return}
   if(el=g("[data-scnplant]")){ui.scnSel={...SCN_PLANT[+el.dataset.scnplant][1]};render();return}
   if(el=g("[data-scnanalizar]")){const o=document.getElementById("scnotro");if(o)ui.scnOtro=o.value;scnAnalizar();return}
   if(el=g("[data-scnsave]")){const x=ui.scnRes;if(!x||!db||!canWrite)return;const ref=db.collection("escenarios").doc(),d=stamp({elecciones:x.elecciones,otro:x.otro||"",analisis:x.analisis,fuentes:x.fuentes||[],modelo:x.modelo||"",busqueda:!!x.busqueda,actualizado:Date.now()});

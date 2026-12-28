@@ -1457,6 +1457,9 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
   .hoyi .hcli{grid-column:2;justify-self:start;max-width:100%}
 }
 /* Simulador de escenarios */
+.scnaldia{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;margin-top:16px}.scnaldia p{margin:2px 0 0}
+.scncamb{color:var(--warn);font-weight:600}.scncambios{border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--surface));border-radius:var(--r-sm);padding:10px 14px;margin-top:12px;font-size:.88rem}.scncambios ul{margin:4px 0 0;padding-left:18px}
+@media (max-width:620px){.scnaldia{flex-direction:column;align-items:stretch}}
 .scngrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;margin-top:16px}
 .scnmain{display:flex;flex-direction:column;gap:16px;min-width:0}.scnside{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px}
 .scnarm .scnplant{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 16px 0}
@@ -3377,6 +3380,7 @@ function hoyDatos(vivo){
     if(v)pend.push({sev:0,k:"cli",cid:c.id,tit:`${v} tarea${v>1?"s":""} del método vencida${v>1?"s":""}`,det:"Pasó la fecha comprometida",tipo:"Método"})});
   mdpInfList().filter(x=>x.estado==="borrador").slice(0,4).forEach(x=>pend.push({sev:1,k:"inf",tit:`Informe ${x.tipo==="semanal"?"semanal":"diario"} para revisar`,det:mdpNom(x.cid)+" · "+fechaCorta(x.fecha),tipo:"Informe"}));
   try{pdAlertas(act).forEach(x=>pend.push(x))}catch(e){console.error(e)}
+  try{scnAlertas().forEach(x=>pend.push(x))}catch(e){console.error(e)}
   try{crAlertasHoy(act).reverse().forEach(x=>pend.unshift(x))}catch(e){console.error(e)}
   if(st.cid){const acc=menList().filter(pideAccion);if(acc.length)pend.push({sev:1,k:"men",cid:st.cid,tit:`${acc.length} ${acc.length>1?"menciones piden":"mención pide"} respuesta`,det:acc[0].titulo||"",tipo:"Menciones"})}
   pend.forEach(x=>{x.cli=x.cid?nom(x.cid):x.k==="pd"?"Todos los clientes":"Agenda Mar del Plata"});
@@ -3555,13 +3559,38 @@ async function scnActualizarBase(){
   ui.scnBusy="";render();
 }
 function scnGuardarBase(lista){if(!db||!canWrite)return;const nx=stamp({...scnCfg(),base:lista});st.scnCfg=nx;put("config/escenarios",nx)}
+/* Lo mínimo para mostrar qué cambió entre un análisis y el siguiente */
+function scnResumen(a,at){a=a||{};const ef={};(a.clientes||[]).forEach(c=>{if(c&&c.id)ef[c.id]=c.efecto||"neutro"});return{probabilidad:a.probabilidad||"",efectos:ef,titulo:a.titulo||"",at:at||0}}
+function scnCambios(e){const ant=e.anterior;if(!ant||!ant.efectos)return[];const out=[],cs=scnCli();
+  ((e.analisis||{}).clientes||[]).forEach(c=>{const k=cs.find(x=>x.id===c.id),antes=ant.efectos[c.id];if(k&&antes&&antes!==(c.efecto||"neutro"))out.push({cid:c.id,txt:`Para ${k.nombre} pasó de ${lab(SCN_EF,antes).toLowerCase()} a ${lab(SCN_EF,c.efecto||"neutro").toLowerCase()}`})});
+  const pa=ant.probabilidad,pn=(e.analisis||{}).probabilidad;if(pa&&pn&&pa!==pn)out.push({cid:"",txt:`La probabilidad pasó de ${pa} a ${pn}`});return out}
+function scnLimpiarBase(l){return (Array.isArray(l)?l:[]).filter(b=>b&&b.t).slice(0,14).map(b=>({t:String(b.t).slice(0,400),estado:b.estado==="confirmado"?"confirmado":"discusion",fecha:String(b.fecha||"").slice(0,10),fuente:String(b.fuente||"").slice(0,80),url:/^https?:\/\//.test(b.url||"")?String(b.url).slice(0,600):"",nuevo:!!b.nuevo}))}
+const scnPausa=ms=>new Promise(r=>setTimeout(r,ms));
+/* Un botón que pone al día la situación de hoy y vuelve a analizar los escenarios guardados, en el momento */
+async function scnPonerAlDia(){
+  if(ui.scnBusy||!db||!canWrite)return;ui.scnErr="";const fallas=[];
+  ui.scnBusy="Paso 1 · Buscando novedades del calendario y las alianzas";render();
+  try{const r=await scnGemini(scnPromptBase()),nueva=scnLimpiarBase(r.j&&r.j.base);
+    if(nueva.length){const nx=stamp({...scnCfg(),base:nueva,baseAnterior:scnBase(),baseAt:Date.now(),basePor:"tablero",baseFuentes:r.fuentes||[]});st.scnCfg=nx;put("config/escenarios",nx)}
+  }catch(e){fallas.push("Situación de hoy · "+e.message)}
+  const L=scnList().sort((a,b)=>(a.actualizado||a.at||0)-(b.actualizado||b.at||0)).slice(0,8);let ok=0;
+  for(let i=0;i<L.length;i++){const e=L[i];ui.scnBusy=`Paso 2 · Analizando escenario ${i+1} de ${L.length}, ${(e.analisis||{}).titulo||scnNombre(e.elecciones,e.otro)}`;render();
+    try{const r=await scnGemini(scnPrompt(e.elecciones||{},e.otro||""));if(!r.j||!Array.isArray(r.j.niveles))throw new Error("análisis incompleto");
+      const{id,...viejo}=e,nx={...viejo,analisis:r.j,fuentes:r.fuentes||[],modelo:r.modelo||"",busqueda:!!r.busqueda,anterior:scnResumen(e.analisis,e.actualizado||e.at),actualizado:Date.now(),actualizadoPor:"tablero"};
+      st.scnen={...st.scnen,[e.id]:nx};put(`escenarios/${e.id}`,nx);ok++}catch(err){fallas.push("Escenario "+(i+1)+" · "+err.message)}
+    if(i<L.length-1)await scnPausa(4000)}
+  ui.scnBusy="";ui.scnErr=fallas.length?"Algunas partes no se pudieron poner al día. "+fallas.join(" · ").slice(0,300):"";
+  toast(L.length?`Listo, situación al día y ${ok} de ${L.length} escenarios analizados de nuevo`:"Listo, situación de hoy al día");render();
+}
+/* Para Hoy. Escenarios que en las últimas 36 horas cambiaron para algún cliente */
+function scnAlertas(){const d=Date.now()-36*36e5,out=[];scnList().filter(e=>(e.actualizado||0)>=d).forEach(e=>scnCambios(e).filter(c=>c.cid).forEach(c=>out.push({sev:1,k:"scn",cid:c.cid,id:e.id,tit:`Cambió un escenario, ${(e.analisis||{}).titulo||scnNombre(e.elecciones,e.otro)}`,det:c.txt,tipo:"Escenarios"})));return out.slice(0,4)}
 function scnTag(t){return t==="confirmado"?`<span class="scnt ok">Confirmado</span>`:`<span class="scnt ds">En discusión</span>`}
 function scnBaseBox(ro){
   const B=scnBase(),P=ui.scnPropBase;
   let h=`<section class="pdbox scnbase"><header><h3>Cómo está hoy</h3><div class="confirm">${ro?"":`<button class="btn grey sm" type="button" data-scnbaseia${ui.scnBusy?" disabled":""}>Buscar novedades con Gemini</button><button class="btn grey sm" type="button" data-scnbaseedit="${ui.scnBaseEdit?0:1}">${ui.scnBaseEdit?"Listo":"Editar"}</button>`}</div></header>
-   <ul class="scndatos">${B.map((b,i)=>`<li>${scnTag(b.estado)}<div><p>${esc(b.t)}</p><small>${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.fuente||"Fuente")}</a>`:esc(b.fuente||"Sin fuente")}${b.fecha?" · "+esc(fechaCorta(b.fecha))+" "+esc(b.fecha.slice(0,4)):""}</small></div>${ui.scnBaseEdit&&!ro?`<span class="vacc"><button class="btn grey sm" type="button" data-scnbaseest="${i}">${b.estado==="confirmado"?"Pasar a discusión":"Marcar confirmado"}</button><button class="btn grey sm" type="button" data-scnbasedel="${i}">Quitar</button></span>`:""}</li>`).join("")}</ul>
+   <ul class="scndatos">${B.map((b,i)=>`<li>${scnTag(b.estado)}<div><p>${b.nuevo?`<b class="scnnew">Nuevo</b> `:""}${esc(b.t)}</p><small>${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.fuente||"Fuente")}</a>`:esc(b.fuente||"Sin fuente")}${b.fecha?" · "+esc(fechaCorta(b.fecha))+" "+esc(b.fecha.slice(0,4)):""}</small></div>${ui.scnBaseEdit&&!ro?`<span class="vacc"><button class="btn grey sm" type="button" data-scnbaseest="${i}">${b.estado==="confirmado"?"Pasar a discusión":"Marcar confirmado"}</button><button class="btn grey sm" type="button" data-scnbasedel="${i}">Quitar</button></span>`:""}</li>`).join("")}</ul>
    ${ui.scnBaseEdit&&!ro?`<form id="fscnbase" data-hold class="scnbform"><textarea class="in" name="t" rows="2" maxlength="400" placeholder="Hecho nuevo, en una o dos frases" required></textarea><div class="scnbf"><select class="sel" name="estado" aria-label="Estado"><option value="discusion">En discusión</option><option value="confirmado">Confirmado</option></select><input class="in" name="fuente" maxlength="80" placeholder="Medio"><input class="in" name="url" maxlength="600" placeholder="Link a la nota"><input class="in" type="date" name="fecha" aria-label="Fecha"><button class="btn sm" type="submit">Sumar</button></div></form>`:""}
-   <p class="small scnnota">Confirmado es lo que ya es ley o anuncio oficial. Todo lo demás está en discusión y el análisis lo trata como tal.</p></section>`;
+   <p class="small scnnota">Confirmado es lo que ya es ley o anuncio oficial. Todo lo demás está en discusión y el análisis lo trata como tal.${!ro&&(scnCfg().baseAnterior||[]).length?` <button class="link" type="button" data-scnbaseundo>Volver a la lista anterior</button>`:""}</p></section>`;
   if(P)h+=`<section class="pdbox scnprop"><header><h3>Lo que encontró Gemini</h3><div class="confirm"><button class="btn sm" type="button" data-scnpropok>Usar esta lista</button><button class="btn grey sm" type="button" data-scnpropno>Descartar</button></div></header>
    <p class="small scnnota">Revisá cada hecho y su fuente antes de aceptarla. Reemplaza la lista de arriba para todo el equipo.</p>
    <ul class="scndatos">${P.map(b=>`<li>${scnTag(b.estado)}<div><p>${b.nuevo?`<b class="scnnew">Nuevo</b> `:""}${esc(b.t)}</p><small>${b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.fuente||"Fuente")}</a>`:esc(b.fuente||"Sin fuente")}${b.fecha?" · "+esc(b.fecha):""}</small></div></li>`).join("")}</ul></section>`;
@@ -3581,8 +3610,9 @@ function scnAnalisis(x,guardado){
   const A=x.analisis||{},cs=scnCli(),nom=id=>{const c=st.clientes.find(c=>c.id===id);return c?c.nombre:"Cliente"};
   const li=g=>`<li><b>${esc(g.quien||"")}</b>${g.por?`<small>${esc(g.por)}</small>`:""}</li>`;
   const sup=scnSup(x.elecciones);
-  return `<article class="pdbox scnres" id="${guardado?"":"scnres"}"><header><div><span class="eyebrow">${guardado?"Escenario guardado":"Resultado"}${x.at?" · "+esc(new Date(x.at).toLocaleDateString("es-AR")):""}</span><h3>${esc(A.titulo||scnNombre(x.elecciones,x.otro))}</h3></div><span class="scnprob p-${esc(A.probabilidad||"media")}">Probabilidad ${esc(A.probabilidad||"media")}</span></header><div class="scnbody">
+  return `<article class="pdbox scnres" id="${guardado?"":"scnres"}"><header><div><span class="eyebrow">${guardado?"Escenario guardado":"Resultado"}${x.actualizado||x.at?" · analizado el "+esc(new Date(x.actualizado||x.at).toLocaleDateString("es-AR")):""}</span><h3>${esc(A.titulo||scnNombre(x.elecciones,x.otro))}</h3></div><span class="scnprob p-${esc(A.probabilidad||"media")}">Probabilidad ${esc(A.probabilidad||"media")}</span></header><div class="scnbody">
    <div class="scnsup">${sup.length?sup.map(s=>`<span class="pdchip">${esc(s)}</span>`).join(""):`<span class="pdchip">Todo como hoy</span>`}${x.otro?`<span class="pdchip">${esc(cort(x.otro,80))}</span>`:""}</div>
+   ${guardado&&scnCambios(x).length?`<div class="scncambios"><b>Qué cambió desde el análisis anterior${x.anterior&&x.anterior.at?" ("+esc(new Date(x.anterior.at).toLocaleDateString("es-AR"))+")":""}</b><ul>${scnCambios(x).map(c=>`<li>${esc(c.txt)}</li>`).join("")}</ul></div>`:""}
    <p class="scnlede">${esc(A.resumen||"")}</p>${A.porQue?`<p class="small">${esc(A.porQue)} <i>(proyección)</i></p>`:""}
    <h4 class="scnh">Para cada cliente</h4><div class="scncli">${(A.clientes||[]).filter(c=>cs.some(k=>k.id===c.id)).map(c=>`<div class="scncl e-${esc(c.efecto||"neutro")}"><header><b>${esc(nom(c.id))}</b><span>${esc(lab(SCN_EF,c.efecto||"neutro"))}</span></header><p>${esc(c.por||"")}</p>${(c.decisiones||[]).length?`<h5>Decisiones para anticipar</h5><ul>${c.decisiones.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`:""}${c.cuando?`<small>Hasta cuándo, ${esc(c.cuando)}</small>`:""}</div>`).join("")||`<p class="small">Sin análisis por cliente.</p>`}</div>
    <h4 class="scnh">Quién gana y quién pierde</h4><div class="scnniveles">${(A.niveles||[]).map(n=>`<section class="scnnv"><h5>${esc(n.nivel||"")}</h5><p class="small">${esc(n.lectura||"")}</p><div class="scngp"><div><span class="scng">Ganan</span><ul>${(n.ganan||[]).map(li).join("")}</ul></div><div><span class="scnp">Pierden</span><ul>${(n.pierden||[]).map(li).join("")}</ul></div></div></section>`).join("")}</div>
@@ -3595,7 +3625,7 @@ function scnAnalisis(x,guardado){
 function scnGuardados(){
   const L=scnList(),cs=scnCli();if(!L.length)return `<section class="pdbox"><header><h3>Escenarios guardados</h3></header><p class="pdvac-p">Cuando analices un escenario, guardalo para compararlo después y volver a verlo.</p></section>`;
   const cmp=(ui.scnCmp||[]).filter(id=>L.some(e=>e.id===id));
-  let h=`<section class="pdbox"><header><h3>Escenarios guardados</h3><span class="small">Marcá dos o tres para compararlos</span></header><ul class="scnlist">${L.map(e=>{const A=e.analisis||{};return `<li class="${ui.scnVer===e.id?"on":""}"><label class="pdchk"><input type="checkbox" data-scncmp="${esc(e.id)}"${cmp.includes(e.id)?" checked":""} aria-label="Comparar"></label><button type="button" class="pdli" data-scnver="${esc(e.id)}"><b>${esc(A.titulo||scnNombre(e.elecciones,e.otro))}</b><small>${esc(new Date(e.at||0).toLocaleDateString("es-AR"))} · probabilidad ${esc(A.probabilidad||"media")}${e.autor?" · "+esc((persona(e.autor)||{}).nombre||""):""}</small></button><span class="scnmini">${(A.clientes||[]).filter(c=>cs.some(k=>k.id===c.id)).map(c=>`<i class="e-${esc(c.efecto||"neutro")}" title="${esc((cs.find(k=>k.id===c.id)||{}).nombre||"")} · ${esc(lab(SCN_EF,c.efecto||"neutro"))}"></i>`).join("")}</span></li>`}).join("")}</ul></section>`;
+  let h=`<section class="pdbox"><header><h3>Escenarios guardados</h3><span class="small">Marcá dos o tres para compararlos</span></header><ul class="scnlist">${L.map(e=>{const A=e.analisis||{};return `<li class="${ui.scnVer===e.id?"on":""}"><label class="pdchk"><input type="checkbox" data-scncmp="${esc(e.id)}"${cmp.includes(e.id)?" checked":""} aria-label="Comparar"></label><button type="button" class="pdli" data-scnver="${esc(e.id)}"><b>${esc(A.titulo||scnNombre(e.elecciones,e.otro))}</b><small>${e.actualizado&&e.actualizado!==e.at?"Al día "+esc(hace(e.actualizado)):esc(new Date(e.at||0).toLocaleDateString("es-AR"))} · probabilidad ${esc(A.probabilidad||"media")}${scnCambios(e).length?` · <span class="scncamb">${scnCambios(e).length} cambio${scnCambios(e).length>1?"s":""}</span>`:""}${e.autor?" · "+esc((persona(e.autor)||{}).nombre||""):""}</small></button><span class="scnmini">${(A.clientes||[]).filter(c=>cs.some(k=>k.id===c.id)).map(c=>`<i class="e-${esc(c.efecto||"neutro")}" title="${esc((cs.find(k=>k.id===c.id)||{}).nombre||"")} · ${esc(lab(SCN_EF,c.efecto||"neutro"))}"></i>`).join("")}</span></li>`}).join("")}</ul></section>`;
   if(cmp.length>=2){const E=cmp.map(id=>L.find(e=>e.id===id));
     h+=`<section class="pdbox scncmp"><header><h3>Comparación</h3></header><div class="tw"><table class="htab"><thead><tr><th></th>${E.map(e=>`<th>${esc((e.analisis||{}).titulo||scnNombre(e.elecciones,e.otro))}</th>`).join("")}</tr></thead><tbody>
      <tr><td><b>Probabilidad</b></td>${E.map(e=>`<td>${esc((e.analisis||{}).probabilidad||"")}</td>`).join("")}</tr>
@@ -3608,6 +3638,8 @@ function scnGuardados(){
 function scnPantalla(){
   const ro=!(canWrite&&db);
   let h=`<div class="head"><div><span class="eyebrow">Estrategia · Argentina, provincia y Mar del Plata</span><h1 class="sectitle" style="margin-top:6px">Simulador de escenarios</h1><p>Elegí qué pasa con las PASO, el calendario, las alianzas y las candidaturas, y Gemini analiza a quién le conviene y a quién no en cada nivel, con las decisiones que conviene anticipar para cada cliente. Usa la situación de hoy, la Agenda Mar del Plata y búsquedas en Google.</p></div></div>`;
+  const R=(scnCfg().robot)||null,nL=scnList().length;
+  h+=`<div class="pdbox scnaldia"><div><b>Poner todo al día</b><p class="small">Busca novedades, actualiza la situación de hoy y vuelve a analizar ${nL===1?"el escenario guardado":nL?`los ${Math.min(nL,8)} escenarios guardados`:"los escenarios que guardes"}. ${R&&R.at?`El robot lo hizo solo ${esc(hace(R.at))}${R.analizados?`, con ${R.analizados} escenario${R.analizados>1?"s":""}`:""}${R.error?" y tuvo un problema, "+esc(cort(R.error,120)):""}. `:"El robot lo hace solo cerca de las 9.30 y de las 17.30. "}${scnCfg().baseAt?`Última actualización de la situación ${esc(hace(scnCfg().baseAt))}.`:""}</p></div>${ro?"":`<button class="btn" type="button" data-scnaldia${ui.scnBusy?" disabled":""}>${ui.scnBusy?"Trabajando…":"Poner todo al día ahora"}</button>`}</div>`;
   if(ui.scnErr)h+=`<div class="banner err" role="alert">${esc(ui.scnErr)}</div>`;
   if(ui.scnBusy)h+=`<div class="banner" role="status">${esc(ui.scnBusy)}</div>`;
   h+=`<div class="scngrid"><div class="scnmain">${scnArmar(ro)}${ui.scnRes?scnAnalisis(ui.scnRes,false):""}${scnGuardados()}</div><aside class="scnside">${scnBaseBox(ro)}</aside></div>`;
@@ -3621,7 +3653,7 @@ view.addEventListener("click",e=>{
   if(el=g("[data-scnpal]")){const[k,v]=el.dataset.scnpal.split("|"),s={...(ui.scnSel||{})};if(v)s[k]=v;else delete s[k];ui.scnSel=s;render();return}
   if(el=g("[data-scnplant]")){ui.scnSel={...SCN_PLANT[+el.dataset.scnplant][1]};render();return}
   if(el=g("[data-scnanalizar]")){const o=document.getElementById("scnotro");if(o)ui.scnOtro=o.value;scnAnalizar();return}
-  if(el=g("[data-scnsave]")){const x=ui.scnRes;if(!x||!db||!canWrite)return;const ref=db.collection("escenarios").doc(),d=stamp({elecciones:x.elecciones,otro:x.otro||"",analisis:x.analisis,fuentes:x.fuentes||[],modelo:x.modelo||"",busqueda:!!x.busqueda});
+  if(el=g("[data-scnsave]")){const x=ui.scnRes;if(!x||!db||!canWrite)return;const ref=db.collection("escenarios").doc(),d=stamp({elecciones:x.elecciones,otro:x.otro||"",analisis:x.analisis,fuentes:x.fuentes||[],modelo:x.modelo||"",busqueda:!!x.busqueda,actualizado:Date.now()});
     st.scnen={...st.scnen,[ref.id]:d};put(`escenarios/${ref.id}`,d);ui.scnRes=null;ui.scnVer=ref.id;toast("Escenario guardado");render();return}
   if(el=g("[data-scnver]")){ui.scnVer=ui.scnVer===el.dataset.scnver?"":el.dataset.scnver;render();return}
   if(el=g("[data-scncmp]")){const id=el.dataset.scncmp,c=new Set(ui.scnCmp||[]);if(el.checked){c.add(id);if(c.size>3)c.delete([...c][0])}else c.delete(id);ui.scnCmp=[...c];render();return}
@@ -3632,6 +3664,8 @@ view.addEventListener("click",e=>{
   if(el=g("[data-scnbaseest]")){const L=scnBase().map(b=>({...b})),b=L[+el.dataset.scnbaseest];if(!b)return;b.estado=b.estado==="confirmado"?"discusion":"confirmado";scnGuardarBase(L);render();return}
   if(el=g("[data-scnbasedel]")){const L=scnBase().filter((b,i)=>i!==+el.dataset.scnbasedel);scnGuardarBase(L);render();return}
   if(el=g("[data-scnbaseia]")){scnActualizarBase();return}
+  if(el=g("[data-scnaldia]")){scnPonerAlDia();return}
+  if(el=g("[data-scnbaseundo]")){const ant=scnCfg().baseAnterior||[];if(!ant.length)return;const nx=stamp({...scnCfg(),base:ant,baseAnterior:scnBase()});st.scnCfg=nx;put("config/escenarios",nx);toast("Volvió la lista anterior");render();return}
   if(el=g("[data-scnpropok]")){scnGuardarBase((ui.scnPropBase||[]).map(({nuevo,...b})=>b));ui.scnPropBase=null;toast("Situación de hoy actualizada");render();return}
   if(el=g("[data-scnpropno]")){ui.scnPropBase=null;render();return}
   if(el=g("[data-scnpaldel]")){const P=(scnCfg().palancas||[]).filter(p=>p.id!==el.dataset.scnpaldel),s={...(ui.scnSel||{})};delete s[el.dataset.scnpaldel];ui.scnSel=s;if(db&&canWrite){const nx=stamp({...scnCfg(),palancas:P});st.scnCfg=nx;put("config/escenarios",nx)}render();return}
@@ -4529,7 +4563,7 @@ view.addEventListener("click",e=>{
   const g=e.target.closest.bind(e.target);let el;
   if(el=g("[data-abrir]")){const b=document.getElementById(el.dataset.abrir==="mapa"?"cpo-btn-abrir-mapa":"cpo-btn-abrir-redaccion");if(b)b.click();return}
   if(el=g("[data-hoymas]")){ui.hoyTodo=true;render();return}
-  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="crisis"){if(cid)selectCliente(cid);location.hash="#crisis";render();return}if(k==="pd"){if(cid)ui.pdCli=cid;ui.pdSel=id||"";ui.pdTab=id?"red":"revisar";ui.pdEdit=false;ui.pdTipo="";ui.pdRelF="";ui.pdQ="";location.hash="#poder";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
+  if(el=g("[data-hoy]")){const k=el.dataset.hoy,cid=el.dataset.hcid,id=el.dataset.hid;if(k==="inf"){location.hash="#mdp";return}if(k==="scn"){ui.scnVer=id||"";location.hash="#escenarios";render();return}if(k==="crisis"){if(cid)selectCliente(cid);location.hash="#crisis";render();return}if(k==="pd"){if(cid)ui.pdCli=cid;ui.pdSel=id||"";ui.pdTab=id?"red":"revisar";ui.pdEdit=false;ui.pdTipo="";ui.pdRelF="";ui.pdQ="";location.hash="#poder";return}if(k==="cont"){cAbrir(id,cid);location.hash="#contenidos";return}if(k==="ag"){agAbrir(id,cid);location.hash="#contenidos";return}if(cid)selectCliente(cid);location.hash=k==="men"?"#menciones":"#cliente";return}
   if(el=g("[data-cli]")){selectCliente(el.dataset.cli);location.hash="#cliente";return}
   if(ui.cMenuDia&&!g(".cmenu")&&!g("[data-cmenu]")){ui.cMenuDia="";if(!g("[data-cnew],[data-agnew],[data-cont],[data-ag]")){render();return}}
   if(el=g("[data-cmenu]")){ui.cMenuDia=ui.cMenuDia===el.dataset.cmenu?"":el.dataset.cmenu;render();return}

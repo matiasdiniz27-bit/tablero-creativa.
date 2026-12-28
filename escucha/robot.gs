@@ -551,32 +551,36 @@ function probarEscenarios() { escenariosAlDia(); }
 
 function escenariosAlDia() {
   geminiCaido = '';
-  const t0 = Date.now(), cfg = fsGet('config/escenarios') || {}, hoyS = dia(new Date());
-  const estado = { at: Date.now(), base: false, analizados: 0, pendientes: 0, error: '' };
-  // 1. Situación de hoy
-  let base = Array.isArray(cfg.base) && cfg.base.length ? cfg.base : null;
+  const t0 = Date.now(), cfg = fsGet('config/escenarios') || {}, hoyS = dia(new Date()), corte = scnCorte();
+  const estado = { at: Date.now(), base: false, analizados: 0, pendientes: 0, viejos: 0, error: '' };
+  // 1. Situación de hoy. La vigencia la controla el código, no Gemini
+  const baseTodo = Array.isArray(cfg.base) && cfg.base.length ? cfg.base : [];
+  let base = baseTodo.filter(b => scnVigente(b, hoyS, corte)), historia = scnHistUnir(baseTodo.filter(b => !scnVigente(b, hoyS, corte)), cfg.historia || []);
+  const notas = scnNotas();
   try {
-    const r = scnBuscar(scnPromptBase(base || [], hoyS));
-    const nueva = scnLimpiarBase(r.j && r.j.base);
-    if (nueva.length) {
-      const campos = { base: nueva, baseAt: Date.now(), basePor: 'robot', baseFuentes: r.fuentes };
-      if (base) campos.baseAnterior = base;
+    const r = scnBuscar(scnPromptBase(base, hoyS, corte, notas.slice(0, 40)));
+    const P = scnPartir(r.j, hoyS, corte);
+    estado.viejos = P.hist.length;
+    if (P.base.length) {
+      historia = scnHistUnir(P.hist, historia);
+      const campos = { base: P.base, historia: historia, baseAt: Date.now(), basePor: 'robot', baseFuentes: r.fuentes };
+      if (baseTodo.length) campos.baseAnterior = baseTodo;
       if (cfg && Object.keys(cfg).length) fsUpdate('config/escenarios', campos); else fsSet('config/escenarios', campos);
-      base = nueva; estado.base = true;
-      Logger.log('Situación de hoy actualizada · ' + nueva.length + ' hechos · ' + nueva.filter(b => b.nuevo).length + ' nuevos');
-    }
+      base = P.base; estado.base = true;
+      Logger.log('Situación de hoy actualizada · ' + P.base.length + ' hechos de los últimos ' + SCN_DIAS + ' días · ' + P.base.filter(b => b.nuevo).length + ' nuevos · ' + P.hist.length + ' viejos pasaron a antecedentes');
+    } else Logger.log('Gemini trajo solo hechos viejos. La situación de hoy quedó como estaba.');
   } catch (e) { estado.error = 'Situación de hoy · ' + e.message.slice(0, 160); Logger.log(estado.error); }
   // 2. Escenarios guardados, primero los que hace más que no se actualizan
   const lista = fsList('escenarios').filter(d => d.data && d.data.analisis).sort((a, b) => (a.data.actualizado || a.data.at || 0) - (b.data.actualizado || b.data.at || 0));
   if (lista.length && !geminiCaido) {
-    const ctx = scnContexto(base || [], hoyS), pals = scnPalancas(cfg);
+    const ctx = scnContexto(base, historia, hoyS, corte, notas), pals = scnPalancas(cfg);
     for (let i = 0; i < lista.length && i < SCN_MAX_POR_CORRIDA; i++) {
       if (Date.now() - t0 > 4.3 * 60e3) break;
       const e = lista[i].data;
       try {
         const r = scnBuscar(scnPrompt(ctx, pals, e.elecciones || {}, e.otro || ''));
         if (!r.j || !Array.isArray(r.j.niveles)) throw new Error('análisis incompleto');
-        fsUpdate('escenarios/' + lista[i].id, { analisis: r.j, fuentes: r.fuentes, modelo: r.modelo, busqueda: r.busqueda, anterior: scnResumen(e.analisis, e.actualizado || e.at), actualizado: Date.now(), actualizadoPor: 'robot' });
+        fsUpdate('escenarios/' + lista[i].id, { analisis: scnFechar(r.j, corte), fuentes: r.fuentes, modelo: r.modelo, busqueda: r.busqueda, anterior: scnResumen(e.analisis, e.actualizado || e.at), actualizado: Date.now(), actualizadoPor: 'robot' });
         estado.analizados++;
       } catch (err) { estado.error = (estado.error ? estado.error + ' · ' : '') + 'Escenario ' + lista[i].id + ' · ' + err.message.slice(0, 120); if (geminiCaido) break; }
       Utilities.sleep(PAUSA_GEMINI_MS);
@@ -588,6 +592,25 @@ function escenariosAlDia() {
   if (estado.pendientes) Logger.log('Quedaron ' + estado.pendientes + ' escenarios para la próxima corrida. Si los querés ya, ejecutá probarEscenarios otra vez.');
 }
 
+/** Un hecho es de hoy si tiene fecha real dentro de los últimos SCN_DIAS días. */
+const SCN_DIAS = 120;
+function scnCorte() { return dia(new Date(Date.now() - SCN_DIAS * 864e5)); }
+/** También mira el año que trae el link de la nota, por si Gemini le pone una fecha nueva a una nota vieja. */
+function scnAnioUrl(u) { const m = String(u || '').match(/[\/_-](20[0-3]\d)[\/_-]/); return m ? m[1] : ''; }
+function scnVigente(b, hoyS, corte) { const a = b && scnAnioUrl(b.url); return !!b && /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') && b.fecha <= hoyS && b.fecha >= corte && !(a && a < corte.slice(0, 4)); }
+function scnPartir(j, hoyS, corte) {
+  const todo = scnLimpiarBase([].concat((j && j.base) || [], ((j && j.historia) || []).map(h => Object.assign({}, h, { estado: 'discusion' }))));
+  return { base: todo.filter(b => scnVigente(b, hoyS, corte)).slice(0, 14), hist: todo.filter(b => !scnVigente(b, hoyS, corte)).slice(0, 10) };
+}
+function scnHistUnir(a, b) {
+  const vistos = {};
+  return [].concat(a || [], b || []).filter(x => x && x.t && !vistos[x.t] && (vistos[x.t] = 1)).slice(0, 20).map(x => { const o = Object.assign({}, x); delete o.nuevo; return o; });
+}
+/** Los datos del análisis con fecha anterior al corte quedan como antecedente. */
+function scnFechar(j, corte) {
+  if (j && Array.isArray(j.datos)) j.datos.forEach(d => { if (d && d.tipo === 'dato' && /^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '') && d.fecha < corte) d.tipo = 'antecedente'; });
+  return j;
+}
 /** Lo mínimo para mostrar qué cambió entre un análisis y el siguiente. */
 function scnResumen(a, at) {
   a = a || {};
@@ -595,7 +618,7 @@ function scnResumen(a, at) {
   return { probabilidad: a.probabilidad || '', efectos: ef, titulo: a.titulo || '', at: at || 0 };
 }
 function scnLimpiarBase(l) {
-  return (Array.isArray(l) ? l : []).filter(b => b && b.t).slice(0, 14).map(b => ({ t: String(b.t).slice(0, 400), estado: b.estado === 'confirmado' ? 'confirmado' : 'discusion', fecha: String(b.fecha || '').slice(0, 10),
+  return (Array.isArray(l) ? l : []).filter(b => b && b.t).slice(0, 30).map(b => ({ t: String(b.t).slice(0, 400), estado: b.estado === 'confirmado' ? 'confirmado' : 'discusion', fecha: String(b.fecha || '').slice(0, 10),
     fuente: String(b.fuente || '').slice(0, 80), url: /^https?:\/\//.test(b.url || '') ? String(b.url).slice(0, 600) : '', nuevo: !!b.nuevo }));
 }
 function scnPalancas(cfg) {
@@ -612,40 +635,50 @@ function scnPalancas(cfg) {
   ].map(x => ({ id: x[0], nivel: x[1], q: x[2], op: x[3] }));
   return fijas.concat((cfg && cfg.palancas) || []);
 }
-function scnContexto(base, hoyS) {
+function scnNotas() {
   const d30 = dia(new Date(Date.now() - 30 * 864e5)), imp = { alto: 0, medio: 1, bajo: 2 };
-  const notas = mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: d30 } } }, ['fecha', 'medio', 'titulo', 'resumen', 'ambito', 'impacto', 'descartada'])
+  return mdpConsulta({ fieldFilter: { field: { fieldPath: 'fecha' }, op: 'GREATER_THAN_OR_EQUAL', value: { stringValue: d30 } } }, ['fecha', 'medio', 'titulo', 'resumen', 'ambito', 'impacto', 'descartada'])
     .filter(a => !a.descartada && ['partidos', 'provincia', 'nacion', 'concejo', 'ejecutivo'].indexOf(a.ambito) >= 0)
     .sort((a, b) => (imp[a.impacto] ?? 1) - (imp[b.impacto] ?? 1) || String(b.fecha).localeCompare(String(a.fecha))).slice(0, 70)
     .map(a => ({ fecha: a.fecha, medio: a.medio || '', titulo: a.titulo, resumen: String(a.resumen || '').slice(0, 320), ambito: a.ambito, impacto: a.impacto || '' }));
+}
+function scnContexto(base, historia, hoyS, corte, notas) {
   let actores = [];
   try { actores = fsList('actores').map(d => d.data).filter(a => a.estado === 'aprobado' && (a.influencia === 'alta' || (a.menciones || 0) >= 3)).sort((a, b) => (b.menciones || 0) - (a.menciones || 0)).slice(0, 40).map(a => ({ nombre: a.nombre, cargo: a.cargo || '', organizacion: a.organizacion || '', influencia: a.influencia || '' })); } catch (e) { }
   const clientes = fsList('clientes').filter(c => c.data.estado !== 'archivado').map(c => ({ id: c.id, nombre: c.data.nombre || '', cargo: c.data.cargo || '', espacio: c.data.espacio || '', funcionario: c.data.funcionario || '', aliados: c.data.aliados || '', eleccion: c.data.eleccion || '', pregunta: c.data.pregunta || '' }));
-  return { hoy: hoyS, base: base, notas: notas, actores: actores, clientes: clientes };
+  return { hoy: hoyS, corte: corte, base: base, historia: (historia || []).map(b => ({ t: b.t, fecha: b.fecha || '', fuente: b.fuente || '' })), notas: notas, actores: actores, clientes: clientes };
+}
+function scnFechaTxt(hoyS, corte) {
+  return 'Hoy es ' + hoyS + '. Estamos a fines de 2026 y las próximas elecciones son en 2027. Las elecciones de 2023 y de 2025 ya pasaron y son historia.\n' +
+    'Al buscar en Google sumá el mes y el año actual a cada búsqueda y usá solo notas publicadas entre ' + corte + ' y ' + hoyS + '. No tomes como novedad nada anterior a ' + corte + ', aunque Google lo muestre primero.\n';
 }
 function scnPrompt(C, pals, el, otro) {
   const sup = pals.filter(p => el[p.id]).map(p => { const o = (p.op || []).filter(x => x[0] === el[p.id])[0]; return p.q + ', ' + (o ? o[1] : el[p.id]); });
-  return 'Sos el analista político senior de Creativa Política, consultora de comunicación política de Mar del Plata (partido de General Pueyrredon, quinta sección electoral de la provincia de Buenos Aires). Hoy es ' + C.hoy + '.\n' +
+  return 'Sos el analista político senior de Creativa Política, consultora de comunicación política de Mar del Plata (partido de General Pueyrredon, quinta sección electoral de la provincia de Buenos Aires). ' + scnFechaTxt(C.hoy, C.corte) +
     'Tenés que simular un escenario electoral para 2027 y decir a quién le conviene y a quién no en cada nivel, y qué tiene que decidir cada cliente.\n' +
     'Antes de analizar buscá en Google las últimas novedades sobre calendario electoral, PASO, desdoblamiento, alianzas y candidaturas en Argentina, la provincia de Buenos Aires y Mar del Plata. Si encontrás algo que cambia la situación de hoy, usalo y decilo.\n' + SCN_REGLAS + '\n\n' +
-    'Situación de hoy según el equipo (estado confirmado o en discusión, con fuente y fecha)\n' + JSON.stringify(C.base) + '\n\n' +
+    'Situación de hoy según el equipo, solo hechos de los últimos ' + SCN_DIAS + ' días (estado confirmado o en discusión, con fuente y fecha)\n' + JSON.stringify(C.base) + '\n\n' +
+    'Antecedentes. Sirven como contexto histórico, por ejemplo resultados de elecciones anteriores, pero no son novedades\n' + JSON.stringify(C.historia) + '\n\n' +
     'Supuestos del escenario a simular\n' + (sup.length ? sup.map(s => '- ' + s).join('\n') : '- Ninguno. Simulá lo más probable si todo sigue como hoy.') + (otro ? '\n- Otro supuesto del equipo. ' + otro : '') + '\n\n' +
     'Clientes de la consultora (analizá a cada uno por su id)\n' + JSON.stringify(C.clientes) + '\n\n' +
     'Actores locales con más peso según el mapa del equipo\n' + JSON.stringify(C.actores) + '\n\n' +
-    'Noticias políticas de los últimos 30 días leídas por el robot de la Agenda Mar del Plata\n' + JSON.stringify(C.notas) + '\n\n' +
+    'Noticias políticas de los últimos 30 días leídas por el robot de la Agenda Mar del Plata. Son la fuente más fresca y tienen prioridad sobre lo que encuentres en Google\n' + JSON.stringify(C.notas) + '\n\n' +
     'Devolvé solo un JSON válido, sin texto antes ni después, con esta forma\n' +
     '{"titulo":"nombre corto del escenario","resumen":"qué pasa en este escenario en 3 o 4 frases","probabilidad":"baja|media|alta","porQue":"por qué esa probabilidad, en una frase",' +
     '"niveles":[{"nivel":"uno de ' + SCN_NIVELES.join(', ') + '","lectura":"qué cambia en este nivel, 2 frases","ganan":[{"quien":"espacio o dirigente","por":"frase corta"}],"pierden":[{"quien":"","por":""}]}],' +
     '"clientes":[{"id":"id del cliente","efecto":"conviene|neutro|perjudica","por":"por qué, 1 o 2 frases","decisiones":["decisión concreta que conviene anticipar, con verbo"],"cuando":"hasta cuándo hay tiempo para decidir"}],' +
     '"senales":["hecho observable que avisaría que este escenario se está dando"],"riesgos":["riesgo o cosa que puede salir mal"],' +
-    '"datos":[{"texto":"afirmación en la que se apoya el análisis","tipo":"dato|proyeccion","fuente":"medio y fecha si es dato, vacío si es proyección"}]}\n' +
+    '"datos":[{"texto":"afirmación en la que se apoya el análisis","tipo":"dato|proyeccion","fuente":"medio si es dato, vacío si es proyección","fecha":"AAAA-MM-DD de publicación si es dato"}]}\n' +
     'Incluí los cuatro niveles en ese orden, de 1 a 4 ganan y pierden por nivel, todos los clientes, de 2 a 4 decisiones por cliente, de 3 a 5 señales, de 2 a 4 riesgos y de 4 a 8 datos.';
 }
-function scnPromptBase(base, hoyS) {
-  return 'Sos analista político de Creativa Política en Mar del Plata. Hoy es ' + hoyS + '. Buscá en Google las novedades más recientes sobre el calendario electoral 2027 en Argentina (PASO nacionales, reforma electoral), la provincia de Buenos Aires (PASO bonaerenses, desdoblamiento, alianzas, candidaturas a gobernador) y Mar del Plata (candidaturas a intendente y alianzas).\n' + SCN_REGLAS + '\n' +
+function scnPromptBase(base, hoyS, corte, notas) {
+  return 'Sos analista político de Creativa Política en Mar del Plata. ' + scnFechaTxt(hoyS, corte) +
+    'Buscá en Google las novedades más recientes sobre el calendario electoral 2027 en Argentina (PASO nacionales, reforma electoral), la provincia de Buenos Aires (PASO bonaerenses, desdoblamiento, alianzas, candidaturas a gobernador) y Mar del Plata (candidaturas a intendente y alianzas).\n' + SCN_REGLAS + '\n' +
     'Esta es la lista actual del equipo\n' + JSON.stringify(base) + '\n' +
-    'Devolvé solo un JSON válido con la lista actualizada, con esta forma {"base":[{"t":"el hecho en una o dos frases","estado":"confirmado|discusion","fecha":"AAAA-MM-DD de la fuente","fuente":"nombre del medio","url":"link a la nota","nuevo":true}]}.\n' +
-    'Confirmado es solo lo que ya es ley, decreto o anuncio oficial. Lo demás es discusión. Mantené los hechos que siguen vigentes, corregí los que cambiaron y sumá los nuevos marcándolos con nuevo true (los demás con nuevo false). Entre 5 y 12 hechos.';
+    'Noticias de los últimos 30 días de la Agenda Mar del Plata, que también cuentan como fuente\n' + JSON.stringify(notas || []) + '\n' +
+    'Devolvé solo un JSON válido con esta forma {"base":[{"t":"el hecho en una o dos frases","estado":"confirmado|discusion","fecha":"AAAA-MM-DD de publicación de la nota","fuente":"nombre del medio","url":"link a la nota","nuevo":true}],"historia":[{"t":"antecedente útil","fecha":"AAAA-MM-DD","fuente":"","url":""}]}.\n' +
+    'En base van solo hechos con fecha de publicación entre ' + corte + ' y ' + hoyS + '. Si no podés confirmar la fecha, no lo pongas en base. Resultados de elecciones pasadas y otros datos viejos que sirvan de contexto van en historia, como máximo 6.\n' +
+    'Confirmado es solo lo que ya es ley, decreto o anuncio oficial. Lo demás es discusión. Mantené los hechos que siguen vigentes, corregí los que cambiaron y sumá los nuevos marcándolos con nuevo true (los demás con nuevo false). Entre 5 y 12 hechos en base.';
 }
 /** Gemini con búsqueda en Google. Si el modelo no la permite, usa el pedido común sin búsqueda. */
 function scnBuscar(prompt) {
